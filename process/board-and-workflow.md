@@ -3,7 +3,7 @@
 > **Це загальна порада, а не документ конкретного проєкту.**
 > Тут немає назв компаній, репозиторіїв, людей чи реальних задач: усі приклади вигадані й показують підхід.
 > Зараз порада написана насамперед для Android-команди, яка переходить з Trello на GitHub, але процес однаковий для iOS, Android, вебу й бекенду.
-> Коротка версія для Android-команди — у [README](README.md).
+> Коротка версія для Android-команди — у [trello-to-github.md](trello-to-github.md).
 
 ## Коротко
 
@@ -430,7 +430,7 @@ Trello як інструмент для кількох команд не роз�
 **Серйозність:** Blocker / Major / Minor
 ```
 
-У GitHub це issue form у `.github/ISSUE_TEMPLATE/bug.yml` (готові шаблони — у [README](README.md#шаблони-в-репозиторії)), у GitLab — `.gitlab/issue_templates/Bug.md`, у Jira — поля типу Bug.
+У GitHub це issue form у `.github/ISSUE_TEMPLATE/bug.yml` (готові шаблони — у папці [templates](../templates/)), у GitLab — `.gitlab/issue_templates/Bug.md`, у Jira — поля типу Bug.
 
 ## Рекомендація
 

@@ -1,0 +1,92 @@
+name: Bug
+description: Something in the app does not work as expected.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you file, search open and closed issues for the same problem.
+        If it already exists, add a comment with your build number instead of a new issue.
+        Name the issue after what is broken and where, for example "Crash after tapping Checkout", not "Cart bug".
+
+  - type: input
+    id: build
+    attributes:
+      label: Build
+      description: iOS — version and build number from TestFlight.
+        Android — version and versionCode from Google Play Internal testing.
+      placeholder: 1.4.0 (212)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Dev
+        - Prod
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS version
+      placeholder: iPhone 15, iOS 18.1 / Pixel 7, Android 14
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from a known state, such as a fresh launch or a specific test account.
+      placeholder: |
+        1. Sign in as test account …
+        2. Open …
+        3. Tap …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshot or video
+      description: Drag files here.
+        Attach a crash log if the app crashed.
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: How bad it is.
+        The team lead sets Priority, which is when it gets fixed.
+      options:
+        - Blocker — crash, data loss, cannot sign in or pay
+        - Major — a feature does not work, but there is a workaround
+        - Minor — validation, layout or copy
+    validations:
+      required: true
+
+  - type: input
+    id: related
+    attributes:
+      label: Related feature or epic
+      description: The issue you were testing when you found this, if any.
+      placeholder: "#42"
