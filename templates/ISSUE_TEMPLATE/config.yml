@@ -1,0 +1,13 @@
+# Replace <org> and the repository names with your own.
+# These links appear in the New issue chooser, so bugs of other teams land in the repository whose pull requests can close them.
+blank_issues_enabled: true
+contact_links:
+  - name: Bug in the other mobile app
+    url: https://github.com/<org>/<other-mobile-repo>/issues/new
+    about: iOS bugs go to the iOS repository and Android bugs to the Android repository.
+  - name: Bug in the API or an email link
+    url: https://github.com/<org>/<backend-repo>/issues/new
+    about: Server errors, wrong API responses and links in emails go to the backend repository.
+  - name: Bug on the website or in the CMS
+    url: https://github.com/<org>/<web-repo>/issues/new
+    about: Website and CMS bugs go to the web repository.
