@@ -12,7 +12,7 @@
 |---|---|---|
 | Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Android-команда, тімліди |
 | Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
-| Тести | [UI / E2E-тести для iOS та Android: рекомендація і варіанти](testing/README.md) | Розробники, QA, Backend |
+| Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду |
 | Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
 
@@ -31,12 +31,8 @@ mobile-team-handbook/
 │   ├── trello-to-github.md
 │   └── board-and-workflow.md
 ├── testing/
-│   ├── README.md          ← огляд і рекомендація
-│   ├── demo-shop.md
-│   ├── ui-tools.md
-│   ├── network-mocks.md
-│   ├── fixtures.md
-│   └── running.md
+│   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
+│   └── recipes.md         ← готові конфігурації та скрипти
 ├── tools/
 │   └── board/
 │       ├── README.md
