@@ -13,6 +13,7 @@
 | Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Android-команда, тімліди |
 | Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
 | Тести | [UI / E2E-тести для iOS та Android: варіанти для обговорення](testing/e2e-options.md) | Розробники, QA, Backend |
+| Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду |
 | Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
 
 ## З чого почати
@@ -32,6 +33,13 @@ mobile-team-handbook/
 ├── testing/
 │   ├── README.md
 │   └── e2e-options.md
+├── tools/
+│   └── board/
+│       ├── README.md
+│       ├── create_board.py
+│       ├── import_issues.py
+│       ├── board_report.py
+│       └── example-backlog.md
 └── templates/
     ├── README.md
     ├── pull_request_template.md
