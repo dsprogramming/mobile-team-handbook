@@ -319,6 +319,102 @@ appium driver doctor xcuitest
 | Кожен інструмент використовується там, де він сильний | Більше інструментів — більше підтримки і правил «що де пишемо» |
 | Можна переходити поступово | Ризик дублювання сценаріїв |
 
+### Як запускати гібрид і отримати один звіт
+
+Один тест-план на два інструменти зробити не можна: XCUITest і Maestro — різні раннери, і кожен запускається своєю командою.
+Їх об'єднують на двох рівнях: **один скрипт запуску** і **один звіт**.
+
+```
+run-e2e.sh ios --smoke
+ ├─ 1. Білд E2E-конфігурації: один .app для обох раннерів
+ ├─ 2. Запуск WireMock
+ ├─ 3. XCUITest: xcodebuild test-without-building -testPlan Smoke   → out/ios-xcuitest.xml
+ ├─ 4. Maestro:  maestro test flows --include-tags smoke             → out/ios-maestro.xml
+ └─ 5. Один звіт з усіх out/*.xml
+```
+
+**Білд один.**
+`xcodebuild build-for-testing` збирає застосунок і тест-бандл.
+XCUITest бере обидва, а Maestro встановлює той самий `.app` на симулятор, тож обидва набори перевіряють однаковий білд.
+На Android так само: один `assembleE2e` і для інструментальних тестів, і для Maestro.
+
+**Вибір тестів у кожного свій, а параметр спільний.**
+
+| Раннер | Механізм вибору | `--smoke` перетворюється на |
+|---|---|---|
+| XCUITest | Xcode test plan (`Smoke.xctestplan`, `Full.xctestplan`) | `-testPlan Smoke` |
+| Compose UI Test / Espresso | Анотація `@Smoke` на тестах | `-Pandroid.testInstrumentationRunnerArguments.annotation=…Smoke` |
+| Maestro | Теги у флоу (`tags: [smoke]`) | `--include-tags smoke` |
+
+Для людини «тест-план» — це параметр скрипта, а скрипт перекладає його мовою кожного раннера.
+
+**Фрагмент скрипту для iOS:**
+
+```bash
+OUT=out; mkdir -p "$OUT"
+PLAN=$([ "$SMOKE" = 1 ] && echo Smoke || echo Full)
+TAGS=$([ "$SMOKE" = 1 ] && echo "--include-tags smoke" || echo "")
+DEST="platform=iOS Simulator,name=iPhone 16"
+status=0
+
+xcodebuild build-for-testing -scheme DemoShop -testPlan "$PLAN" \
+  -destination "$DEST" -derivedDataPath build
+
+# Нативні тести; xcbeautify перетворює вивід xcodebuild на JUnit XML.
+xcodebuild test-without-building -scheme DemoShop -testPlan "$PLAN" \
+  -destination "$DEST" -derivedDataPath build \
+  | xcbeautify --report junit --report-path "$OUT" --junit-report-filename ios-xcuitest.xml \
+  || status=1
+
+# Maestro на тому самому білді.
+xcrun simctl install booted build/Build/Products/E2E-iphonesimulator/DemoShop.app
+maestro test flows $TAGS --format junit --output "$OUT/ios-maestro.xml" || status=1
+
+exit $status
+```
+
+Якщо впав перший набір, скрипт усе одно запускає другий і повертає помилку наприкінці, щоб у звіті були видні всі падіння одразу.
+
+**Послідовно чи паралельно.**
+
+| Варіант | Як | Коли |
+|---|---|---|
+| Послідовно на одному симуляторі | Спершу XCUITest, потім Maestro, один WireMock | Старт і pre-push: просто і без конфліктів |
+| Паралельно на двох симуляторах | Кожен набір на своєму симуляторі й зі своїм WireMock на своєму порту | CI, коли час прогону важливий |
+
+Паралельним наборам потрібні окремі мок-сервери, бо інакше сценарій помилки одного набору зламає тест іншого (див. [стан і паралельний запуск](network-mocks.md#стан-і-паралельний-запуск)).
+
+**Один звіт.**
+Спільний формат — JUnit XML, а назва файлу каже, звідки результат:
+
+| Раннер | Як отримати JUnit XML | Файл |
+|---|---|---|
+| XCUITest | `xcbeautify --report junit` або `trainer` з fastlane (з `.xcresult`) | `ios-xcuitest.xml` |
+| Maestro | `--format junit --output …` | `ios-maestro.xml`, `android-maestro.xml` |
+| Compose UI Test / Espresso | Gradle сам кладе XML у `build/outputs/androidTest-results/` | копіюється в `android-native.xml` |
+
+Далі два варіанти, які можна поєднати:
+
+- **Звіт у PR.** GitHub Action на кшталт `mikepenz/action-junit-report` або `dorny/test-reporter` бере всі `out/*.xml` і показує в PR одну таблицю: скільки пройшло, що впало і в якому наборі.
+
+  ```yaml
+  - name: E2E report
+    if: always()
+    uses: mikepenz/action-junit-report@v5
+    with:
+      report_paths: 'out/*.xml'
+  ```
+
+- **Allure Report.** Читає JUnit XML з усіх раннерів обох платформ і будує одну HTML-сторінку з історією запусків; скріншоти падінь додаються як вкладення.
+  Команди й підтримувані формати залежать від версії Allure, тож їх варто звірити з документацією.
+
+**Правило «що де пишемо».**
+Сам запуск технічно нескладний; складніше не допустити дублювання сценаріїв.
+
+- **Maestro:** усі користувацькі сценарії «натиснув → побачив», спільні для iOS і Android. Це основний набір.
+- **XCUITest / Compose UI Test:** лише те, чого Maestro не вміє: системні діалоги, складні жести, перевірка внутрішнього стану застосунку.
+- **У PR:** якщо сценарій можна написати на Maestro, його пишуть на Maestro; нативний тест потребує короткого пояснення, чому.
+
 ---
 
 ## Порівняння варіантів A

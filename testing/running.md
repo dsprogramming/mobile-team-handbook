@@ -65,7 +65,10 @@ repos:
 
 ### Приклад скрипту запуску
 
-Той самий скрипт підходить і для pre-push, і для CI. Показано варіант A2 + B1. Для A1 крок 5 замінюється на `xcodebuild test` / `./gradlew connectedE2eAndroidTest`, для A3 — на `npx wdio`.
+Той самий скрипт підходить і для pre-push, і для CI.
+Показано варіант A2 + B1.
+Для A1 крок 5 замінюється на `xcodebuild test` / `./gradlew connectedE2eAndroidTest`, для A3 — на `npx wdio`.
+Для гібрида (нативні тести + Maestro) див. [як запускати гібрид і отримати один звіт](ui-tools.md#як-запускати-гібрид-і-отримати-один-звіт).
 
 ```bash
 #!/usr/bin/env bash
