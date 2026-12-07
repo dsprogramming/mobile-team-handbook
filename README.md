@@ -12,6 +12,7 @@
 |---|---|---|
 | Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Android-команда, тімліди |
 | Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
+| Вимоги | [User Story і Use Case: приклад на промокоді](process/user-story-and-use-case.md) | Аналітики, PO, тімліди, QA |
 | Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду |
 | Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
@@ -20,6 +21,7 @@
 
 - **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md).
 - **QA:** «Інструкція для QA: як заводити баги» в [board-and-workflow.md](process/board-and-workflow.md).
+- **Аналітик або PO:** [user-story-and-use-case.md](process/user-story-and-use-case.md), далі приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
 - **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub.
 
 ## Структура
@@ -29,7 +31,8 @@ mobile-team-handbook/
 ├── README.md
 ├── process/
 │   ├── trello-to-github.md
-│   └── board-and-workflow.md
+│   ├── board-and-workflow.md
+│   └── user-story-and-use-case.md
 ├── testing/
 │   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
 │   └── recipes.md         ← готові конфігурації та скрипти
