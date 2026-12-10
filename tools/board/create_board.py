@@ -63,8 +63,8 @@ def fields(areas):
     ]
 
 
-def gh(*args, parse=True):
-    out = subprocess.run(["gh", *args], capture_output=True, text=True)
+def gh(*args, parse=True, stdin=None):
+    out = subprocess.run(["gh", *args], capture_output=True, text=True, input=stdin)
     if out.returncode != 0:
         sys.exit(f"gh {' '.join(args)} failed:\n{out.stderr.strip()}")
     return json.loads(out.stdout) if parse and out.stdout.strip() else out.stdout
@@ -124,13 +124,15 @@ def main():
         options.append(opt)
 
     print("Rewriting Status…")
-    gh("api", "graphql",
-       "-f", "query=mutation($field:ID!,$options:[ProjectV2SingleSelectFieldOptionInput!]){"
-             "updateProjectV2Field(input:{fieldId:$field,singleSelectOptions:$options})"
-             "{projectV2Field{... on ProjectV2SingleSelectField{options{name}}}}}",
-       "-f", f"field={status_field['id']}",
-       "--raw-field", f"options={json.dumps(options)}",
-       parse=False)
+    # The options are a list of objects, which `gh api -f` would send as one string,
+    # so the whole request goes in as a JSON body instead.
+    request = {
+        "query": "mutation($field:ID!,$options:[ProjectV2SingleSelectFieldOptionInput!]){"
+                 "updateProjectV2Field(input:{fieldId:$field,singleSelectOptions:$options})"
+                 "{projectV2Field{... on ProjectV2SingleSelectField{options{name}}}}}",
+        "variables": {"field": status_field["id"], "options": options},
+    }
+    gh("api", "graphql", "--input", "-", stdin=json.dumps(request), parse=False)
     print("  " + " → ".join(name for name, _ in status))
 
     for name, kind, opts in extra_fields:

@@ -1,6 +1,5 @@
 name: Bug
 description: Something in the app does not work as expected.
-title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
@@ -9,6 +8,7 @@ body:
         Before you file, search open and closed issues for the same problem.
         If it already exists, add a comment with your build number instead of a new issue.
         Name the issue after what is broken and where, for example "Crash after tapping Checkout", not "Cart bug".
+        Filing ten bugs after a regression run? Write them in one Markdown file and create them with one command: see the QA guide in the team handbook.
 
   - type: input
     id: build
@@ -39,14 +39,24 @@ body:
       required: true
 
   - type: textarea
+    id: preconditions
+    attributes:
+      label: Preconditions
+      description: The state the steps start from — test account (never a password), data on it, settings, network.
+        Write "none" if the steps start from a fresh install.
+      placeholder: |
+        Test account qa.buyer+3@… with two items in the cart.
+        Mobile data on, Wi-Fi off.
+
+  - type: textarea
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Start from a known state, such as a fresh launch or a specific test account.
+      description: One action per step, starting from the preconditions.
       placeholder: |
-        1. Sign in as test account …
-        2. Open …
-        3. Tap …
+        1. Open the cart.
+        2. Tap "Checkout".
+        3. …
     validations:
       required: true
 
@@ -54,6 +64,7 @@ body:
     id: expected
     attributes:
       label: Expected
+      description: What should happen, ideally with a link to the design or the acceptance criteria.
     validations:
       required: true
 
@@ -61,15 +72,44 @@ body:
     id: actual
     attributes:
       label: Actual
+      description: What happens instead, with the exact error text if there is one.
     validations:
       required: true
+
+  - type: dropdown
+    id: reproducibility
+    attributes:
+      label: Reproducibility
+      description: How often the steps lead to the bug.
+        Without it a developer cannot tell "fixed" from "did not happen this time".
+      options:
+        - Always — every attempt
+        - Sometimes — at least one of several attempts
+        - Once — seen once, could not repeat
+    validations:
+      required: true
+
+  - type: input
+    id: last_working_build
+    attributes:
+      label: Last working build
+      description: The newest build where this still worked, if you know it.
+        It marks the bug as a regression and narrows the search to the changes in between.
+      placeholder: 1.3.2 (205)
 
   - type: textarea
     id: attachments
     attributes:
       label: Screenshot or video
-      description: Drag files here.
-        Attach a crash log if the app crashed.
+      description: Drag files here, or paste a public link to an image or a video.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Crash log, console output or the failing request and response.
+        Remove tokens, passwords and personal data first.
+      render: shell
 
   - type: dropdown
     id: severity
