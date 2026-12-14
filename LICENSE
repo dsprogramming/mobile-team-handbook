@@ -1,0 +1,37 @@
+Copyright (c) 2026 Oleksandr Abakumov
+
+This repository is free for noncommercial use, such as personal study, education, research, and charitable and volunteer projects.
+Anyone may try it at work to evaluate it.
+Commercial use, including using it in an organization's regular work, requires a license from the copyright holder, which you can ask for by email.
+
+Documentation, templates and examples
+-------------------------------------
+
+All files except the code listed below, including the code samples inside the documents, are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+Code
+----
+
+Files with the extensions .py and .sh, and the files in .github/, are licensed under the PolyForm Noncommercial License 1.0.0.
+Full text: https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Additional permission: evaluation
+---------------------------------
+
+In addition to these licenses, you may try the handbook and its scripts at work to evaluate them, for example on a test project.
+This permission does not cover using them in your organization's regular work, or sharing them outside your organization.
+
+What needs permission
+---------------------
+
+The following require prior written permission from the copyright holder:
+
+- using the handbook, its templates or its scripts in an organization's regular commercial work;
+- selling the handbook or anything based on it;
+- repackaging it as a paid product, course or AI agent skill, or including it in a paid product or service;
+- any other commercial distribution.
+
+Permissions are granted case by case, and projects that do public good are welcome to ask.
+
+Commercial licenses and other permissions: oleksandr.abakumov@icloud.com
