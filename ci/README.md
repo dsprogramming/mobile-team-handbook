@@ -25,11 +25,11 @@ Nothing talks to GitHub or needs a token.
 | `tools/ios` self-tests | A rule in `check-diff.rules` or `layers.rules` that does not catch its own example |
 | `tools/git/chain.py` self-test | Broken PR chain logic |
 | Board scripts start | A script that fails before doing any work, for example on an import |
-| Recipes from `ai/recipes.md` | A file from the recipes that reads well but does not work |
+| Recipes from `docs/ai/recipes.md` | A file from the recipes that reads well but does not work |
 
 ## Recipes that actually work
 
-[ci/check_recipes.py](check_recipes.py) extracts from the [recipes](../ai/recipes.md) every file preceded by its path and assembles them into a temporary project.
+[ci/check_recipes.py](check_recipes.py) extracts from the [recipes](../docs/ai/recipes.md) every file preceded by its path and assembles them into a temporary project.
 Then each file is checked by its type:
 
 - JSON and TOML must parse;
@@ -59,7 +59,7 @@ A list item continues on the next line, indented under its text, so it stays one
 Every English document `foo.md` has a Ukrainian pair `foo.uk.md` in the same folder.
 [check_translations.py](check_translations.py) checks that both versions have the same sequence of headings, the same number of code blocks and table rows, and that links lead to documents in the same language.
 Templates and script input files are written in English only on purpose: they are copied into other repositories or read by scripts.
-The translation rules and the glossary are in [TERMINOLOGY.md](../TERMINOLOGY.md).
+The translation rules and the glossary are in [TERMINOLOGY.md](../docs/TERMINOLOGY.md).
 
 ## Deliberate exceptions
 

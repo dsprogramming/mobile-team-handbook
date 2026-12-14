@@ -2,7 +2,7 @@
 
 <!--
 One place for every question only the backend (BE-n) or product (PO-n) can answer.
-How to ask, statuses and where to keep the log: analysis/requirements/open-questions.md in the team handbook.
+How to ask, statuses and where to keep the log: docs/analysis/requirements/open-questions.md in the team handbook.
 Closed questions move to the archive at the end instead of being deleted.
 -->
 

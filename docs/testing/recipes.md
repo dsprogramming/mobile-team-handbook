@@ -1,41 +1,41 @@
-# Готові конфігурації та скрипти
+# Ready configurations and scripts
 
-[English](recipes.md) · **Українська**
+**English** · [Українська](recipes.uk.md)
 
-[← До статті](README.uk.md)
+[← Back to the article](README.md)
 
-Тут зібрано повні приклади, на які посилається стаття: їх можна скопіювати в проєкт і змінити назви під себе.
-Усі приклади написано для вигаданого застосунку «Demo Shop» (`com.example.demoshop`), а спільний репозиторій тестів і фікстур називається `mobile-e2e`.
+Here are the full examples the article refers to: they can be copied into a project and renamed to fit.
+Every example is written for an invented "Demo Shop" app (`com.example.demoshop`), and the shared repository of tests and fixtures is called `mobile-e2e`.
 
-## Зміст
+## Contents
 
 - [Maestro](#maestro)
 - [Appium](#appium)
 - [WireMock](#wiremock)
-- [Стаби всередині застосунку](#стаби-всередині-застосунку)
-- [Мок-сервер усередині тест-раннера](#мок-сервер-усередині-тест-раннера)
-- [Запис фікстур](#запис-фікстур)
-- [Очищення фікстур](#очищення-фікстур)
-- [Перевірка фікстур перед комітом](#перевірка-фікстур-перед-комітом)
-- [Зберігання фікстур](#зберігання-фікстур)
-- [Git-хуки](#git-хуки)
-- [Скрипт запуску](#скрипт-запуску)
-- [Гібрид: нативні тести + Maestro з одним звітом](#гібрид-нативні-тести--maestro-з-одним-звітом)
+- [Stubs inside the app](#stubs-inside-the-app)
+- [A mock server inside the test runner](#a-mock-server-inside-the-test-runner)
+- [Recording fixtures](#recording-fixtures)
+- [Cleaning fixtures](#cleaning-fixtures)
+- [Checking fixtures before a commit](#checking-fixtures-before-a-commit)
+- [Storing fixtures](#storing-fixtures)
+- [Git hooks](#git-hooks)
+- [Run script](#run-script)
+- [Hybrid: native tests + Maestro with one report](#hybrid-native-tests--maestro-with-one-report)
 - [GitHub Actions](#github-actions)
 
 ---
 
 ## Maestro
 
-**Встановлення на Mac:**
+**Installing on a Mac:**
 
 ```bash
 brew install openjdk@17
 curl -Ls "https://get.maestro.mobile.dev" | bash
 ```
 
-**Сценарій помилки і повтору.**
-Застосунок у тестовій конфігурації читає аргумент `mockScenario` і передає його мок-серверу заголовком `X-Mock-Scenario`.
+**An error and retry scenario.**
+In the test configuration, the app reads the `mockScenario` argument and passes it to the mock server in the `X-Mock-Scenario` header.
 
 ```yaml
 # flows/catalog/filter_error_retry.yaml
@@ -48,12 +48,12 @@ tags: [catalog]
       mockScenario: "catalog_error"
 - tapOn: { id: "catalog_filter_button" }
 - tapOn: { id: "filter_ok_button" }
-- assertVisible: "Щось пішло не так"
+- assertVisible: "Something went wrong"
 - tapOn: { id: "retry_button" }
 - assertVisible: { id: "catalog_list" }
 ```
 
-**Спільний підфлоу входу**, який підключають через `runFlow`:
+**A shared sign-in subflow**, included through `runFlow`:
 
 ```yaml
 # flows/subflows/login.yaml
@@ -65,7 +65,7 @@ appId: com.example.demoshop
 - assertVisible: { id: "home_screen" }
 ```
 
-**Платформні відмінності** виносять в окремі підфлоу з умовою:
+**Platform differences** go into separate subflows with a condition:
 
 ```yaml
 - runFlow:
@@ -74,21 +74,21 @@ appId: com.example.demoshop
     file: ../subflows/ios_allow_notifications.yaml
 ```
 
-**Корисні команди:**
+**Useful commands:**
 
 ```bash
-maestro test flows/                          # усі флоу
-maestro test flows/ --include-tags smoke     # лише smoke
-maestro test flows/ --shard-split 2          # паралельно на двох девайсах
+maestro test flows/                          # all flows
+maestro test flows/ --include-tags smoke     # smoke only
+maestro test flows/ --shard-split 2          # in parallel on two devices
 maestro test flows/ --format junit --output report.xml
-maestro studio                               # інтерактивний пошук елементів
+maestro studio                               # interactive element search
 ```
 
 ---
 
 ## Appium
 
-**Встановлення на Mac:**
+**Installing on a Mac:**
 
 ```bash
 npm install -g appium
@@ -97,7 +97,7 @@ appium driver install uiautomator2
 appium driver doctor xcuitest
 ```
 
-**Фрагмент `wdio.conf.ts` для обох платформ:**
+**A `wdio.conf.ts` fragment for both platforms:**
 
 ```ts
 capabilities: [
@@ -116,24 +116,24 @@ capabilities: [
 ],
 ```
 
-Тести запускаються командою `npx wdio`, а для пошуку локаторів зручний Appium Inspector.
+The tests are run with `npx wdio`, and Appium Inspector is handy for finding locators.
 
 ---
 
 ## WireMock
 
-**Запуск:**
+**Running it:**
 
 ```bash
-# Один .jar, потрібна Java 17
+# One .jar, needs Java 17
 java -jar tools/wiremock-standalone.jar --port 8080 --root-dir mocks
 
-# Або в Docker
+# Or in Docker
 docker run --rm -p 8080:8080 -v "$PWD/mocks:/home/wiremock" wiremock/wiremock
 ```
 
-**Правило для сценарію помилки.**
-Вищий пріоритет (менше число) перемагає звичайне правило для того самого ендпойнта.
+**A rule for the error scenario.**
+A higher priority (a smaller number) wins over the ordinary rule for the same endpoint.
 
 ```json
 // mocks/mappings/catalog_error.json
@@ -148,26 +148,26 @@ docker run --rm -p 8080:8080 -v "$PWD/mocks:/home/wiremock" wiremock/wiremock
 }
 ```
 
-**Налаштування з тесту через admin API:**
+**Setting it up from a test through the admin API:**
 
 ```bash
 curl -X POST localhost:8080/__admin/mappings -d @mocks/dynamic/cart_has_items.json
-curl -X POST localhost:8080/__admin/reset      # повернути початковий стан
-curl -s localhost:8080/__admin/health          # перевірити, що сервер піднявся
+curl -X POST localhost:8080/__admin/reset      # back to the initial state
+curl -s localhost:8080/__admin/health          # check that the server is up
 ```
 
-**Доступ з Android-емулятора:**
+**Access from the Android emulator:**
 
 ```bash
-adb reverse tcp:8080 tcp:8080    # тоді в застосунку працює http://localhost:8080
-# або адреса хоста з емулятора: http://10.0.2.2:8080
+adb reverse tcp:8080 tcp:8080    # then http://localhost:8080 works in the app
+# or the host address from the emulator: http://10.0.2.2:8080
 ```
 
 ---
 
-## Стаби всередині застосунку
+## Stubs inside the app
 
-Обидві платформи читають той самий маніфест правил, щоб зіставлення запитів не розійшлося:
+Both platforms read the same manifest of rules, so request matching does not drift apart:
 
 ```json
 // fixtures/routes.json
@@ -182,14 +182,14 @@ adb reverse tcp:8080 tcp:8080    # тоді в застосунку працює
 **iOS, `URLProtocol`:**
 
 ```swift
-/// Віддає фікстури з бандла замість мережі; підключається лише в конфігурації E2E.
+/// Serves fixtures from the bundle instead of the network; plugged in only in the E2E configuration.
 final class FixtureURLProtocol: URLProtocol {
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
-        // FixtureRouter читає routes.json і повертає файл та статус для запиту.
+        // FixtureRouter reads routes.json and returns the file and the status for the request.
         guard
             let url = request.url,
             let fixture = FixtureRouter.match(request),
@@ -221,11 +221,11 @@ configuration.protocolClasses = [FixtureURLProtocol.self] + (configuration.proto
 **Android, OkHttp `Interceptor`:**
 
 ```kotlin
-/** Віддає фікстури з assets замість мережі; додається в OkHttpClient лише у варіанті e2e. */
+/** Serves fixtures from assets instead of the network; added to OkHttpClient only in the e2e variant. */
 class FixtureInterceptor(private val assets: AssetManager) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val fixture = FixtureRouter.match(request)          // читає той самий routes.json
+        val fixture = FixtureRouter.match(request)          // reads the same routes.json
         val body = assets.open("fixtures/${fixture.file}").bufferedReader().readText()
         return Response.Builder()
             .request(request)
@@ -240,9 +240,9 @@ class FixtureInterceptor(private val assets: AssetManager) : Interceptor {
 
 ---
 
-## Мок-сервер усередині тест-раннера
+## A mock server inside the test runner
 
-Працює лише з нативними тестами, бо сервер живе в процесі тесту.
+It works only with native tests, because the server lives in the test process.
 
 **iOS, XCUITest + FlyingFox:**
 
@@ -259,7 +259,7 @@ app.launchArguments += ["-baseURL", "http://localhost:8080"]
 app.launch()
 ```
 
-**Android, інструментальний тест + OkHttp MockWebServer:**
+**Android, instrumented test + OkHttp MockWebServer:**
 
 ```kotlin
 val server = MockWebServer().apply {
@@ -276,10 +276,10 @@ val server = MockWebServer().apply {
 
 ---
 
-## Запис фікстур
+## Recording fixtures
 
-**WireMock у режимі запису.**
-Застосунок у конфігурації E2E ходить на `http://localhost:8080`, а WireMock пересилає запити на staging і запам'ятовує відповіді.
+**WireMock in recording mode.**
+In the E2E configuration the app goes to `http://localhost:8080`, and WireMock forwards the requests to staging and remembers the responses.
 
 ```bash
 java -jar wiremock-standalone.jar --port 8080 \
@@ -287,14 +287,14 @@ java -jar wiremock-standalone.jar --port 8080 \
   --record-mappings --root-dir mocks
 ```
 
-Після цього проходять сценарій у застосунку, і в `mocks/` з'являються файли.
-Новіші версії мають ще запис через admin API (`/__admin/recordings/start` і `/stop`) та команду `wiremock record` у WireMock CLI; актуальні прапорці варто звірити з документацією.
-У налаштуваннях запису вказують, які заголовки зберігати (`captureHeaders`), щоб `Authorization` і `Cookie` не потрапили у файли.
+After that you go through the scenario in the app, and files appear in `mocks/`.
+Newer versions also record through the admin API (`/__admin/recordings/start` and `/stop`) and the `wiremock record` command in the WireMock CLI; check the current flags against the documentation.
+The recording settings say which headers to keep (`captureHeaders`), so `Authorization` and `Cookie` do not get into the files.
 
 **mitmproxy.**
 
 ```python
-# scripts/record.py — запуск: mitmdump -s scripts/record.py
+# scripts/record.py — run with: mitmdump -s scripts/record.py
 import json
 import pathlib
 from mitmproxy import http
@@ -315,20 +315,20 @@ def response(flow: http.HTTPFlow) -> None:
     (OUT / name).write_text(body + "\n")
 ```
 
-Щоб проксі бачив HTTPS, симулятор чи емулятор має довіряти сертифікату mitmproxy:
+For the proxy to see HTTPS, the simulator or emulator has to trust the mitmproxy certificate:
 
-- iOS Simulator використовує системний проксі Mac, а сертифікат додають командою `xcrun simctl keychain booted add-root-cert ~/.mitmproxy/mitmproxy-ca-cert.pem`;
-- Android-емулятор запускають з `-http-proxy http://127.0.0.1:8080`, а E2E-білд довіряє користувацьким сертифікатам через `network_security_config`.
+- the iOS Simulator uses the Mac's system proxy, and the certificate is added with `xcrun simctl keychain booted add-root-cert ~/.mitmproxy/mitmproxy-ca-cert.pem`;
+- the Android emulator is started with `-http-proxy http://127.0.0.1:8080`, and the E2E build trusts user certificates through `network_security_config`.
 
 ---
 
-## Очищення фікстур
+## Cleaning fixtures
 
-Скрипт замінює значення за назвою ключа і знаходить JWT у будь-якому рядку.
-Його можна запускати повторно після кожного запису, а список ключів доповнюють під свій API.
+The script replaces values by key name and finds a JWT in any string.
+It can be rerun after every recording, and the list of keys is extended to fit your API.
 
 ```python
-# scripts/sanitize.py — запуск: python3 scripts/sanitize.py mocks/__files
+# scripts/sanitize.py — run with: python3 scripts/sanitize.py mocks/__files
 import json
 import pathlib
 import re
@@ -339,8 +339,8 @@ REPLACE_KEYS = {
     "refresh_token": "test-refresh-token",
     "phone": "380000000000",
     "email": "user@example.com",
-    "first_name": "Тест",
-    "last_name": "Користувач",
+    "first_name": "Test",
+    "last_name": "User",
 }
 JWT = re.compile(r"eyJ[\w-]+\.[\w-]+\.[\w-]+")
 
@@ -364,10 +364,10 @@ for path in pathlib.Path(sys.argv[1]).rglob("*.json"):
 
 ---
 
-## Перевірка фікстур перед комітом
+## Checking fixtures before a commit
 
 ```yaml
-# lefthook.yml у mobile-e2e
+# lefthook.yml in mobile-e2e
 pre-commit:
   commands:
     sanitized:
@@ -376,18 +376,18 @@ pre-commit:
       run: gitleaks git --pre-commit --staged --redact
 ```
 
-Якщо `sanitize.py` щось змінив, коміт зупиняється, бо файли не очистили.
-[gitleaks](https://github.com/gitleaks/gitleaks) шукає токени, ключі й JWT; ту саму перевірку додають і в CI репозиторію.
+If `sanitize.py` changed anything, the commit stops, because the files were not cleaned.
+[gitleaks](https://github.com/gitleaks/gitleaks) looks for tokens, keys and JWTs; the same check is added to the repository's CI too.
 
 ---
 
-## Зберігання фікстур
+## Storing fixtures
 
 **Git submodule:**
 
 ```bash
 git submodule add git@github.com:<org>/mobile-e2e.git e2e
-git submodule update --remote e2e     # підтягнути нову версію
+git submodule update --remote e2e     # pull the new version
 ```
 
 **Git subtree:**
@@ -397,7 +397,7 @@ git subtree add  --prefix e2e git@github.com:<org>/mobile-e2e.git main --squash
 git subtree pull --prefix e2e git@github.com:<org>/mobile-e2e.git main --squash
 ```
 
-**Клон за lock-файлом** (`e2e.lock` містить SHA коміту):
+**A clone pinned by a lock file** (`e2e.lock` holds the commit SHA):
 
 ```bash
 E2E_SHA=$(cat e2e.lock)
@@ -407,7 +407,7 @@ git -C .e2e checkout "$E2E_SHA"
 
 ---
 
-## Git-хуки
+## Git hooks
 
 **Lefthook:**
 
@@ -424,12 +424,12 @@ pre-push:
       run: ./e2e/scripts/run-e2e.sh ios --smoke
 ```
 
-**`core.hooksPath`**, без сторонніх інструментів:
+**`core.hooksPath`**, without third-party tools:
 
 ```bash
 mkdir .githooks
 cp e2e/scripts/pre-push.sh .githooks/pre-push && chmod +x .githooks/pre-push
-git config core.hooksPath .githooks       # кожен виконує один раз
+git config core.hooksPath .githooks       # everyone runs this once
 ```
 
 **pre-commit framework:**
@@ -449,11 +449,11 @@ repos:
 
 ---
 
-## Скрипт запуску
+## Run script
 
-Один скрипт для pre-push і CI, показано варіант Maestro + WireMock.
-Для нативних тестів крок 4 замінюють на `xcodebuild test` або `./gradlew connectedE2eAndroidTest`, для Appium — на `npx wdio`.
-Для iOS-частини можна також узяти fastlane `scan` як обгортку над `xcodebuild`.
+One script for pre-push and CI; the Maestro + WireMock variant is shown.
+For native tests, step 4 is replaced with `xcodebuild test` or `./gradlew connectedE2eAndroidTest`, for Appium with `npx wdio`.
+For the iOS part, fastlane `scan` can also be used as a wrapper around `xcodebuild`.
 
 ```bash
 #!/usr/bin/env bash
@@ -464,7 +464,7 @@ PLATFORM="$1"
 E2E_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TAGS=""; [[ "${2:-}" == "--smoke" ]] && TAGS="--include-tags smoke"
 
-# 1–2. Unit-тести, E2E-білд і встановлення
+# 1–2. Unit tests, the E2E build and installation
 if [[ "$PLATFORM" == "ios" ]]; then
   xcodebuild test -scheme DemoShop -testPlan Unit \
     -destination 'platform=iOS Simulator,name=iPhone 16' -quiet
@@ -483,34 +483,34 @@ else
   done
 fi
 
-# 3. Моки
+# 3. Mocks
 java -jar "$E2E_DIR/tools/wiremock-standalone.jar" \
   --port 8080 --root-dir "$E2E_DIR/mocks" > wiremock.log 2>&1 &
 WIREMOCK_PID=$!
 trap 'kill $WIREMOCK_PID' EXIT
 until curl -s localhost:8080/__admin/health > /dev/null; do sleep 0.5; done
 
-# 4. Тести, паралельно на двох девайсах
+# 4. Tests, in parallel on two devices
 maestro test "$E2E_DIR/flows" $TAGS --shard-split 2 \
   --format junit --output e2e-report.xml
 ```
 
 ---
 
-## Гібрид: нативні тести + Maestro з одним звітом
+## Hybrid: native tests + Maestro with one report
 
-Білд один: `xcodebuild build-for-testing` збирає застосунок і тест-бандл, XCUITest бере обидва, а Maestro встановлює той самий `.app`.
-На Android так само: один `assembleE2e` і для інструментальних тестів, і для Maestro.
+There is one build: `xcodebuild build-for-testing` builds the app and the test bundle, XCUITest takes both, and Maestro installs the same `.app`.
+Android is the same: one `assembleE2e` for both the instrumented tests and Maestro.
 
-**Як параметр `--smoke` перекладається для кожного раннера:**
+**How the `--smoke` option translates for each runner:**
 
-| Раннер | Механізм вибору тестів | `--smoke` перетворюється на |
+| Runner | How tests are selected | `--smoke` becomes |
 |---|---|---|
 | XCUITest | Xcode test plan (`Smoke.xctestplan`, `Full.xctestplan`) | `-testPlan Smoke` |
-| Compose UI Test / Espresso | Анотація `@Smoke` на тестах | `-Pandroid.testInstrumentationRunnerArguments.annotation=…Smoke` |
-| Maestro | Теги у флоу (`tags: [smoke]`) | `--include-tags smoke` |
+| Compose UI Test / Espresso | A `@Smoke` annotation on tests | `-Pandroid.testInstrumentationRunnerArguments.annotation=…Smoke` |
+| Maestro | Tags in the flows (`tags: [smoke]`) | `--include-tags smoke` |
 
-**Фрагмент скрипту для iOS:**
+**A script fragment for iOS:**
 
 ```bash
 OUT=out; mkdir -p "$OUT"
@@ -522,48 +522,48 @@ status=0
 xcodebuild build-for-testing -scheme DemoShop -testPlan "$PLAN" \
   -destination "$DEST" -derivedDataPath build
 
-# Нативні тести; xcbeautify перетворює вивід xcodebuild на JUnit XML.
+# Native tests; xcbeautify turns the xcodebuild output into JUnit XML.
 xcodebuild test-without-building -scheme DemoShop -testPlan "$PLAN" \
   -destination "$DEST" -derivedDataPath build \
   | xcbeautify --report junit --report-path "$OUT" --junit-report-filename ios-xcuitest.xml \
   || status=1
 
-# Maestro на тому самому білді.
+# Maestro on the same build.
 xcrun simctl install booted build/Build/Products/E2E-iphonesimulator/DemoShop.app
 maestro test flows $TAGS --format junit --output "$OUT/ios-maestro.xml" || status=1
 
 exit $status
 ```
 
-Якщо впав перший набір, скрипт усе одно запускає другий і повертає помилку наприкінці, тож у звіті видно всі падіння одразу.
-Щоб запускати набори паралельно на двох симуляторах, кожному потрібен свій WireMock на своєму порту, інакше сценарій помилки одного набору зламає тест іншого.
+If the first suite failed, the script still runs the second one and returns an error at the end, so the report shows every failure at once.
+To run the suites in parallel on two simulators, each needs its own WireMock on its own port, otherwise one suite's error scenario breaks the other suite's test.
 
-**Звідки береться JUnit XML:**
+**Where JUnit XML comes from:**
 
-| Раннер | Як отримати | Файл |
+| Runner | How to get it | File |
 |---|---|---|
-| XCUITest | `xcbeautify --report junit` або `trainer` з fastlane (з `.xcresult`) | `ios-xcuitest.xml` |
+| XCUITest | `xcbeautify --report junit` or `trainer` from fastlane (from `.xcresult`) | `ios-xcuitest.xml` |
 | Maestro | `--format junit --output …` | `ios-maestro.xml`, `android-maestro.xml` |
-| Compose UI Test / Espresso | Gradle кладе XML у `build/outputs/androidTest-results/` | копіюється в `android-native.xml` |
+| Compose UI Test / Espresso | Gradle puts the XML into `build/outputs/androidTest-results/` | copied to `android-native.xml` |
 
-**Один звіт у PR**, наприклад через `mikepenz/action-junit-report` або `dorny/test-reporter`:
+**One report in the PR**, for example through `mikepenz/action-junit-report` or `dorny/test-reporter`:
 
 ```yaml
 - name: E2E report
   if: always()
-  uses: mikepenz/action-junit-report@v5
+  uses: mikepenz/action-junit-report@v6
   with:
     report_paths: 'out/*.xml'
 ```
 
-Allure Report читає JUnit XML з усіх раннерів обох платформ і будує одну HTML-сторінку з історією запусків, а скріншоти падінь додаються як вкладення.
-Команди й підтримувані формати залежать від версії Allure, тож їх варто звірити з документацією.
+Allure Report reads JUnit XML from every runner of both platforms and builds one HTML page with the run history, and failure screenshots are added as attachments.
+The commands and supported formats depend on the Allure version, so check them against the documentation.
 
 ---
 
 ## GitHub Actions
 
-Workflow запускає той самий `run-e2e.sh`: iOS на macOS-раннері, Android на Linux-раннері з емулятором і KVM.
+The workflow runs the same `run-e2e.sh`: iOS on a macOS runner, Android on a Linux runner with an emulator and KVM.
 
 ```yaml
 name: e2e
@@ -573,24 +573,24 @@ jobs:
   ios:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: recursive }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '17' }
       - run: |
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - run: ./e2e/scripts/run-e2e.sh ios
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: ios-e2e-report, path: e2e-report.xml }
 
   android:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { submodules: recursive }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '17' }
       - name: Enable KVM
         run: |
@@ -606,4 +606,4 @@ jobs:
           script: ./e2e/scripts/run-e2e.sh android
 ```
 
-Щоб на PR ішов лише smoke, а повний набір — щоночі, додають другий workflow з `on: schedule` і передають `--smoke` лише в PR-версії.
+To run only smoke on PRs and the full suite nightly, add a second workflow with `on: schedule` and pass `--smoke` only in the PR version.

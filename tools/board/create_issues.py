@@ -163,7 +163,7 @@ def default_forms_dir():
     in_repo = os.path.join(os.getcwd(), ".github", "ISSUE_TEMPLATE")
     if os.path.isdir(in_repo):
         return in_repo
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "templates", "ISSUE_TEMPLATE")
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "templates", "ISSUE_TEMPLATE")
 
 
 # ---------------------------------------------------------------------------
@@ -523,7 +523,7 @@ def main():
     ap.add_argument("--project", type=int, help="board number from github.com/orgs/<owner>/projects/<number>")
     ap.add_argument("--owner", help="board owner; defaults to the repository owner")
     ap.add_argument("--forms-dir", help="folder with issue forms; defaults to .github/ISSUE_TEMPLATE of the current "
-                                        "folder, else the handbook's templates/ISSUE_TEMPLATE")
+                                        "folder, else the handbook's docs/templates/ISSUE_TEMPLATE")
     ap.add_argument("--only", help="comma-separated positions of issues in the file, e.g. 1,3")
     ap.add_argument("--dry-run", action="store_true", help="check everything and print the plan, create nothing")
     ap.add_argument("--show-body", action="store_true", help="with --dry-run, print each body as it will be published")

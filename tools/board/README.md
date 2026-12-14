@@ -8,7 +8,7 @@ Four scripts that create a GitHub board following the process in this handbook, 
 > Everything specific is passed as arguments (`--owner`, `--repo`, the board number).
 > The example backlog [example-backlog.md](example-backlog.md) is written for an invented "Demo Shop" app.
 
-The process itself — statuses, fields, automations — is described in [process/board-and-workflow.md](../../process/board-and-workflow.md).
+The process itself — statuses, fields, automations — is described in [process/board-and-workflow.md](../../docs/process/board-and-workflow.md).
 
 ## How it works
 
@@ -166,8 +166,8 @@ For daily work there is [create_issues.py](create_issues.py): it files one bug o
 python3 create_issues.py --file example-bugs.md --repo <org>/<repo> --project <number> --dry-run
 ```
 
-The full guide — the file format, every key, screenshots, errors and a checklist — is in [process/qa-bug-reports.md](../../process/qa-bug-reports.md).
-The example file is [example-bugs.md](example-bugs.md), and the blank template is [templates/bug-report.md](../../templates/bug-report.md).
+The full guide — the file format, every key, screenshots, errors and a checklist — is in [process/qa-bug-reports.md](../../docs/process/qa-bug-reports.md).
+The example file is [example-bugs.md](example-bugs.md), and the blank template is [templates/bug-report.md](../../docs/templates/bug-report.md).
 The script needs `gh` with the `project` scope (`gh auth refresh -s project`).
 
 ## How to check that it worked
@@ -257,7 +257,7 @@ If the backlog already exists in another form, no review is needed: it is enough
 2. `create_board.py --owner <org> --title "<name>" --test-status "<fifth status>"`.
 3. Go through the list of manual steps, especially `Auto-add to project` for the new repository.
 4. `import_issues.py --file <document> --repo <org>/<repo> --labels-only`, then the same without `--labels-only`.
-5. Paste a board README adapted from [process/board-and-workflow.md](../../process/board-and-workflow.md).
+5. Paste a board README adapted from [process/board-and-workflow.md](../../docs/process/board-and-workflow.md).
 
 Two things are worth adjusting for your app: the list of areas (`--areas` or `DEFAULT_AREAS` in `create_board.py`) and the `AREA` prefix dictionary in `import_issues.py`.
 

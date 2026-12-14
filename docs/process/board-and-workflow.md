@@ -261,7 +261,7 @@ The board's automations do everything else.
 - If the issue is closed by hand, Item closed moves the task to Done by itself.
 - Without `Closes #N` in the PR, steps 5–6 do not fire, and the task has to be dragged by hand.
 - If tasks are imported from a document (for example, from a code review), one script does it, and after that new tasks are created as ordinary issues.
-  Ready-made scripts that create a board, import a backlog and print a report are in [tools/board](../tools/board/README.md).
+  Ready-made scripts that create a board, import a backlog and print a report are in [tools/board](../../tools/board/README.md).
 
 ## Instructions for QA: how to file bugs
 

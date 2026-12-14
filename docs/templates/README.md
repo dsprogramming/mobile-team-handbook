@@ -8,7 +8,7 @@ The template texts are in English, because GitHub shows them to developers and Q
 | File | Where it goes in the team's repository | What it does |
 |---|---|---|
 | [ISSUE_TEMPLATE/bug.yml](ISSUE_TEMPLATE/bug.yml) | `.github/ISSUE_TEMPLATE/bug.yml` | Bug form: build, environment, device, preconditions, steps, expected / actual, reproducibility, last working build, screenshot, logs, severity |
-| [bug-report.md](bug-report.md) | Nowhere: QA copies it for every test run | The file template from which [create_issues.py](../tools/board/create_issues.py) files many bugs with one command; the fields are the same as in `bug.yml` |
+| [bug-report.md](bug-report.md) | Nowhere: QA copies it for every test run | The file template from which [create_issues.py](../../tools/board/create_issues.py) files many bugs with one command; the fields are the same as in `bug.yml` |
 | [ISSUE_TEMPLATE/feature.yml](ISSUE_TEMPLATE/feature.yml) | `.github/ISSUE_TEMPLATE/feature.yml` | Feature form: what and why, acceptance criteria, design, backend dependency, epic |
 | [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Links to the other teams' repositories in the New issue menu; replace `<org>` and the repository names |
 | [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` as the first line, a "How to test" section for QA, a checklist |

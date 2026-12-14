@@ -9,7 +9,7 @@ Seven scripts that a person, CI and an AI agent run the same way.
 Each does one thing predictably: a fixed simulator, a log on disk, a clear exit code.
 Together they give a mechanical Definition of Done: one command after which it is clear whether the change can go to review.
 
-Why checks should be programs and not only rules in text is explained in the [section on AI-assisted development](../../ai/README.md#checks-that-check-themselves).
+Why checks should be programs and not only rules in text is explained in the [section on AI-assisted development](../../docs/ai/README.md#checks-that-check-themselves).
 
 ## In short
 
@@ -150,7 +150,7 @@ The same scripts work in three places:
 | Where | How |
 |---|---|
 | A person | `scripts/ios/verify.sh` before handing the change over to review |
-| An AI agent | The scripts in `allow`, bare `xcodebuild` in `ask`, `check-diff.sh` in a `Stop` hook, `verify.sh` in a `/verify` command — see the [recipes](../../ai/recipes.md) |
+| An AI agent | The scripts in `allow`, bare `xcodebuild` in `ask`, `check-diff.sh` in a `Stop` hook, `verify.sh` in a `/verify` command — see the [recipes](../../docs/ai/recipes.md) |
 | CI | The same `verify.sh` on a macOS runner; `--base origin/main` for the whole PR branch |
 
 An example GitHub Actions step:

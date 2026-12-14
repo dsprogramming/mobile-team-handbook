@@ -38,8 +38,8 @@
 |---|---|
 | [templates/ISSUE_TEMPLATE/bug.yml](../templates/ISSUE_TEMPLATE/bug.yml) | Форма бага в браузері; єдине джерело правди про поля |
 | [templates/bug-report.md](../templates/bug-report.md) | Порожній шаблон файлу для QA: скопіювати й заповнити |
-| [tools/board/example-bugs.md](../tools/board/example-bugs.md) | Заповнений приклад: чотири баги одного регресу |
-| [tools/board/create_issues.py](../tools/board/create_issues.py) | Скрипт, який заводить баги з файлу |
+| [tools/board/example-bugs.md](../../tools/board/example-bugs.md) | Заповнений приклад: чотири баги одного регресу |
+| [tools/board/create_issues.py](../../tools/board/create_issues.py) | Скрипт, який заводить баги з файлу |
 
 ---
 
@@ -214,7 +214,7 @@ gh auth status
 Права потрібні звичайні: створювати issues в репозиторії і редагувати борду, тобто те саме, що ви робите в браузері.
 
 **4. Взяти скрипт.**
-Скрипт [create_issues.py](../tools/board/create_issues.py) — один файл без залежностей.
+Скрипт [create_issues.py](../../tools/board/create_issues.py) — один файл без залежностей.
 Найзручніше тримати довідник поруч і запускати скрипт з нього; копіювати його в репозиторій застосунку не обов'язково.
 
 ---
@@ -222,7 +222,7 @@ gh auth status
 ## 7. Формат файлу
 
 Скопіюйте [templates/bug-report.md](../templates/bug-report.md) і назвіть, наприклад, `regression-1.4.0.md`.
-Заповнений приклад — [tools/board/example-bugs.md](../tools/board/example-bugs.md).
+Заповнений приклад — [tools/board/example-bugs.md](../../tools/board/example-bugs.md).
 
 ### Будова файлу
 

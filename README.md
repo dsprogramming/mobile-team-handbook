@@ -13,13 +13,13 @@
 [![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-what-it-covers)
 [![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-what-it-covers)
 [![Documents](https://img.shields.io/badge/documents-21-informational)](#-documents)
-[![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](testing/README.md)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](testing/README.md)
-[![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](testing/README.md)
+[![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](docs/testing/README.md)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](docs/testing/README.md)
+[![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](docs/testing/README.md)
 [![Xcode](https://img.shields.io/badge/Xcode-27.2%20verified-lightgrey?logo=apple&logoColor=white)](tools/ios/README.md)
-[![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](process/board-and-workflow.md)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](ai/README.md)
-[![Codex](https://img.shields.io/badge/Codex%20CLI-rules%20%C2%B7%20agents-412991)](ai/README.md)
+[![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](docs/process/board-and-workflow.md)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](docs/ai/README.md)
+[![Codex](https://img.shields.io/badge/Codex%20CLI-rules%20%C2%B7%20agents-412991)](docs/ai/README.md)
 [![Language](https://img.shields.io/badge/language-English%20%C2%B7%20%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-FFD500)](#-documents)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-stack-and-versions)
 [![License](https://img.shields.io/badge/license-noncommercial-black)](LICENSE)
@@ -86,36 +86,36 @@ You can trace it from the epic on the board through the requirements, the API co
 
 | Area | Document | For whom |
 |---|---|---|
-| Process | [Moving a team from Trello to GitHub Projects](process/trello-to-github.md) | Teams on Trello, team leads |
-| Process | [Running boards for several teams: the full process](process/board-and-workflow.md) | Developers, team leads, QA |
-| Process | [Stacked pull requests: building on changes that are still in review](process/stacked-prs.md) | Developers, team leads |
-| QA | [Bug reports: how to write them and how to file a whole regression run with one command](process/qa-bug-reports.md) | QA, team leads |
-| Requirements & analytics | [Requirements analysis and product analytics: overview](analysis/README.md) | Analysts, PO, team leads |
-| Requirements | [Feature specification: the promo code example](analysis/requirements/feature-spec.md) | Analysts, PO |
-| Requirements | [User Story and Use Case: the promo code example](analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
-| Requirements | [Log of open questions for the backend and product](analysis/requirements/open-questions.md) | Analysts, PO, developers |
-| Requirements | [The API contract from the analyst's point of view](analysis/requirements/api-contract.md) | Analysts, developers, backend |
-| Requirements | [Mobile requirements: what sets an app apart from a website](analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
-| Product analytics | [Mobile app metrics: from North Star to guardrail](analysis/analytics/metrics.md) | Analysts, PO, team leads |
-| Product analytics | [Tracking plan: what the app sends and how to verify it](analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
-| Product analytics | [Funnels, cohorts and the dashboard after the release](analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
-| Product analytics | [A/B tests in a mobile app](analysis/analytics/ab-testing.md) | Analysts, PO, developers |
-| Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](testing/README.md) | Developers, QA, backend |
-| Tests | [Recipes: ready-made test configurations and scripts](testing/recipes.md) | Developers, QA |
-| AI | [AI-assisted development: Claude Code and Codex in a mobile project](ai/README.md) | Developers, team leads |
-| AI | [Recipes: ready-made files for Claude Code and Codex](ai/recipes.md) | Developers who set up the repository |
+| Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
+| Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
+| Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
+| QA | [Bug reports: how to write them and how to file a whole regression run with one command](docs/process/qa-bug-reports.md) | QA, team leads |
+| Requirements & analytics | [Requirements analysis and product analytics: overview](docs/analysis/README.md) | Analysts, PO, team leads |
+| Requirements | [Feature specification: the promo code example](docs/analysis/requirements/feature-spec.md) | Analysts, PO |
+| Requirements | [User Story and Use Case: the promo code example](docs/analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
+| Requirements | [Log of open questions for the backend and product](docs/analysis/requirements/open-questions.md) | Analysts, PO, developers |
+| Requirements | [The API contract from the analyst's point of view](docs/analysis/requirements/api-contract.md) | Analysts, developers, backend |
+| Requirements | [Mobile requirements: what sets an app apart from a website](docs/analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
+| Product analytics | [Mobile app metrics: from North Star to guardrail](docs/analysis/analytics/metrics.md) | Analysts, PO, team leads |
+| Product analytics | [Tracking plan: what the app sends and how to verify it](docs/analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
+| Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
+| Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
+| Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](docs/testing/README.md) | Developers, QA, backend |
+| Tests | [Recipes: ready-made test configurations and scripts](docs/testing/recipes.md) | Developers, QA |
+| AI | [AI-assisted development: Claude Code and Codex in a mobile project](docs/ai/README.md) | Developers, team leads |
+| AI | [Recipes: ready-made files for Claude Code and Codex](docs/ai/recipes.md) | Developers who set up the repository |
 | Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
 | Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
-| Templates | [Templates for issues, PRs and analysis documents](templates/README.md) | Everyone who sets up a repository; analysts |
+| Templates | [Templates for issues, PRs and analysis documents](docs/templates/README.md) | Everyone who sets up a repository; analysts |
 
 ---
 
 ## 🚦 Where to start
 
-- **Developer:** the section "Working on tasks" in [trello-to-github.md](process/trello-to-github.md), then the naming rules in [board-and-workflow.md](process/board-and-workflow.md), [stacked pull requests](process/stacked-prs.md), [the API contract](analysis/requirements/api-contract.md), [tests](testing/README.md) and [AI-assisted development](ai/README.md).
-- **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](process/board-and-workflow.md).
-- **Analyst or PO:** the overview [analysis/README.md](analysis/README.md), then [the specification](analysis/requirements/feature-spec.md), [User Story and Use Case](analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](process/board-and-workflow.md).
-- **Team lead:** all of [board-and-workflow.md](process/board-and-workflow.md), especially roles, rituals, WIP limits and the recommendation on Jira, GitLab or GitHub; then [AI-assisted development](ai/README.md) if the team works with AI agents.
+- **Developer:** the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md), [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md).
+- **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](docs/process/board-and-workflow.md).
+- **Analyst or PO:** the overview [analysis/README.md](docs/analysis/README.md), then [the specification](docs/analysis/requirements/feature-spec.md), [User Story and Use Case](docs/analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](docs/process/board-and-workflow.md).
+- **Team lead:** all of [board-and-workflow.md](docs/process/board-and-workflow.md), especially roles, rituals, WIP limits and the recommendation on Jira, GitLab or GitHub; then [AI-assisted development](docs/ai/README.md) if the team works with AI agents.
 
 ---
 
@@ -139,31 +139,45 @@ The author's public projects, where the approaches from the handbook work in rea
 mobile-team-handbook/
 ├── README.md              ← in English; every document has a Ukrainian pair foo.uk.md next to it
 ├── README.uk.md
-├── TERMINOLOGY.md         ← translation rules and a glossary of terms in English and Ukrainian
-├── process/
-│   ├── trello-to-github.md
-│   ├── board-and-workflow.md
-│   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
-│   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
-├── analysis/
-│   ├── README.md          ← overview: requirements analysis and product analytics, the path of one feature
-│   ├── requirements/
-│   │   ├── feature-spec.md
-│   │   ├── user-story-and-use-case.md
-│   │   ├── open-questions.md
-│   │   ├── api-contract.md
-│   │   └── mobile-requirements.md
-│   └── analytics/
-│       ├── metrics.md
-│       ├── tracking-plan.md
-│       ├── funnels-and-dashboards.md
-│       └── ab-testing.md
-├── ai/
-│   ├── README.md          ← article: Claude Code and Codex, six mechanisms, the work loop, checks
-│   └── recipes.md         ← ready-made files: CLAUDE.md, settings.json, hooks, commands, reviewer, Codex
-├── testing/
-│   ├── README.md          ← article: tools, mocks, CI, recommendation
-│   └── recipes.md         ← ready-made configurations and scripts
+├── docs/                  ← documents: process, requirements and analytics, AI, tests, templates
+│   ├── TERMINOLOGY.md     ← translation rules and a glossary of terms in English and Ukrainian
+│   ├── process/
+│   │   ├── trello-to-github.md
+│   │   ├── board-and-workflow.md
+│   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
+│   │   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
+│   ├── analysis/
+│   │   ├── README.md      ← overview: requirements analysis and product analytics, the path of one feature
+│   │   ├── requirements/
+│   │   │   ├── feature-spec.md
+│   │   │   ├── user-story-and-use-case.md
+│   │   │   ├── open-questions.md
+│   │   │   ├── api-contract.md
+│   │   │   └── mobile-requirements.md
+│   │   └── analytics/
+│   │       ├── metrics.md
+│   │       ├── tracking-plan.md
+│   │       ├── funnels-and-dashboards.md
+│   │       └── ab-testing.md
+│   ├── ai/
+│   │   ├── README.md      ← article: Claude Code and Codex, six mechanisms, the work loop, checks
+│   │   └── recipes.md     ← ready-made files: CLAUDE.md, settings.json, hooks, commands, reviewer, Codex
+│   ├── testing/
+│   │   ├── README.md      ← article: tools, mocks, CI, recommendation
+│   │   └── recipes.md     ← ready-made configurations and scripts
+│   └── templates/
+│       ├── README.md
+│       ├── bug-report.md
+│       ├── pull_request_template.md
+│       ├── ISSUE_TEMPLATE/
+│       │   ├── bug.yml
+│       │   ├── feature.yml
+│       │   └── config.yml
+│       └── analysis/      ← specification, questions log, tracking plan, A/B test card
+│           ├── feature-spec.md
+│           ├── open-questions.md
+│           ├── tracking-plan.md
+│           └── ab-test.md
 ├── tools/
 │   ├── board/
 │   │   ├── README.md
@@ -182,19 +196,6 @@ mobile-team-handbook/
 │       ├── check-diff.sh  check-diff.rules
 │       ├── check-layers.sh  layers.rules
 │       └── verify.sh
-├── templates/
-│   ├── README.md
-│   ├── bug-report.md
-│   ├── pull_request_template.md
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── bug.yml
-│   │   ├── feature.yml
-│   │   └── config.yml
-│   └── analysis/          ← specification, questions log, tracking plan, A/B test card
-│       ├── feature-spec.md
-│       ├── open-questions.md
-│       ├── tracking-plan.md
-│       └── ab-test.md
 ├── ci/                    ← checks of the handbook itself: links, script self-tests, recipes
 │   ├── README.md
 │   ├── run-all.sh
@@ -210,7 +211,7 @@ mobile-team-handbook/
 ## ✅ Checks
 
 The handbook checks itself the way it advises teams to: `ci/run-all.sh` locally and in CI on every PR.
-Links and anchors, one sentence per line, English and Ukrainian document pairs, syntax and self-tests of every script, and the files from the [recipes for AI agents](ai/recipes.md), which are assembled into a temporary project and run.
+Links and anchors, one sentence per line, English and Ukrainian document pairs, syntax and self-tests of every script, and the files from the [recipes for AI agents](docs/ai/recipes.md), which are assembled into a temporary project and run.
 Details are in [ci/README.md](ci/README.md).
 
 ---
@@ -229,7 +230,7 @@ Details are in [ci/README.md](ci/README.md).
 | GitHub | `gh` CLI for the board scripts and the PR chain |
 | AI agents | Claude Code (CLAUDE.md, hooks, skills, subagents) and Codex CLI (AGENTS.md, rules, agents) |
 | CI | GitHub Actions on Ubuntu, [one script](ci/run-all.sh) locally and in CI |
-| Languages | English and Ukrainian, with a language switcher in every document and a [glossary of terms](TERMINOLOGY.md) |
+| Languages | English and Ukrainian, with a language switcher in every document and a [glossary of terms](docs/TERMINOLOGY.md) |
 | Dependencies | none |
 
 ---

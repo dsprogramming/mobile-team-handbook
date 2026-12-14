@@ -24,13 +24,13 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # English-only files: they are copied into other repositories or read by scripts, so they have no Ukrainian pair.
 SINGLE_LANGUAGE = {
-    "TERMINOLOGY.md",
-    "templates/bug-report.md",
-    "templates/pull_request_template.md",
-    "templates/analysis/ab-test.md",
-    "templates/analysis/feature-spec.md",
-    "templates/analysis/open-questions.md",
-    "templates/analysis/tracking-plan.md",
+    "docs/TERMINOLOGY.md",
+    "docs/templates/bug-report.md",
+    "docs/templates/pull_request_template.md",
+    "docs/templates/analysis/ab-test.md",
+    "docs/templates/analysis/feature-spec.md",
+    "docs/templates/analysis/open-questions.md",
+    "docs/templates/analysis/tracking-plan.md",
     "tools/board/example-backlog.md",
     "tools/board/example-bugs.md",
 }

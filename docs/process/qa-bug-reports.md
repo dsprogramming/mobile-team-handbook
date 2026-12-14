@@ -38,8 +38,8 @@ The files involved:
 |---|---|
 | [templates/ISSUE_TEMPLATE/bug.yml](../templates/ISSUE_TEMPLATE/bug.yml) | The bug form in the browser; the single source of truth for the fields |
 | [templates/bug-report.md](../templates/bug-report.md) | A blank file template for QA: copy it and fill it in |
-| [tools/board/example-bugs.md](../tools/board/example-bugs.md) | A filled-in example: four bugs from one regression run |
-| [tools/board/create_issues.py](../tools/board/create_issues.py) | The script that files bugs from the file |
+| [tools/board/example-bugs.md](../../tools/board/example-bugs.md) | A filled-in example: four bugs from one regression run |
+| [tools/board/create_issues.py](../../tools/board/create_issues.py) | The script that files bugs from the file |
 
 ---
 
@@ -214,7 +214,7 @@ The output should show your login and the `project` scope.
 The permissions needed are the usual ones: create issues in the repository and edit the board, the same as you do in the browser.
 
 **4. Get the script.**
-The [create_issues.py](../tools/board/create_issues.py) script is one file with no dependencies.
+The [create_issues.py](../../tools/board/create_issues.py) script is one file with no dependencies.
 It is easiest to keep the handbook nearby and run the script from it; copying it into the app repository is not necessary.
 
 ---
@@ -222,7 +222,7 @@ It is easiest to keep the handbook nearby and run the script from it; copying it
 ## 7. File format
 
 Copy [templates/bug-report.md](../templates/bug-report.md) and name it, for example, `regression-1.4.0.md`.
-A filled-in example is [tools/board/example-bugs.md](../tools/board/example-bugs.md).
+A filled-in example is [tools/board/example-bugs.md](../../tools/board/example-bugs.md).
 
 ### File structure
 

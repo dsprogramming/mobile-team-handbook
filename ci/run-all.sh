@@ -68,7 +68,7 @@ step "tools/ios check-layers self-test" env IOS_TOOLS_CONFIG=/dev/null IOS_LAYER
 step "tools/git chain self-test" python3 -I tools/git/chain.py --self-test
 step "Board scripts start" bash -c 'for f in tools/board/*.py; do python3 -I "$f" --help >/dev/null || { echo "$f --help failed"; exit 1; }; done'
 
-step "Recipes in ai/recipes.md work" python3 -I ci/check_recipes.py
+step "Recipes in docs/ai/recipes.md work" python3 -I ci/check_recipes.py
 
 echo
 echo "=== Summary ==="

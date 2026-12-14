@@ -4,7 +4,7 @@
 
 <!--
 One document per feature: why, for whom, what is in, what is out, and how we will know it worked.
-The filled-in example and the reasoning behind every section: analysis/requirements/feature-spec.md in the team handbook.
+The filled-in example and the reasoning behind every section: docs/analysis/requirements/feature-spec.md in the team handbook.
 Delete these comments when the section is filled in.
 -->
 

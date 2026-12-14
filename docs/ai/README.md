@@ -171,8 +171,8 @@ The state has to be in files and checked against Git: "the item is ticked, but t
 ## Checks that check themselves
 
 The strongest setups rest not on the AI layer but on ordinary scripts the AI layer calls.
-Ready scripts for iOS are in [tools/ios/](../tools/ios/README.md).
-The files in the [recipes](recipes.md) are not just text either: the [handbook's CI](../ci/README.md#recipes-that-actually-work) builds a project from them and runs the hooks and their tests.
+Ready scripts for iOS are in [tools/ios/](../../tools/ios/README.md).
+The files in the [recipes](recipes.md) are not just text either: the [handbook's CI](../../ci/README.md#recipes-that-actually-work) builds a project from them and runs the hooks and their tests.
 
 | Script | What it guarantees |
 |---|---|

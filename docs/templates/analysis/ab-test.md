@@ -4,7 +4,7 @@
 
 <!--
 Everything above "Result" is written and agreed before the test starts.
-Sample size, mobile specifics and pitfalls: analysis/analytics/ab-testing.md in the team handbook.
+Sample size, mobile specifics and pitfalls: docs/analysis/analytics/ab-testing.md in the team handbook.
 -->
 
 ## Card

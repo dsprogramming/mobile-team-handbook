@@ -16,7 +16,7 @@ This document describes when a chain makes sense, how to run it and how to merge
 - Inside the chain write `Related: #N`, not `Closes #N`: GitHub closes issues only for PRs into the default branch.
 - Merge from the bottom: the oldest PR into `main`, then GitHub retargets the next one itself.
 - Squash merging breaks the chain unless you know what to do next; see [Merging](#merging-bottom-up).
-- The [chain.py](../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch.
+- The [chain.py](../../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch.
 
 ## When a chain makes sense
 
@@ -126,7 +126,7 @@ gh project item-list <board number> --owner <org> --format json --jq '.items[] |
 gh project item-edit --project-id <board id> --id <card id> --field-id <Status field id> --single-select-option-id <status id>
 ```
 
-The ids of the board, the field and the statuses are shown by `gh project view` and `gh project field-list`; the [board scripts](../tools/board/README.md) look them up themselves.
+The ids of the board, the field and the statuses are shown by `gh project view` and `gh project field-list`; the [board scripts](../../tools/board/README.md) look them up themselves.
 
 ## The chain and an AI agent
 

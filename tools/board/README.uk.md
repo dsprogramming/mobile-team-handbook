@@ -8,7 +8,7 @@
 > Усе конкретне передається аргументами (`--owner`, `--repo`, номер борди).
 > Приклад беклогу [example-backlog.md](example-backlog.md) написано для вигаданого застосунку «Demo Shop».
 
-Сам процес — статуси, поля, автоматизації — описано в [process/board-and-workflow.md](../../process/board-and-workflow.uk.md).
+Сам процес — статуси, поля, автоматизації — описано в [process/board-and-workflow.md](../../docs/process/board-and-workflow.uk.md).
 
 ## Як це працює
 
@@ -166,8 +166,8 @@ python3 board_report.py --owner <org> <номер> <номер> > board.md
 python3 create_issues.py --file example-bugs.md --repo <org>/<repo> --project <номер> --dry-run
 ```
 
-Повний посібник — формат файлу, усі ключі, скриншоти, помилки й чекліст — у [process/qa-bug-reports.md](../../process/qa-bug-reports.uk.md).
-Приклад файлу — [example-bugs.md](example-bugs.md), порожній шаблон — [templates/bug-report.md](../../templates/bug-report.md).
+Повний посібник — формат файлу, усі ключі, скриншоти, помилки й чекліст — у [process/qa-bug-reports.md](../../docs/process/qa-bug-reports.uk.md).
+Приклад файлу — [example-bugs.md](example-bugs.md), порожній шаблон — [templates/bug-report.md](../../docs/templates/bug-report.md).
 Скрипту потрібен `gh` зі scope `project` (`gh auth refresh -s project`).
 
 ## Як перевірити, що спрацювало
@@ -257,7 +257,7 @@ python3 board_report.py --owner <org> <номер>
 2. `create_board.py --owner <org> --title "<назва>" --test-status "<п'ятий статус>"`.
 3. Пройти список ручних кроків, особливо `Auto-add to project` для нового репозиторію.
 4. `import_issues.py --file <документ> --repo <org>/<repo> --labels-only`, потім те саме без `--labels-only`.
-5. Вставити README борди, адаптований з [process/board-and-workflow.md](../../process/board-and-workflow.uk.md).
+5. Вставити README борди, адаптований з [process/board-and-workflow.md](../../docs/process/board-and-workflow.uk.md).
 
 Підлаштувати під свій застосунок варто дві речі: список областей (`--areas` або `DEFAULT_AREAS` у `create_board.py`) і словник префіксів `AREA` в `import_issues.py`.
 

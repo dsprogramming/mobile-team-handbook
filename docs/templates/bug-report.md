@@ -2,7 +2,7 @@
 
 Copy this file, fill it in, and create all bugs at once:
 python3 create_issues.py --file bugs.md --repo <org>/<repo> --project <number> --dry-run
-The guide with every field explained: process/qa-bug-reports.md in the team handbook.
+The guide with every field explained: docs/process/qa-bug-reports.md in the team handbook.
 Text above the first `---` block, like this note, is not published.
 
 <!--

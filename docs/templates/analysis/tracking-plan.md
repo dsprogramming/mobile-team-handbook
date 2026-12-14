@@ -4,7 +4,7 @@
 
 <!--
 Every event the feature sends, written before the code, together with the acceptance criteria.
-Naming rules, client and server events, privacy and event QA: analysis/analytics/tracking-plan.md in the team handbook.
+Naming rules, client and server events, privacy and event QA: docs/analysis/analytics/tracking-plan.md in the team handbook.
 -->
 
 ## Naming rules
