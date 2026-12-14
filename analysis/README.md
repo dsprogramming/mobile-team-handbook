@@ -66,14 +66,15 @@
 
 | Документ | Про що |
 |---|---|
-| Метрики (готується) | Дерево метрик, North Star, утримання, конверсія, crash-free, guardrails |
-| План подій (готується) | Назви подій, параметри, власник, приватність, перевірка подій QA |
-| Воронки й дашборди (готується) | Де губляться користувачі і як читати дашборд після релізу |
-| A/B-тести (готується) | Гіпотеза, метрика, вибірка, тривалість і мобільна специфіка |
+| [Метрики](analytics/metrics.md) | Дерево метрик, North Star, мобільні метрики, guardrails, точне визначення метрики, пастки |
+| [План подій](analytics/tracking-plan.md) | Назви подій, параметри, клієнтські й серверні події, приватність, офлайн, перевірка подій QA |
+| [Воронки, когорти й дашборд](analytics/funnels-and-dashboards.md) | Де губляться користувачі, чи вони повертаються, і як читати дашборд після релізу |
+| [A/B-тести](analytics/ab-testing.md) | Картка тесту, розмір вибірки, мобільна специфіка, пастки, результат і рішення |
 
 ## З чого почати
 
 - **Аналітик:** [специфікація](requirements/feature-spec.md), далі [User Story і Use Case](requirements/user-story-and-use-case.md) і [журнал питань](requirements/open-questions.md).
-- **PO:** розділи «Мета» і «Критерій успіху» [специфікації](requirements/feature-spec.md).
+- **Продуктовий аналітик:** [метрики](analytics/metrics.md), [план подій](analytics/tracking-plan.md), далі [дашборд](analytics/funnels-and-dashboards.md) і [A/B-тести](analytics/ab-testing.md).
+- **PO:** розділи «Мета» і «Критерій успіху» [специфікації](requirements/feature-spec.md), далі [приклад читання дашборда](analytics/funnels-and-dashboards.md#приклад-як-читати-дашборд).
 - **Розробник:** [контракт API](requirements/api-contract.md) і [мобільні вимоги](requirements/mobile-requirements.md).
-- **QA:** критерії приймання в [User Story і Use Case](requirements/user-story-and-use-case.md#4-критерії-приймання), далі [баг-репорти](../process/qa-bug-reports.md).
+- **QA:** критерії приймання в [User Story і Use Case](requirements/user-story-and-use-case.md#4-критерії-приймання), [перевірка подій](analytics/tracking-plan.md#перевірка-подій-qa), далі [баг-репорти](../process/qa-bug-reports.md).

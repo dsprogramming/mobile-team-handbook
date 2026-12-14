@@ -19,6 +19,10 @@
 | Аналіз | [Журнал відкритих питань до бекенду й продукту](analysis/requirements/open-questions.md) | Аналітики, PO, розробники |
 | Аналіз | [Контракт API з погляду аналітика](analysis/requirements/api-contract.md) | Аналітики, розробники, Backend |
 | Аналіз | [Мобільні вимоги: що відрізняє застосунок від сайту](analysis/requirements/mobile-requirements.md) | Аналітики, розробники, QA |
+| Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](analysis/analytics/metrics.md) | Аналітики, PO, тімліди |
+| Аналітика | [План подій: що надсилає застосунок і як це перевірити](analysis/analytics/tracking-plan.md) | Аналітики, розробники, QA |
+| Аналітика | [Воронки, когорти й дашборд після релізу](analysis/analytics/funnels-and-dashboards.md) | Аналітики, PO, тімліди |
+| Аналітика | [A/B-тести в мобільному застосунку](analysis/analytics/ab-testing.md) | Аналітики, PO, розробники |
 | Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
@@ -41,12 +45,17 @@ mobile-team-handbook/
 │   └── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
 ├── analysis/
 │   ├── README.md          ← огляд: аналіз вимог і продуктова аналітика, шлях однієї функції
-│   └── requirements/
-│       ├── feature-spec.md
-│       ├── user-story-and-use-case.md
-│       ├── open-questions.md
-│       ├── api-contract.md
-│       └── mobile-requirements.md
+│   ├── requirements/
+│   │   ├── feature-spec.md
+│   │   ├── user-story-and-use-case.md
+│   │   ├── open-questions.md
+│   │   ├── api-contract.md
+│   │   └── mobile-requirements.md
+│   └── analytics/
+│       ├── metrics.md
+│       ├── tracking-plan.md
+│       ├── funnels-and-dashboards.md
+│       └── ab-testing.md
 ├── testing/
 │   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
 │   └── recipes.md         ← готові конфігурації та скрипти
