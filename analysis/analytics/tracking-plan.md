@@ -1,146 +1,148 @@
-# План подій: що надсилає застосунок і як це перевірити
+# Tracking plan: what the app sends and how to verify it
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Події, параметри й числа вигадані й лише показують підхід.
+**English** · [Українська](tracking-plan.uk.md)
 
-План подій (tracking plan) — таблиця всіх подій аналітики: як називається подія, коли надсилається, з якими параметрами, хто її власник і для якої метрики вона потрібна.
-Без плану кожен розробник називає події по-своєму, iOS і Android надсилають різне, а через пів року ніхто не знає, чи `promo_apply` і `PromoCodeApplied` — одна подія.
+> **This is general advice, not the document of a particular project.**
+> The events, parameters and figures are invented and only show the approach.
 
-Тут план складено для [промокоду в кошику](../requirements/feature-spec.md) і [метрик цієї функції](metrics.md#метрики-функції-приклад-для-промокоду).
+A tracking plan is a table of every analytics event: what the event is called, when it is sent, with which parameters, who owns it and which metric needs it.
+Without a plan every developer names events their own way, iOS and Android send different things, and half a year later nobody knows whether `promo_apply` and `PromoCodeApplied` are the same event.
 
-## Коротко
+Here the plan is drawn up for the [promo code in the cart](../requirements/feature-spec.md) and the [metrics of this feature](metrics.md#feature-metrics-the-promo-code-example).
 
-- План подій пишуть разом із критеріями приймання, а не після релізу.
-- Кожна подія потрібна для конкретної метрики або питання; подія «про всяк випадок» — шум і витрати.
-- Назви однакові на всіх платформах і підпорядковані одному правилу.
-- Факти про гроші й замовлення надсилає сервер, а не телефон.
-- Введений користувачем текст і особисті дані в аналітику не потрапляють.
-- Події перевіряє QA так само, як функцію: подія без перевірки дає числа, яким не можна вірити.
+## In short
 
-## Правила назв
+- The tracking plan is written together with the acceptance criteria, not after the release.
+- Every event is needed for a specific metric or question; an event "just in case" is noise and cost.
+- The names are the same on every platform and follow one rule.
+- Facts about money and orders are sent by the server, not by the phone.
+- Text typed by the user and personal data do not get into analytics.
+- QA verifies the events the same way as the feature: an unverified event gives numbers that cannot be trusted.
 
-| Правило | Приклад | Чому |
+## Naming rules
+
+| Rule | Example | Why |
 |---|---|---|
-| `об'єкт_дія` у минулому часі | `promo_code_applied` | Подія — факт, який уже стався |
-| `snake_case`, лише латиниця | `checkout_started` | Однаково в усіх інструментах і запитах |
-| Один об'єкт — одна назва | Завжди `promo_code`, ніколи `coupon` чи `promo` | Збігається зі [словником специфікації](../requirements/feature-spec.md#2-терміни) |
-| Варіанти — у параметрах, а не в назвах | `promo_code_rejected` з `reason=expired`, а не `promo_code_expired` | Одна подія, один графік, розподіл за причиною |
-| Назву не змінюють після релізу | Замість перейменування — нова подія, стара позначається застарілою | Інакше обривається історія даних |
+| `object_action` in the past tense | `promo_code_applied` | An event is a fact that has already happened |
+| `snake_case`, Latin letters only | `checkout_started` | The same in every tool and query |
+| One object, one name | Always `promo_code`, never `coupon` or `promo` | Matches the [specification's glossary](../requirements/feature-spec.md#2-terms) |
+| Variants go into parameters, not names | `promo_code_rejected` with `reason=expired`, not `promo_code_expired` | One event, one chart, a breakdown by reason |
+| A name does not change after the release | Instead of renaming, a new event, and the old one is marked deprecated | Otherwise the data history breaks |
 
-## Спільні параметри
+## Common parameters
 
-Ці параметри додає до кожної події сам застосунок або інструмент аналітики, тому в таблиці подій їх не повторюють.
+The app itself or the analytics tool adds these parameters to every event, so they are not repeated in the event table.
 
-| Параметр | Приклад | Навіщо |
+| Parameter | Example | Why |
 |---|---|---|
-| `platform` | `ios`, `android`, `web` | Розріз за платформою |
-| `app_version` | `5.3.0` | Розріз за версією, пошук регресій |
-| `os_version` | `18.2` | Проблеми конкретної ОС |
-| `user_id` | Псевдонімний ідентифікатор | Зв'язати події однієї людини, не знаючи, хто вона |
-| `session_id` | Ідентифікатор сесії | Воронки в межах сесії |
-| `client_time` | Час на телефоні | Порядок подій у сесії |
-| `received_time` | Час отримання сервером | Звіти й періоди: годинник телефона може бути неправильним |
+| `platform` | `ios`, `android`, `web` | Slice by platform |
+| `app_version` | `5.3.0` | Slice by version, finding regressions |
+| `os_version` | `18.2` | Problems of a specific OS |
+| `user_id` | A pseudonymous identifier | Connect one person's events without knowing who they are |
+| `session_id` | A session identifier | Funnels within a session |
+| `client_time` | The time on the phone | The order of events in a session |
+| `received_time` | The time the server received it | Reports and periods: the phone's clock can be wrong |
 
-## Події промокоду
+## Promo code events
 
-| Подія | Коли | Параметри | Звідки | Для чого |
+| Event | When | Parameters | From | What for |
 |---|---|---|---|---|
-| `cart_viewed` | Покупець відкрив кошик | `items_count`, `has_campaign_items` | Клієнт | Знаменник конверсії |
-| `promo_code_field_opened` | Покупець розгорнув поле коду (лише якщо воно згорнуте) | — | Клієнт | [A/B-тест](ab-testing.md) |
-| `promo_code_submitted` | Покупець натиснув «Застосувати» | `input_method`: `typed` або `pasted` | Клієнт | Знаменник успішності |
-| `promo_code_applied` | Сервер застосував код | `campaign_id`, `discount_amount`, `currency` | Клієнт, з відповіді сервера | Успішність, AC-1 |
-| `promo_code_rejected` | Сервер відмовив | `reason`: `not_found`, `expired`, `not_applicable`, `unknown` | Клієнт, з відповіді сервера | Причини відмов, AC-4…AC-6 |
-| `promo_code_failed` | Технічна помилка | `error_type`: `no_connection`, `timeout`, `server_error` | Клієнт | Стабільність, AC-12 |
-| `promo_code_removed` | Код знято | `trigger`: `user` або `cart_changed` | Клієнт | AC-9, AC-10 |
-| `checkout_started` | Покупець перейшов до оформлення | `has_promo_code` | Клієнт | Воронка |
-| `order_created` | Замовлення створено | `has_promo_code`, `campaign_id`, `discount_amount`, `order_total`, `currency` | **Сервер** | Головна метрика |
+| `cart_viewed` | The buyer opened the cart | `items_count`, `has_campaign_items` | Client | Conversion denominator |
+| `promo_code_field_opened` | The buyer expanded the code field (only if it is collapsed) | — | Client | [A/B test](ab-testing.md) |
+| `promo_code_submitted` | The buyer tapped "Apply" | `input_method`: `typed` or `pasted` | Client | Success rate denominator |
+| `promo_code_applied` | The server applied the code | `campaign_id`, `discount_amount`, `currency` | Client, from the server's response | Success rate, AC-1 |
+| `promo_code_rejected` | The server rejected it | `reason`: `not_found`, `expired`, `not_applicable`, `unknown` | Client, from the server's response | Rejection reasons, AC-4…AC-6 |
+| `promo_code_failed` | A technical error | `error_type`: `no_connection`, `timeout`, `server_error` | Client | Stability, AC-12 |
+| `promo_code_removed` | The code was removed | `trigger`: `user` or `cart_changed` | Client | AC-9, AC-10 |
+| `checkout_started` | The buyer went to checkout | `has_promo_code` | Client | Funnel |
+| `order_created` | The order was created | `has_promo_code`, `campaign_id`, `discount_amount`, `order_total`, `currency` | **Server** | Main metric |
 
-Суми — цілим числом у копійках, як у [контракті API](../requirements/api-contract.md).
+Amounts are integers in kopecks, as in the [API contract](../requirements/api-contract.md).
 
-**Чому `order_created` надсилає сервер.**
-Подія з телефону може загубитися: немає мережі, трекінг вимкнено, застосунок закрили до відправки.
-Для поведінки до замовлення втрата кількох відсотків подій не змінює висновків, а для грошей — змінює.
-Сервер знає про кожне замовлення, тому головну метрику рахують із серверної події.
+**Why the server sends `order_created`.**
+An event from a phone can get lost: no network, tracking turned off, the app closed before sending.
+For the behaviour before the order, losing a few percent of events does not change the conclusions, but for money it does.
+The server knows about every order, so the main metric is counted from the server event.
 
-**Чому `promo_code_failed` окремо від `promo_code_rejected`.**
-Відмова — нормальна поведінка бізнесу, технічна помилка — проблема.
-Якщо змішати їх, зростання таймаутів виглядатиме як «покупці вводять неправильні коди», і ніхто не полагодить сервер.
+**Why `promo_code_failed` is separate from `promo_code_rejected`.**
+A rejection is normal business behaviour, a technical error is a problem.
+If they are mixed, a growth in timeouts looks like "buyers enter wrong codes", and nobody fixes the server.
 
-## Приватність
+## Privacy
 
-| Що | Можна в аналітику? | Чому |
+| What | Allowed in analytics? | Why |
 |---|---|---|
-| Текст, який ввів покупець у поле коду | **Ні** | Туди можна вставити що завгодно, навіть номер телефону |
-| `campaign_id` застосованого коду | Так | Ідентифікатор акції з сервера, а не введення користувача |
-| Email, телефон, ім'я, адреса | Ні | Особисті дані |
-| Псевдонімний `user_id` | Так, якщо є згода | Без нього не побудувати утримання й воронки |
-| Точна геолокація | Ні, якщо функція її не потребує | Достатньо країни або міста з налаштувань |
+| The text the buyer typed into the code field | **No** | Anything can be pasted there, even a phone number |
+| The `campaign_id` of the applied code | Yes | The promotion identifier from the server, not user input |
+| Email, phone, name, address | No | Personal data |
+| A pseudonymous `user_id` | Yes, with consent | Without it, retention and funnels cannot be built |
+| Exact location | No, unless the feature needs it | The country or city from the settings is enough |
 
-Якщо аналітика потребує згоди користувача, події до згоди не надсилаються або надсилаються без ідентифікатора.
-На iOS відстеження між застосунками й сайтами інших компаній вимагає окремого дозволу, і частина користувачів його не дає.
-Ці правила — частина [мобільних вимог](../requirements/mobile-requirements.md#приватність-і-згода).
+If analytics needs the user's consent, events before the consent are not sent or are sent without an identifier.
+On iOS, tracking across other companies' apps and websites requires a separate permission, and some users do not give it.
+These rules are part of the [mobile requirements](../requirements/mobile-requirements.md#privacy-and-consent).
 
-## Офлайн і затримки
+## Offline and delays
 
-Застосунок без мережі складає події в чергу й надсилає, коли мережа з'явиться.
-Тому:
+Without a network, the app queues events and sends them when the network comes back.
+So:
 
-- події можуть приходити з затримкою на години й навіть дні;
-- звіт за вчора може змінитися завтра, тому денні звіти рахують із запасом у кілька днів;
-- періоди рахують за `received_time` або за серверним часом, а порядок подій у сесії — за `client_time`;
-- якщо користувач видалив застосунок, черга зникає разом із ним.
+- events can arrive hours or even days late;
+- yesterday's report can change tomorrow, so daily reports are calculated with a margin of a few days;
+- periods are counted by `received_time` or by server time, and the order of events in a session by `client_time`;
+- if the user deleted the app, the queue disappears with it.
 
-## Перевірка подій (QA)
+## Event verification by QA
 
-Події перевіряють так само, як функцію: за критеріями.
+Events are verified the same way as the feature: against criteria.
 
-| Що перевірити | Як |
+| What to check | How |
 |---|---|
-| Подія надсилається у правильний момент | Режим налагодження інструмента аналітики або проксі (Proxyman, Charles) |
-| Назва й параметри точно як у плані | Порівняти з таблицею; великі команди перевіряють схему автоматично |
-| Параметри мають очікувані значення | Пройти кожен критерій: AC-4 дає `reason=not_found`, AC-12 дає `promo_code_failed` |
-| Подія не дублюється | Подвійне натискання, повернення на екран, поворот екрана |
-| Особисті дані не потрапляють | Ввести в поле email і перевірити, що його немає в жодній події |
-| iOS і Android однакові | Один сценарій на обох платформах, порівняти події |
-| Тестові події не потрапляють у бойові звіти | Окремий проєкт аналітики для тестових збірок |
+| The event is sent at the right moment | The analytics tool's debug mode or a proxy (Proxyman, Charles) |
+| The name and parameters are exactly as in the plan | Compare with the table; large teams check the schema automatically |
+| The parameters have the expected values | Go through every criterion: AC-4 gives `reason=not_found`, AC-12 gives `promo_code_failed` |
+| The event is not duplicated | A double tap, coming back to the screen, rotating the screen |
+| Personal data does not get in | Type an email into the field and check that it is in no event |
+| iOS and Android are the same | One scenario on both platforms, compare the events |
+| Test events do not get into production reports | A separate analytics project for test builds |
 
-Тоді план подій стає частиною критеріїв приймання: у задачі є пункт «події з плану надсилаються і перевірені».
-Якщо подія не надсилається, це баг такої самої серйозності, як неправильний текст: метрика, за якою вирішуватимуть долю функції, буде неправильною.
+Then the tracking plan becomes part of the acceptance criteria: the task has the item "the events from the plan are sent and verified".
+If an event is not sent, it is a bug of the same severity as a wrong text: the metric by which the feature's fate will be decided will be wrong.
 
-## Як вести план
+## How to keep the plan
 
-Порожній план із цими колонками — у [templates/analysis/tracking-plan.md](../../templates/analysis/tracking-plan.md).
+An empty plan with these columns is in [templates/analysis/tracking-plan.md](../../templates/analysis/tracking-plan.md).
 
-| Колонка | Навіщо |
+| Column | Why |
 |---|---|
-| Подія | Назва за правилами |
-| Опис | Коли саме надсилається, людською мовою |
-| Параметри | Назва, тип, допустимі значення |
-| Платформи | iOS, Android, веб, сервер |
-| Власник | Хто відповідає за зміни |
-| Метрика | Для чого подія потрібна |
-| Статус | Запланована, реалізована, перевірена, застаріла |
-| З версії | Перша версія застосунку, що її надсилає |
+| Event | The name, by the rules |
+| Description | When exactly it is sent, in plain language |
+| Parameters | Name, type, allowed values |
+| Platforms | iOS, Android, web, server |
+| Owner | Who is responsible for changes |
+| Metric | What the event is needed for |
+| Status | Planned, implemented, verified, deprecated |
+| Since version | The first app version that sends it |
 
-План живе в одному місці: таблиця, файл у репозиторії або вбудований каталог подій інструмента аналітики.
-Кожна нова подія проходить через нього до коду, як і [контракт API](../requirements/api-contract.md).
+The plan lives in one place: a spreadsheet, a file in the repository or the analytics tool's built-in event catalogue.
+Every new event goes through it before the code, just like the [API contract](../requirements/api-contract.md).
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| `promoApplied` на iOS і `promo_code_apply` на Android | Одна назва за правилами плану |
-| Подія на кожне натискання «про всяк випадок» | Кожна подія відповідає на питання або рахує метрику |
-| Введений текст у параметрі | Причина або ідентифікатор із сервера |
-| Замовлення рахують з клієнтської події | Гроші й замовлення — із сервера |
-| Подію перейменували після релізу | Нова подія, стара позначена застарілою |
-| Події не перевіряли перед релізом | Пункт у критеріях приймання і перевірка QA |
+| `promoApplied` on iOS and `promo_code_apply` on Android | One name by the plan's rules |
+| An event on every tap "just in case" | Every event answers a question or counts a metric |
+| Typed text in a parameter | A reason or an identifier from the server |
+| Orders are counted from a client event | Money and orders come from the server |
+| An event was renamed after the release | A new event, and the old one marked deprecated |
+| The events were not verified before the release | An item in the acceptance criteria and a QA check |
 
-## Перевірка плану
+## Checking the plan
 
-- [ ] Кожна метрика функції має події, з яких її можна порахувати
-- [ ] Назви й параметри однакові на всіх платформах
-- [ ] Відмова й технічна помилка — різні події
-- [ ] Гроші й замовлення рахуються із серверних подій
-- [ ] Жодна подія не містить введеного тексту чи особистих даних
-- [ ] Перевірка подій є в критеріях приймання
+- [ ] Every metric of the feature has events it can be calculated from
+- [ ] The names and parameters are the same on every platform
+- [ ] A rejection and a technical error are different events
+- [ ] Money and orders are counted from server events
+- [ ] No event contains typed text or personal data
+- [ ] Event verification is part of the acceptance criteria

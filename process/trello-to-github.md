@@ -1,142 +1,144 @@
-# Перехід команди з Trello на GitHub Projects
+# Moving a team from Trello to GitHub Projects
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Тут немає назв компаній, репозиторіїв чи реальних задач: усі приклади вигадані й показують підхід.
-> Порада для команди, яка веде задачі в Trello, а код тримає в GitHub.
-> Приклади мобільні, але підхід однаковий для iOS, Android, вебу чи бекенду.
+**English** · [Українська](trello-to-github.uk.md)
 
-Повний процес для кількох команд (iOS, Android, веб, бекенд, QA), порівняння Jira, GitLab і GitHub, ролі, ритуали й WIP-ліміти — у [board-and-workflow.md](board-and-workflow.md).
+> **This is general advice, not the document of a particular project.**
+> There are no names of companies, repositories or real tasks: every example is invented and shows the approach.
+> The advice is for a team that keeps its tasks in Trello and its code in GitHub.
+> The examples are mobile, but the approach is the same for iOS, Android, web or backend.
 
-## Коротко
+The full process for several teams (iOS, Android, web, backend, QA), the comparison of Jira, GitLab and GitHub, roles, rituals and WIP limits are in [board-and-workflow.md](board-and-workflow.md).
 
-Команда переходить з Trello на GitHub-борду з тими самими статусами, полями й автоматизаціями, що й в інших команд.
-Баги QA заводить у репозиторії тієї команди, чий це код, тому PR сам закриває свій баг.
-Done означає «QA перевірив на білді», а не «змерджено».
+## In short
 
-## Чому варто переходити
+The team moves from Trello to a GitHub board with the same statuses, fields and automations as the other teams.
+QA files bugs in the repository of the team whose code it is, so the PR closes its own bug.
+Done means "QA verified it on a build", not "merged".
 
-Коли задачі живуть у Trello, а код у GitHub, одна й та сама робота легко розходиться по кількох місцях.
-Типова картина:
+## Why move
 
-| Де | Що там | Стан |
+When tasks live in Trello and code lives in GitHub, the same piece of work easily spreads over several places.
+A typical picture:
+
+| Where | What is there | State |
 |---|---|---|
-| Trello | Картка «Fix crash when opening checkout» | Done |
-| Репозиторій Android | PR із виправленням | Змерджено |
-| Репозиторій Android | Issue про цей креш | Досі відкрита |
-| Спільна QA-борда | Баг від QA про той самий креш | Статус Bug |
+| Trello | Card "Fix crash when opening checkout" | Done |
+| Android repository | PR with the fix | Merged |
+| Android repository | Issue about this crash | Still open |
+| Shared QA board | Bug from QA about the same crash | Status Bug |
 
-Розробник зробив роботу, але QA і тімліди цього не бачать.
-У Trello немає зв'язку з PR, тому все доводиться синхронізувати вручну.
+The developer did the work, but QA and the team leads do not see it.
+Trello has no link to the PR, so everything has to be synchronised by hand.
 
-На GitHub це одна issue: PR із `Closes #N` сам переводить її по борді, а QA закриває її після перевірки на білді.
+On GitHub it is one issue: a PR with `Closes #N` moves it across the board itself, and QA closes it after verifying it on a build.
 
-## Що змінюється
+## What changes
 
-Замість 4 списків Trello буде 6 статусів, з яких нові лише Ready та Internal testing.
+Instead of 4 Trello lists there will be 6 statuses, of which only Ready and Internal testing are new.
 
-| Trello | GitHub-борда | Що означає | Хто рухає |
+| Trello | GitHub board | What it means | Who moves it |
 |---|---|---|---|
-| To-do | Backlog | Зафіксовано, не заплановано | Автоматично при створенні issue |
-| To-do | Ready | Є критерії приймання й дизайн, можна брати | Тімлід |
-| Doing | In Progress | Хтось пише код, є виконавець | Розробник |
-| On Review | In Review | PR відкрито, чекає рев'ю | Автоматично, коли PR прив'язаний |
-| — | Internal testing | Змерджено і є в білді Google Play Internal testing | Автоматично після мерджу, versionCode у полі Build |
-| Done | Done | QA перевірив на білді | QA |
+| To-do | Backlog | Recorded, not planned | Automatically when the issue is created |
+| To-do | Ready | Has acceptance criteria and design, can be taken | Team lead |
+| Doing | In Progress | Someone is writing code, there is an assignee | Developer |
+| On Review | In Review | PR is open, waiting for review | Automatically when a PR is linked |
+| — | Internal testing | Merged and in a Google Play Internal testing build | Automatically after the merge, versionCode in the Build field |
+| Done | Done | QA verified it on a build | QA |
 
-Для iOS п'ятий статус називається In TestFlight, а для вебу й бекенду — In Staging.
+For iOS the fifth status is called In TestFlight, and for web and backend it is In Staging.
 
-**Поля замість кольорових лейблів:**
+**Fields instead of coloured labels:**
 
 - `Priority`: Urgent · High · Medium · Low
 - `Effort`: High · Medium · Low
 - `Work type`: Bug · Feature · Chore · Refactor · Spike
-- `Area`: область застосунку (Auth, Networking, Profile, Notifications…)
-- `Blocked by`: посилання на задачу-блокер і короткий текст
-- `Build`: versionCode білда, у який увійшла зміна
+- `Area`: the part of the app (Auth, Networking, Profile, Notifications…)
+- `Blocked by`: a link to the blocking task and a short note
+- `Build`: the versionCode of the build that contains the change
 - `QA result`: Passed · Failed · Not needed
 
-Blocked — це не статус.
-Заблокована задача лишається у своїй колонці, а причину пишуть у `Blocked by`.
+Blocked is not a status.
+A blocked task stays in its column, and the reason goes into `Blocked by`.
 
-## Автоматизації GitHub Projects
+## GitHub Projects automations
 
-Людина руками робить три речі: пише issue, відкриває PR із `Closes #N` і ставить `QA result`.
-Решту роблять вбудовані автоматизації борди:
+A person does three things by hand: writes the issue, opens a PR with `Closes #N` and sets `QA result`.
+The board's built-in automations do the rest:
 
-| Автоматизація | Що робить |
+| Automation | What it does |
 |---|---|
-| Auto-add to project | Кожна нова issue з репозиторію потрапляє на борду |
-| Auto-add sub-issues | Підзадачі додаються разом із батьківською |
-| Item added to project | Ставить статус Backlog |
-| Pull request linked to issue | Прив'язаний PR переводить задачу в In Review |
-| Pull request merged | Мердж переводить задачу в п'ятий статус |
-| Item closed | Закрита issue переходить у Done |
-| Auto-close issue | Задача в Done закриває issue |
+| Auto-add to project | Every new issue from the repository lands on the board |
+| Auto-add sub-issues | Sub-issues are added together with their parent |
+| Item added to project | Sets the Backlog status |
+| Pull request linked to issue | A linked PR moves the task to In Review |
+| Pull request merged | The merge moves the task to the fifth status |
+| Item closed | A closed issue moves to Done |
+| Auto-close issue | A task in Done closes the issue |
 
-Без `Closes #N` у PR переходи не спрацюють, і задачу доведеться тягнути руками.
+Without `Closes #N` in the PR the transitions do not fire, and the task has to be dragged by hand.
 
-## Як вести задачі
+## Working on tasks
 
-### Розробник
+### Developer
 
-1. **Задача з'являється сама.** Нова issue в репозиторії потрапляє на борду в Backlog.
-2. **Береш задачу тільки з Ready.** Ставиш себе в Assignees і переносиш її в In Progress.
-3. **Гілка:** `<тип>/<номер>-<коротко>`, наприклад `fix/42-checkout-crash`.
-4. **Коміт:** дієслово в наказовому способі, наприклад `Fix crash when opening checkout with an empty cart`.
-5. **PR:** перший рядок опису — `Closes #42`, далі розділ «How to test» для QA.
-   Задача сама перейде в In Review.
-6. **Після мерджу** задача переходить в Internal testing, а той, хто завантажує білд, пише versionCode у `Build`.
-7. **Якщо QA повернув задачу** (`QA result = Failed`), вона знову йде в In Progress до того самого розробника.
+1. **The task appears by itself.** A new issue in the repository lands on the board in Backlog.
+2. **Take a task only from Ready.** Put yourself in Assignees and move it to In Progress.
+3. **Branch:** `<type>/<number>-<short>`, for example `fix/42-checkout-crash`.
+4. **Commit:** a verb in the imperative mood, for example `Fix crash when opening checkout with an empty cart`.
+5. **PR:** the first line of the description is `Closes #42`, then a "How to test" section for QA.
+   The task moves to In Review by itself.
+6. **After the merge** the task moves to Internal testing, and whoever uploads the build writes the versionCode into `Build`.
+7. **If QA sends the task back** (`QA result = Failed`), it goes to In Progress again, to the same developer.
 
 ### QA
 
-1. Баг Android-застосунку заводиш як issue в репозиторії Android за шаблоном Bug, без префіксів на кшталт `[AndroidTest]`.
-2. Помилку API (500, неправильна відповідь, посилання з листа) заводиш у репозиторії бекенду.
-3. Перед тим як створити баг, пошукай дублі; якщо такий уже є, додай коментар із versionCode.
-4. У шаблоні вкажи versionCode, середовище (Dev / Prod), пристрій і версію Android, кроки, очікуваний і фактичний результат, скріншот, серйозність.
-5. Перевіряєш на Internal testing: Passed → Done, Failed → коментар із versionCode і повернення в In Progress.
+1. A bug in the Android app is filed as an issue in the Android repository using the Bug template, without prefixes such as `[AndroidTest]`.
+2. An API error (500, a wrong response, a link from an email) is filed in the backend repository.
+3. Before creating a bug, search for duplicates; if one exists, add a comment with the versionCode.
+4. In the template give the versionCode, environment (Dev / Prod), device and Android version, steps, expected and actual result, screenshot, severity.
+5. You verify on Internal testing: Passed → Done, Failed → a comment with the versionCode and back to In Progress.
 
-### Серйозність і пріоритет
+### Severity and priority
 
-Серйозність (наскільки все погано) ставить QA, а Priority (коли це робити) — тімлід.
+Severity (how bad it is) is set by QA, and Priority (when to do it) by the team lead.
 
-| Серйозність | Коли | Приклад | Типовий Priority |
+| Severity | When | Example | Typical Priority |
 |---|---|---|---|
-| Blocker | Креш, втрата даних, не вдається увійти чи заплатити | Застосунок вилітає після тапу на «Оформити замовлення» | Urgent |
-| Major | Функція не працює, але є обхідний шлях | Фільтр за ціною не працює, але товар можна знайти пошуком | High |
-| Minor | Валідація, верстка, текст | У полі промокоду немає підказки | Medium / Low |
+| Blocker | Crash, data loss, cannot sign in or pay | The app crashes after tapping "Place order" | Urgent |
+| Major | A feature does not work, but there is a workaround | The price filter does not work, but the item can be found by search | High |
+| Minor | Validation, layout, text | The promo code field has no hint | Medium / Low |
 
-### Чого не робити
+### What not to do
 
-- Не ставити Bug як статус: Bug — це `Work type`, а задача стоїть у своєму реальному статусі.
-- Не створювати draft-картки прямо на борді: їх не видно в репозиторії, і PR їх не закриє.
-- Не заводити баг однієї команди в репозиторії іншої, бо тоді PR його не закриє.
-- Не переводити задачу в Done без перевірки на білді та без `QA result`.
+- Do not use Bug as a status: Bug is a `Work type`, and the task stays in its real status.
+- Do not create draft cards right on the board: they are not visible in the repository, and a PR will not close them.
+- Do not file one team's bug in another team's repository, because then the PR will not close it.
+- Do not move a task to Done without verifying it on a build and without `QA result`.
 
-## Шаблони в репозиторії
+## Templates in the repository
 
-Шаблони форм кладуть у `.github/ISSUE_TEMPLATE/`, а шаблон PR — у `.github/pull_request_template.md` у репозиторії команди.
-Форми починають працювати на кнопці New issue, щойно потрапляють у гілку за замовчуванням.
-Готові шаблони для iOS і Android — у папці [templates](../templates/).
+Form templates go into `.github/ISSUE_TEMPLATE/`, and the PR template into `.github/pull_request_template.md` in the team's repository.
+The forms start working on the New issue button as soon as they reach the default branch.
+Ready-made templates for iOS and Android are in the [templates](../templates/) folder.
 
-## План перенесення
+## Migration plan
 
-Перенесення займає близько тижня й не зупиняє роботу.
+The migration takes about a week and does not stop the work.
 
-- [ ] Домовитися з командою, що означають кольорові лейбли Trello, і розкласти їх по `Work type`, `Priority` або `Area`.
-- [ ] Визначити, хто на борді розробник, тімлід і QA.
-- [ ] Узгодити, що означав Done у Trello: «змерджено» чи «перевірено на білді».
-- [ ] Перевірити, чи були в Trello Power-Ups, Custom Fields або правила автоматизації, щоб не втратити дані.
-- [ ] Створити GitHub-борду з тими самими статусами, полями й автоматизаціями, що в інших команд.
-- [ ] Додати в репозиторій шаблони Bug, Feature і PR.
-- [ ] Перенести картки в issues: To-do → Backlog або Ready, Doing → In Progress, On Review → In Review, Done → Done або Internal testing.
-- [ ] Перенести баги команди з чужих репозиторіїв через Transfer issue і закрити дублі.
-- [ ] Перевести Trello-борду в режим тільки для читання.
-- [ ] Провести 15-хвилинну зустріч і разом пройтися по новій борді.
+- [ ] Agree with the team on what the coloured Trello labels mean, and map them to `Work type`, `Priority` or `Area`.
+- [ ] Decide who on the board is a developer, a team lead and QA.
+- [ ] Agree on what Done meant in Trello: "merged" or "verified on a build".
+- [ ] Check whether Trello had Power-Ups, Custom Fields or automation rules, so no data is lost.
+- [ ] Create a GitHub board with the same statuses, fields and automations as the other teams.
+- [ ] Add the Bug, Feature and PR templates to the repository.
+- [ ] Move the cards into issues: To-do → Backlog or Ready, Doing → In Progress, On Review → In Review, Done → Done or Internal testing.
+- [ ] Move the team's bugs out of other repositories with Transfer issue and close the duplicates.
+- [ ] Make the Trello board read-only.
+- [ ] Hold a 15-minute meeting and walk through the new board together.
 
-## Як розповісти команді
+## How to tell the team
 
-Почніть із її власного болю, а не з теорії: покажіть одну задачу, яка зараз живе в трьох місцях.
-Скажіть, що змін небагато: колонки майже ті самі, а ручної роботи стає менше.
-Попросіть відповісти на кілька питань, щоб команда брала участь у рішенні, а не отримала його згори.
-Дайте конкретний план і строк.
+Start with their own pain, not with theory: show one task that currently lives in three places.
+Say that the changes are few: the columns are almost the same, and there is less manual work.
+Ask a few questions, so the team takes part in the decision rather than receiving it from above.
+Give a concrete plan and a deadline.

@@ -1,36 +1,38 @@
-# Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю
+# Stacked pull requests: building on changes that are still in review
 
-> **Це загальний процес, а не правила конкретного проєкту.**
-> Номери задач, назви гілок і PR у прикладах вигадані.
+**English** · [Українська](stacked-prs.uk.md)
 
-Ланцюжок PR (stacked PRs) — це кілька відкритих PR, де кожен наступний стоїть на гілці попереднього.
-Так розробник не чекає рев'ю, щоб почати наступну зміну, а рев'юер бачить кожну зміну окремо й невеликою.
-Цей документ описує, коли ланцюжок доречний, як його вести і як злити, нічого не втративши.
+> **This is a general process, not the rules of a particular project.**
+> The task numbers, branch names and PRs in the examples are invented.
 
-## Коротко
+A chain of pull requests (stacked PRs) is several open PRs where each one sits on the branch of the previous one.
+This way a developer does not wait for a review to start the next change, and a reviewer sees each change separately and small.
+This document describes when a chain makes sense, how to run it and how to merge it without losing anything.
 
-- Нова гілка починається з **верхівки** ланцюжка, а її PR націлено на цю верхівку, а не на `main`.
-- Кожен PR — одна зміна, яку можна прочитати за раз; рев'юер бачить лише свою частину.
-- Усередині ланцюжка пишуть `Related: #N`, а не `Closes #N`: GitHub закриває issue лише для PR у гілку за замовчуванням.
-- Зливають знизу: найстаріший PR у `main`, далі GitHub сам перенацілює наступний.
-- Squash-злиття ламає ланцюжок, якщо не знати, що робити далі; див. [Злиття](#злиття-знизу-вгору).
-- Скрипт [chain.py](../tools/git/chain.py) показує ланцюжок, верхівку, порядок злиття і команди для нової гілки.
+## In short
 
-## Коли ланцюжок доречний
+- A new branch starts from the **tip** of the chain, and its PR targets that tip, not `main`.
+- Each PR is one change that can be read in one go; the reviewer sees only their part.
+- Inside the chain write `Related: #N`, not `Closes #N`: GitHub closes issues only for PRs into the default branch.
+- Merge from the bottom: the oldest PR into `main`, then GitHub retargets the next one itself.
+- Squash merging breaks the chain unless you know what to do next; see [Merging](#merging-bottom-up).
+- The [chain.py](../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch.
 
-| Доречно | Не варто |
+## When a chain makes sense
+
+| Makes sense | Better not |
 |---|---|
-| Функція, яку природно ділити на кроки: модель → мережа → екран → аналітика | Незалежні зміни: їм краще окремі PR від `main` |
-| Рев'ю повільніше за розробку, і чекати кожного PR дорого | Команда, де PR зливають за годину: ланцюжок лише додає роботи |
-| Великий рефакторинг, який інакше став би одним PR на тисячі рядків | Ланцюжок, довший за 4–5 PR: зміни внизу встигають застаріти |
-| Виправлення, які мають тестуватися разом з попередніми незлитими | Експеримент, який, можливо, викинуть: на ньому нічого не будують |
+| A feature that naturally splits into steps: model → network → screen → analytics | Independent changes: they are better as separate PRs from `main` |
+| Review is slower than development, and waiting for every PR is expensive | A team where PRs merge within an hour: a chain only adds work |
+| A large refactoring that would otherwise become one PR of thousands of lines | A chain longer than 4–5 PRs: the changes at the bottom go stale |
+| Fixes that must be tested together with earlier unmerged ones | An experiment that may be thrown away: nothing is built on it |
 
-Головний ризик — кожна правка внизу ланцюжка переходить на всі гілки вище.
-Тому ланцюжок тримають коротким і зливають його, щойно нижні PR схвалено.
+The main risk is that every fix at the bottom of the chain has to travel up to every branch above.
+So a chain is kept short and merged as soon as the lower PRs are approved.
 
-## Як виглядає
+## What it looks like
 
-Промокод у кошику, поділений на три PR:
+A promo code in the cart, split into three PRs:
 
 ```
 main
@@ -39,126 +41,126 @@ main
       └─ #15 feature/15-promo-events  Track promo events                → feature/14-promo-validate
 ```
 
-- PR #14 показує лише перевірку коду на сервері, бо його база — `feature/12-promo-field`, а не `main`.
-- Гілка `feature/15-promo-events` — верхівка; наступна зміна почнеться з неї.
-- Тестувальник може взяти збірку з верхівки й перевірити всю функцію разом.
+- PR #14 shows only the server-side code validation, because its base is `feature/12-promo-field`, not `main`.
+- The branch `feature/15-promo-events` is the tip; the next change starts from it.
+- A tester can take a build from the tip and test the whole feature together.
 
-Та сама функція проходить через увесь довідник: [специфікація](../analysis/requirements/feature-spec.md), [події](../analysis/analytics/tracking-plan.md), [борда](board-and-workflow.md#3-приклад-epic-промокод-у-кошику).
+The same feature runs through the whole handbook: [specification](../analysis/requirements/feature-spec.md), [events](../analysis/analytics/tracking-plan.md), [board](board-and-workflow.md#3-example-epic-a-promo-code-in-the-cart).
 
-## Правила
+## Rules
 
-1. **Нова гілка — з верхівки.** Перед початком роботи подивіться ланцюжок: `tools/git/chain.py`.
-2. **PR націлено на гілку під ним.** `gh pr create --base <верхівка>`; інакше в diff потраплять усі зміни нижніх PR.
-3. **Один PR — одна зміна.** Якщо опис PR потребує слова «також», це два PR.
-4. **`Related: #N`, а не `Closes #N`.** Ключові слова закриття діють лише для PR у гілку за замовчуванням, тому всередині ланцюжка вони мовчки нічого не роблять.
-   Issue закривають руками після злиття в `main`.
-5. **Порядок злиття — в описі PR.** Розділ `Merge order` з повним ланцюжком: `#12 → #14 → this PR`, і рядок «This PR targets `feature/14-promo-validate` (#14)».
-6. **Незалежна зміна — не в ланцюжок.** Її гілка починається з `main`, і це прямо написано в описі PR.
-7. **Без force-push у спільні гілки**, якщо команда не домовилася інакше: на гілках ланцюжка стоять інші гілки та коментарі рев'ю.
+1. **A new branch starts from the tip.** Look at the chain before starting work: `tools/git/chain.py`.
+2. **A PR targets the branch below it.** `gh pr create --base <tip>`; otherwise the diff includes every change of the lower PRs.
+3. **One PR, one change.** If the PR description needs the word "also", it is two PRs.
+4. **`Related: #N`, not `Closes #N`.** Closing keywords work only for PRs into the default branch, so inside a chain they silently do nothing.
+   Issues are closed by hand after the merge into `main`.
+5. **The merge order is in the PR description.** A `Merge order` section with the full chain: `#12 → #14 → this PR`, and the line "This PR targets `feature/14-promo-validate` (#14)".
+6. **An independent change stays out of the chain.** Its branch starts from `main`, and the PR description says so.
+7. **No force-push to shared branches**, unless the team agreed otherwise: other branches and review comments sit on the chain's branches.
 
-## Нова гілка в ланцюжку
+## A new branch in the chain
 
 ```bash
-tools/git/chain.py                                   # ланцюжок і верхівка
+tools/git/chain.py                                   # the chain and its tip
 git fetch origin
 git switch -c feature/16-promo-limit origin/feature/15-promo-events
-# ... зміни, коміти ...
+# ... changes, commits ...
 git push -u origin feature/16-promo-limit
 gh pr create --base feature/15-promo-events --title "Limit promo attempts"
 ```
 
-Якщо `chain.py` показує кілька верхівок, ланцюжок розгалузився.
-Тоді треба вирішити, на якій гілці будувати, або чи нова зміна взагалі незалежна і має йти від `main`.
+If `chain.py` shows several tips, the chain has branched.
+Then decide which branch to build on, or whether the new change is independent and should start from `main`.
 
-## Коли змінився PR унизу
+## When a PR at the bottom changes
 
-Рев'юер попросив правку в #12, а #14 і #15 уже стоять на ньому.
+The reviewer asked for a fix in #12, and #14 and #15 already sit on it.
 
-**Без переписування історії (за замовчуванням):** злити зміну вгору по ланцюжку, гілка за гілкою.
+**Without rewriting history (the default):** merge the change up the chain, branch by branch.
 
 ```bash
 git switch feature/14-promo-validate && git pull && git merge origin/feature/12-promo-field && git push
 git switch feature/15-promo-events   && git pull && git merge origin/feature/14-promo-validate && git push
 ```
 
-Історія отримує коміти злиття, зате нічого не переписано, і коментарі рев'ю лишаються на місці.
+The history gets merge commits, but nothing is rewritten and the review comments stay in place.
 
-**З rebase:** історія чистіша, але кожну гілку вище доведеться пушити з `--force-with-lease`.
-Це варто робити, лише якщо команда так домовилася і на гілках ніхто, крім автора, не працює.
+**With rebase:** the history is cleaner, but every branch above has to be pushed with `--force-with-lease`.
+Do it only if the team agreed to it and nobody but the author works on those branches.
 
-## Злиття знизу вгору
+## Merging bottom up
 
-1. Злити найнижчий PR (#12) у `main`.
-2. Видалити його гілку: GitHub сам перенацілить #14 на `main`.
-   Щоб це відбувалося автоматично, у налаштуваннях репозиторію ввімкнено «Automatically delete head branches».
-3. Перевірити diff #14: у ньому мають лишитися лише його зміни.
-4. Закрити руками issue, які ланцюжок позначав як `Related`.
-5. Повторити для наступного PR.
+1. Merge the lowest PR (#12) into `main`.
+2. Delete its branch: GitHub retargets #14 to `main` itself.
+   For this to happen automatically, "Automatically delete head branches" is turned on in the repository settings.
+3. Check the diff of #14: only its own changes should remain.
+4. Close by hand the issues the chain marked as `Related`.
+5. Repeat for the next PR.
 
-### Squash-злиття
+### Squash merging
 
-Squash робить з усіх комітів #12 один новий коміт у `main`.
-Гілка #14 і далі містить старі коміти #12, тому після перенацілення diff #14 показує їх знову, а злиття дає конфлікти.
+Squash turns all the commits of #12 into one new commit in `main`.
+The branch of #14 still contains the old commits of #12, so after retargeting the diff of #14 shows them again, and the merge gives conflicts.
 
-Варіанти:
+Options:
 
-| Спосіб | Що робити | Ціна |
+| Way | What to do | Cost |
 |---|---|---|
-| Merge commit для ланцюжків | Зливати PR ланцюжка звичайним злиттям | Історія `main` має коміти злиття |
-| Rebase наступної гілки | `git rebase --onto origin/main <старий кінець #12> feature/14-promo-validate` | Force-push у гілку #14 |
-| Злити `main` у наступну гілку | `git merge origin/main` у гілці #14, розв'язати конфлікти один раз | Конфлікти, які насправді не конфлікти |
+| Merge commit for chains | Merge the chain's PRs with a regular merge | The history of `main` has merge commits |
+| Rebase the next branch | `git rebase --onto origin/main <old end of #12> feature/14-promo-validate` | A force-push to the branch of #14 |
+| Merge `main` into the next branch | `git merge origin/main` in the branch of #14, resolve the conflicts once | Conflicts that are not real conflicts |
 
-Команді краще вибрати один спосіб і записати його в правила репозиторію, ніж вирішувати щоразу.
+A team is better off choosing one way and writing it into the repository rules than deciding every time.
 
-## Ланцюжок і борда
+## The chain and the board
 
-- Кожен PR ланцюжка — окрема картка в `In Review` або виконує задачу, яка там стоїть.
-- Автоматизація «PR злито → задача далі» спрацьовує лише для PR у `main`, тобто для найнижчого; решту рухають руками.
-- Задача з ланцюжка йде в тест, коли її PR злито в `main` **і** є збірка для тестувальників, як і будь-яка інша: див. [статуси](board-and-workflow.md#2-колонки-статуси).
-- Якщо тестувальник перевіряє функцію на збірці з верхівки, це пишуть у задачі, щоб «перевірено» не сплутали з «злито».
+- Each PR of the chain is a separate card in `In Review`, or it completes a task that is there.
+- The "PR merged → task moves on" automation fires only for PRs into `main`, that is, for the lowest one; the rest are moved by hand.
+- A task from the chain goes to testing when its PR is merged into `main` **and** there is a build for testers, like any other: see [statuses](board-and-workflow.md#2-columns-statuses).
+- If a tester checks the feature on a build from the tip, the task says so, so that "tested" is not confused with "merged".
 
-Статус на борді можна змінити з командного рядка:
+The status on the board can be changed from the command line:
 
 ```bash
-gh project item-list <номер борди> --owner <org> --format json --jq '.items[] | select(.content.number == 14) | .id'
-gh project item-edit --project-id <id борди> --id <id картки> --field-id <id поля Status> --single-select-option-id <id статусу>
+gh project item-list <board number> --owner <org> --format json --jq '.items[] | select(.content.number == 14) | .id'
+gh project item-edit --project-id <board id> --id <card id> --field-id <Status field id> --single-select-option-id <status id>
 ```
 
-Ідентифікатори борди, поля і статусів показують `gh project view` і `gh project field-list`; [скрипти для борди](../tools/board/README.md) отримують їх самі.
+The ids of the board, the field and the statuses are shown by `gh project view` and `gh project field-list`; the [board scripts](../tools/board/README.md) look them up themselves.
 
-## Ланцюжок і AI-агент
+## The chain and an AI agent
 
-Агент, який починає нову задачу, не знає про відкриті PR, якщо йому не показати.
+An agent that starts a new task does not know about open PRs unless it is shown them.
 
-- Хук на старті сесії друкує верхівку: `tools/git/chain.py --tip`.
-- Інструкція для агента каже: «нова гілка — з верхівки, PR — на верхівку, `Related`, а не `Closes`».
-- Push, відкриття і злиття PR агент робить лише на прохання людини: це дії назовні, які важко відкотити.
+- A session start hook prints the tip: `tools/git/chain.py --tip`.
+- The agent's instructions say: "a new branch starts from the tip, the PR targets the tip, `Related`, not `Closes`".
+- The agent pushes, opens and merges PRs only when a person asks: these are outward actions that are hard to undo.
 
-Як таке налаштувати, описано в [розділі про AI-асистовану розробку](../ai/README.md) і в [рецептах](../ai/recipes.md).
+How to set this up is described in the [chapter on AI-assisted development](../ai/README.md) and in the [recipes](../ai/recipes.md).
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Наслідок | Як краще |
+| Mistake | Consequence | Better |
 |---|---|---|
-| PR ланцюжка націлено на `main` | У diff — усі нижні PR, рев'ю неможливе | `--base <гілка під ним>` |
-| `Closes #N` усередині ланцюжка | Issue не закривається, і ніхто не помічає | `Related: #N` і закрити руками після злиття |
-| Нова гілка з `main`, коли ланцюжок відкритий | Зміна не бачить незлитих виправлень, конфлікти при злитті | Гілка з верхівки |
-| Злиття з середини ланцюжка | Нижній PR лишається без своєї бази | Знизу вгору |
-| Squash без плану для наступних гілок | Повторені коміти й штучні конфлікти | Один спосіб із таблиці, записаний у правилах |
-| Ланцюжок на 8 PR | Правка внизу переходить на всі гілки, рев'ю відстає ще більше | Зливати нижні PR, щойно їх схвалено |
-| Порядок злиття лише в голові автора | Хтось зливає не той PR | Розділ `Merge order` в описі кожного PR |
+| A chain PR targets `main` | The diff contains every lower PR, review is impossible | `--base <the branch below it>` |
+| `Closes #N` inside a chain | The issue is not closed, and nobody notices | `Related: #N` and close by hand after the merge |
+| A new branch from `main` while a chain is open | The change does not see the unmerged fixes, conflicts at merge time | A branch from the tip |
+| Merging from the middle of the chain | The lower PR is left without its base | Bottom up |
+| Squash without a plan for the next branches | Repeated commits and artificial conflicts | One way from the table, written into the rules |
+| A chain of 8 PRs | A fix at the bottom travels to every branch, review falls even further behind | Merge the lower PRs as soon as they are approved |
+| The merge order lives only in the author's head | Someone merges the wrong PR | A `Merge order` section in every PR description |
 
-## Скрипт chain.py
+## The chain.py script
 
 ```bash
-tools/git/chain.py                        # ланцюжок поточного репозиторію
-tools/git/chain.py --repo <owner>/<name>  # іншого
-tools/git/chain.py --trunk develop        # якщо ланцюжок іде від develop
-tools/git/chain.py --tip                  # лише назва верхівки, для хуків і скриптів
-tools/git/chain.py --self-test            # перевірка логіки на вбудованих прикладах
+tools/git/chain.py                        # the chain of the current repository
+tools/git/chain.py --repo <owner>/<name>  # of another one
+tools/git/chain.py --trunk develop        # if the chain starts from develop
+tools/git/chain.py --tip                  # only the tip's name, for hooks and scripts
+tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```
 
-Приклад виводу:
+Example output:
 
 ```
 main
@@ -174,5 +176,5 @@ Tip: feature/15-promo-events (#15). New work starts from it, and its PR targets 
 Merge order, bottom first: #12 → #14 → #15
 ```
 
-Скрипт лише читає з GitHub.
-Він також показує PR, база якого не є ні `main`, ні гілкою відкритого PR: так буває, коли нижній PR злили чи закрили, а наступний не перенацілили.
+The script only reads from GitHub.
+It also shows a PR whose base is neither `main` nor the branch of an open PR: this happens when the lower PR was merged or closed and the next one was not retargeted.

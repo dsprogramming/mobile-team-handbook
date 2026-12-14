@@ -1,114 +1,116 @@
-# UI- та E2E-тести для iOS і Android: інструменти, моки, CI
+# UI and E2E tests for iOS and Android: tools, mocks, CI
 
-> **Загальний огляд, не прив'язаний до конкретного проєкту.**
-> Усі приклади написано для вигаданого застосунку «Demo Shop», а стан інструментів і ціни наведено на кінець 2026 року.
+**English** · [Українська](README.uk.md)
 
-Ця стаття описує, як побудувати автоматичні UI-тести для двох нативних застосунків, iOS і Android.
-У ній розібрано, чим писати тести, як підмінити мережу, звідки взяти й де зберігати тестові дані, і як запускати тести перед push, у CI та на реальних девайсах.
-Для кожного інструмента є короткий приклад одного й того самого сценарію.
-Повні конфігурації та скрипти, які можна скопіювати в проєкт, зібрано окремо в [recipes.md](recipes.md).
+> **A general overview, not tied to a particular project.**
+> Every example is written for an invented "Demo Shop" app, and the state of the tools and the prices are as of the end of 2026.
 
-## Коротко
+This article describes how to build automated UI tests for two native apps, iOS and Android.
+It covers what to write tests with, how to replace the network, where to get test data and where to keep it, and how to run tests before a push, in CI and on real devices.
+For each tool there is a short example of one and the same scenario.
+Full configurations and scripts you can copy into a project are collected separately in [recipes.md](recipes.md).
 
-> ⭐ **Оптимальний стек для двох платформ станом на кінець 2026:** Maestro для UI-тестів, WireMock для моків мережі, спільний репозиторій фікстур, Lefthook для запуску перед push і GitHub Actions для CI.
-> Один сценарій покриває обидві платформи, поріг входу низький, а локальний запуск не коштує нічого.
-> Чому саме так і коли краще обрати інше, описано у [висновку](#11-висновок-що-обрати-у-2026).
+## In short
 
-| Що треба вибрати | Варіанти | Розділ |
+> ⭐ **The optimal stack for two platforms as of the end of 2026:** Maestro for UI tests, WireMock for network mocks, a shared fixture repository, Lefthook for running before a push, and GitHub Actions for CI.
+> One scenario covers both platforms, the entry threshold is low, and running locally costs nothing.
+> Why exactly this, and when something else is better, is described in the [conclusion](#11-conclusion-what-to-choose-in-2026).
+
+| What has to be chosen | Options | Section |
 |---|---|---|
-| Чим писати UI-тести | XCUITest і Compose UI Test / Espresso · **Maestro** · Appium · гібрид | [3](#3-інструменти-для-ui-тестів) |
-| Як підмінити мережу | **WireMock** · Prism · Mockoon · стаби в застосунку · сервер у тест-раннері · staging | [4](#4-мокування-мережі) |
-| Звідки взяти фікстури і де їх зберігати | Запис через WireMock, mitmproxy, Proxyman · спільний репозиторій | [5](#5-фікстури-запис-очищення-зберігання) |
-| Як запускати | Git-хук перед push · CI · ферми реальних девайсів | [6–8](#6-запуск-перед-push) |
+| What to write UI tests with | XCUITest and Compose UI Test / Espresso · **Maestro** · Appium · hybrid | [3](#3-tools-for-ui-tests) |
+| How to replace the network | **WireMock** · Prism · Mockoon · stubs in the app · a server in the test runner · staging | [4](#4-mocking-the-network) |
+| Where to get fixtures and where to keep them | Recording through WireMock, mitmproxy, Proxyman · a shared repository | [5](#5-fixtures-recording-cleaning-storing) |
+| How to run | A Git hook before a push · CI · real device farms | [6–8](#6-running-before-a-push) |
 
-## Зміст
+## Contents
 
-1. [Які бувають UI-тести](#1-які-бувають-ui-тести)
-2. [Що підготувати в застосунку](#2-що-підготувати-в-застосунку)
-3. [Інструменти для UI-тестів](#3-інструменти-для-ui-тестів)
-4. [Мокування мережі](#4-мокування-мережі)
-5. [Фікстури: запис, очищення, зберігання](#5-фікстури-запис-очищення-зберігання)
-6. [Запуск перед push](#6-запуск-перед-push)
+1. [Kinds of UI tests](#1-kinds-of-ui-tests)
+2. [What to prepare in the app](#2-what-to-prepare-in-the-app)
+3. [Tools for UI tests](#3-tools-for-ui-tests)
+4. [Mocking the network](#4-mocking-the-network)
+5. [Fixtures: recording, cleaning, storing](#5-fixtures-recording-cleaning-storing)
+6. [Running before a push](#6-running-before-a-push)
 7. [CI](#7-ci)
-8. [Реальні девайси і хмарні ферми](#8-реальні-девайси-і-хмарні-ферми)
-9. [Вартість](#9-вартість)
-10. [Типові стеки](#10-типові-стеки)
-11. [Висновок: що обрати у 2026](#11-висновок-що-обрати-у-2026)
+8. [Real devices and cloud farms](#8-real-devices-and-cloud-farms)
+9. [Cost](#9-cost)
+10. [Typical stacks](#10-typical-stacks)
+11. [Conclusion: what to choose in 2026](#11-conclusion-what-to-choose-in-2026)
 
 ---
 
-## 1. Які бувають UI-тести
+## 1. Kinds of UI tests
 
-UI-тест керує застосунком так само, як користувач: натискає кнопки, вводить текст і перевіряє, що з'явилося на екрані.
-Наскільки тест швидкий і стабільний, залежить насамперед від того, звідки застосунок бере дані.
+A UI test drives the app the way a user does: taps buttons, types text and checks what appears on the screen.
+How fast and stable a test is depends first of all on where the app gets its data.
 
-| Тип | Мережа | Скільки | Коли запускати |
+| Kind | Network | How many | When to run |
 |---|---|---|---|
-| Unit | Немає | Найбільше | Перед push і на кожен PR |
-| UI на моках | Мок-сервер або стаби з фікстурами | Основні сценарії й крайові випадки | Smoke перед push, повний набір у CI |
-| E2E на staging | Справжній бекенд | 5–15 ключових сценаріїв | Щоночі або перед релізом |
+| Unit | None | The most | Before a push and on every PR |
+| UI on mocks | A mock server or stubs with fixtures | The main scenarios and edge cases | Smoke before a push, the full suite in CI |
+| E2E on staging | The real backend | 5–15 key scenarios | Nightly or before a release |
 
-Більша частина статті присвячена другому рядку: UI-тестам на контрольованій мережі.
-Вони не залежать від стану staging, дають однаковий результат при кожному запуску і однаково працюють на iOS та Android, якщо обидві платформи отримують однакові фікстури.
+Most of the article is about the second row: UI tests on a controlled network.
+They do not depend on the state of staging, give the same result on every run, and work the same on iOS and Android if both platforms get the same fixtures.
 
-### Приклад, на якому показано все
+### The example everything is shown on
 
-Вигаданий інтернет-магазин дитячих товарів «Demo Shop» (`com.example.demoshop`) з API `GET /api/v1/products?category=…&price_from=…&price_to=…`.
+An invented online shop for children's goods, "Demo Shop" (`com.example.demoshop`), with the API `GET /api/v1/products?category=…&price_from=…&price_to=…`.
 
-| Екран | Ідентифікатори |
+| Screen | Identifiers |
 |---|---|
-| Вхід | `login_phone`, `login_submit` |
-| Головна | `home_screen` |
-| Каталог | `catalog_list`, `catalog_filter_button` |
-| Фільтр | `filter_category`, `filter_price_from`, `filter_price_to`, `filter_ok_button` |
-| Помилка завантаження | `retry_button` |
+| Sign-in | `login_phone`, `login_submit` |
+| Home | `home_screen` |
+| Catalogue | `catalog_list`, `catalog_filter_button` |
+| Filter | `filter_category`, `filter_price_from`, `filter_price_to`, `filter_ok_button` |
+| Loading error | `retry_button` |
 
-**Сценарій:** каталог → фільтр → категорія «Іграшки» → ціна від 100 до 500 → OK → у списку є «Конструктор дерев'яний» і немає «Пазл 1000 елементів».
-Відповідь сервера для цього фільтра лежить у фікстурі `products_toys_100_500.json`, а тестовий номер телефону `380000000000` теж вигаданий.
+**Scenario:** catalogue → filter → the "Toys" category → price from 100 to 500 → OK → the list has "Wooden building set" and does not have "1000-piece puzzle".
+The server response for this filter is in the fixture `products_toys_100_500.json`, and the test phone number `380000000000` is invented too.
 
 ---
 
-## 2. Що підготувати в застосунку
+## 2. What to prepare in the app
 
-Ці три речі потрібні за будь-якого інструмента, тож з них зазвичай і починають.
+These three things are needed with any tool, so this is usually where you start.
 
-**Однакові ідентифікатори елементів.**
-Усі інструменти найнадійніше знаходять елементи за ідентифікатором, а не за текстом чи позицією на екрані.
-Якщо тести мають бути спільними для двох платформ, ідентифікатори мають збігатися; зручний формат — `screen_element`.
+**The same element identifiers.**
+Every tool finds elements most reliably by identifier, not by text or position on the screen.
+If the tests are to be shared by two platforms, the identifiers have to match; a handy format is `screen_element`.
 
 ```swift
-// iOS, SwiftUI (у UIKit: okButton.accessibilityIdentifier = "filter_ok_button")
+// iOS, SwiftUI (in UIKit: okButton.accessibilityIdentifier = "filter_ok_button")
 Button("OK") { apply() }
     .accessibilityIdentifier("filter_ok_button")
 ```
 
 ```kotlin
-// Android, Compose (у View: android:id="@+id/filter_ok_button")
+// Android, Compose (in Views: android:id="@+id/filter_ok_button")
 Button(onClick = ::apply, modifier = Modifier.testTag("filter_ok_button")) { Text("OK") }
 
-// Щоб Maestro й Appium бачили testTag як resource-id, один раз на кореневому контейнері:
+// So that Maestro and Appium see testTag as resource-id, once on the root container:
 Modifier.semantics { testTagsAsResourceId = true }
 ```
 
-**Окрема тестова конфігурація**, яка не потрапляє в реліз.
+**A separate test configuration** that does not get into the release.
 
 | | iOS | Android |
 |---|---|---|
-| Механізм | Build configuration `E2E` (scheme + xcconfig) | Build type або flavor `e2e` |
-| Адреса API | З конфігурації або аргументу запуску | З `BuildConfig` або intent extras |
-| HTTP на localhost | `NSAllowsLocalNetworking` в Info.plist | `network_security_config` з дозволом для `localhost` |
+| Mechanism | An `E2E` build configuration (scheme + xcconfig) | An `e2e` build type or flavor |
+| API address | From the configuration or a launch argument | From `BuildConfig` or intent extras |
+| HTTP to localhost | `NSAllowsLocalNetworking` in Info.plist | `network_security_config` allowing `localhost` |
 
-**Спосіб отримати помилку чи порожню відповідь** від того самого ендпойнта.
-Найчастіше це заголовок `X-Mock-Scenario: catalog_error`, який застосунок додає в тестовій конфігурації, аргумент запуску `mockScenario=catalog_error` або налаштування мок-сервера з тесту перед потрібним кроком.
+**A way to get an error or an empty response** from the same endpoint.
+Most often this is an `X-Mock-Scenario: catalog_error` header the app adds in the test configuration, a `mockScenario=catalog_error` launch argument, or setting up the mock server from the test before the step that needs it.
 
 ---
 
-## 3. Інструменти для UI-тестів
+## 3. Tools for UI tests
 
-### 3.1. Нативні: XCUITest і Compose UI Test / Espresso
+### 3.1. Native: XCUITest and Compose UI Test / Espresso
 
-Кожна платформа пише тести своєю мовою, у своїй IDE і стандартними інструментами Apple та Google.
-На Android для Compose-екранів є Compose UI Test, для View-екранів — Espresso, для системних діалогів — UI Automator, а Kaspresso додає поверх них Page Object і повтори.
+Each platform writes tests in its own language, in its own IDE and with Apple's and Google's standard tools.
+On Android, Compose screens have Compose UI Test, View screens have Espresso, system dialogs have UI Automator, and Kaspresso adds Page Objects and retries on top of them.
 
 ```swift
 // iOS, XCUITest
@@ -119,15 +121,15 @@ func testApplyFilter() {
 
     app.buttons["catalog_filter_button"].tap()
     app.buttons["filter_category"].tap()
-    app.staticTexts["Іграшки"].tap()
+    app.staticTexts["Toys"].tap()
     app.textFields["filter_price_from"].tap()
     app.typeText("100")
     app.textFields["filter_price_to"].tap()
     app.typeText("500")
     app.buttons["filter_ok_button"].tap()
 
-    XCTAssertTrue(app.staticTexts["Конструктор дерев'яний"].waitForExistence(timeout: 5))
-    XCTAssertFalse(app.staticTexts["Пазл 1000 елементів"].exists)
+    XCTAssertTrue(app.staticTexts["Wooden building set"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.staticTexts["1000-piece puzzle"].exists)
 }
 ```
 
@@ -137,31 +139,31 @@ func testApplyFilter() {
 fun applyFilter() {
     rule.onNodeWithTag("catalog_filter_button").performClick()
     rule.onNodeWithTag("filter_category").performClick()
-    rule.onNodeWithText("Іграшки").performClick()
+    rule.onNodeWithText("Toys").performClick()
     rule.onNodeWithTag("filter_price_from").performTextInput("100")
     rule.onNodeWithTag("filter_price_to").performTextInput("500")
     rule.onNodeWithTag("filter_ok_button").performClick()
 
     rule.waitUntil(5_000) {
-        rule.onAllNodesWithText("Конструктор дерев'яний").fetchSemanticsNodes().isNotEmpty()
+        rule.onAllNodesWithText("Wooden building set").fetchSemanticsNodes().isNotEmpty()
     }
-    rule.onNodeWithText("Пазл 1000 елементів").assertDoesNotExist()
+    rule.onNodeWithText("1000-piece puzzle").assertDoesNotExist()
 }
 ```
 
-| Плюси | Мінуси |
+| Pros | Cons |
 |---|---|
-| Найшвидше виконання й найглибша інтеграція з IDE та ОС | **Кожен сценарій пишеться двічі**, двома мовами, і покриття з часом розходиться |
-| Повний контроль: стан застосунку, системні діалоги, мережа в процесі тестів | Автор тестів має знати і Swift, і Kotlin |
-| Безкоштовно й без зовнішніх залежностей; підтримка в усіх хмарних фермах | Два набори звітів і два підходи до стабільності |
+| The fastest execution and the deepest integration with the IDE and the OS | **Every scenario is written twice**, in two languages, and the coverage drifts apart over time |
+| Full control: app state, system dialogs, the network in the test process | The test author has to know both Swift and Kotlin |
+| Free and without external dependencies; supported by every cloud farm | Two sets of reports and two approaches to stability |
 
-**Коли підходить:** тести пишуть розробники, а подвійний набір сценаріїв — прийнятна ціна за швидкість і повний контроль.
+**When it fits:** developers write the tests, and a double set of scenarios is an acceptable price for speed and full control.
 
 ### 3.2. Maestro
 
-Тест — це YAML-файл з послідовністю кроків, однаковий для iOS і Android.
-Maestro знаходить елементи через accessibility-дерево за `id` або текстом, сам чекає їх появи і повторює невдалі дії.
-Команда `maestro studio` показує екран застосунку, і клік по елементу дає готовий крок для флоу.
+A test is a YAML file with a sequence of steps, the same for iOS and Android.
+Maestro finds elements through the accessibility tree by `id` or text, waits for them to appear by itself and retries failed actions.
+The `maestro studio` command shows the app's screen, and clicking an element gives a ready step for the flow.
 
 ```yaml
 # flows/catalog/filter_apply.yaml
@@ -173,37 +175,37 @@ tags: [smoke, catalog]
 - runFlow: ../subflows/login.yaml
 - tapOn: { id: "catalog_filter_button" }
 - tapOn: { id: "filter_category" }
-- tapOn: "Іграшки"
+- tapOn: "Toys"
 - tapOn: { id: "filter_price_from" }
 - inputText: "100"
 - tapOn: { id: "filter_price_to" }
 - inputText: "500"
 - hideKeyboard
 - tapOn: { id: "filter_ok_button" }
-- assertVisible: "Конструктор дерев'яний"
-- assertNotVisible: "Пазл 1000 елементів"
+- assertVisible: "Wooden building set"
+- assertNotVisible: "1000-piece puzzle"
 ```
 
-Встановлення на Mac: `brew install openjdk@17`, потім `curl -Ls "https://get.maestro.mobile.dev" | bash`; запуск — `maestro test flows/`.
-Флоу з помилкою і повтором, спільний підфлоу входу та платформні відмінності показано в [recipes.md](recipes.md#maestro).
+Installing on a Mac: `brew install openjdk@17`, then `curl -Ls "https://get.maestro.mobile.dev" | bash`; running: `maestro test flows/`.
+A flow with an error and a retry, a shared sign-in subflow and platform differences are shown in [recipes.md](recipes.md#maestro).
 
-| Плюси | Мінуси |
+| Pros | Cons |
 |---|---|
-| **Один сценарій для обох платформ** | Black-box: немає доступу до внутрішнього стану застосунку |
-| Низький поріг входу: YAML читають і пишуть розробники, QA і PM | Складні умови й цикли пишуться JavaScript-вставками |
-| Вбудовані очікування й повтори, тож нестабільних тестів менше | Мережу можна мокати лише поза процесом тестів |
-| Паралельний запуск на кількох девайсах (`--shard-split`) | Офіційний CLI оптимізовано під симулятори; реальні iPhone підтримують сторонні рішення |
-| Open source (Apache 2.0) | Хмарний запуск — платний Maestro Cloud або ферми з підтримкою Maestro |
+| **One scenario for both platforms** | Black box: no access to the app's internal state |
+| A low entry threshold: developers, QA and PMs read and write YAML | Complex conditions and loops are written as JavaScript snippets |
+| Built-in waits and retries, so there are fewer flaky tests | The network can be mocked only outside the test process |
+| Parallel runs on several devices (`--shard-split`) | The official CLI is optimised for simulators; real iPhones are supported by third-party solutions |
+| Open source (Apache 2.0) | Running in the cloud is the paid Maestro Cloud or farms that support Maestro |
 
-**Коли підходить:** потрібен один набір сценаріїв, тести пишуть і розробники, і QA, а сценарії здебільшого користувацькі: натиснув — побачив.
+**When it fits:** you need one set of scenarios, both developers and QA write tests, and the scenarios are mostly user-level: tap, then see.
 
 ### 3.3. Appium
 
-Appium — сервер за протоколом W3C WebDriver, який під капотом керує XCUITest на iOS і UiAutomator2 на Android.
-Тести пишуться звичайним кодом: TypeScript (WebdriverIO), Python, Java чи Kotlin.
+Appium is a server speaking the W3C WebDriver protocol, which drives XCUITest on iOS and UiAutomator2 on Android under the hood.
+Tests are written as ordinary code: TypeScript (WebdriverIO), Python, Java or Kotlin.
 
 ```ts
-// WebdriverIO + TypeScript; платформні селектори зібрано в одному місці
+// WebdriverIO + TypeScript; the platform selectors are gathered in one place
 const byId = (id: string) =>
   driver.isIOS ? $(`~${id}`) : $(`android=new UiSelector().resourceId("${id}")`);
 const byText = (text: string) =>
@@ -214,89 +216,89 @@ const byText = (text: string) =>
 it('applies category and price filter', async () => {
   await byId('catalog_filter_button').click();
   await byId('filter_category').click();
-  await byText('Іграшки').click();
+  await byText('Toys').click();
   await byId('filter_price_from').setValue('100');
   await byId('filter_price_to').setValue('500');
   await byId('filter_ok_button').click();
 
-  await expect(byText("Конструктор дерев'яний")).toBeDisplayed();
-  await expect(byText('Пазл 1000 елементів')).not.toExist();
+  await expect(byText('Wooden building set')).toBeDisplayed();
+  await expect(byText('1000-piece puzzle')).not.toExist();
 });
 ```
 
-Встановлення і `wdio.conf.ts` для обох платформ — у [recipes.md](recipes.md#appium).
+Installation and `wdio.conf.ts` for both platforms are in [recipes.md](recipes.md#appium).
 
-| Плюси | Мінуси |
+| Pros | Cons |
 |---|---|
-| Один набір тестів для обох платформ | Повільніший за нативні тести й Maestro через додатковий шар WebDriver |
-| Повноцінна мова: Page Object, фабрики даних, будь-які бібліотеки | Більше інфраструктури: Node, Appium-сервер, драйвери, WebDriverAgent |
-| Найширша підтримка в хмарних фермах; WebView і гібридні екрани | Очікування треба писати акуратно, інакше тести нестабільні |
-| Великий ринок спеціалістів; Appium Inspector для пошуку локаторів | Вищий поріг входу, ніж у YAML |
+| One set of tests for both platforms | Slower than native tests and Maestro because of the extra WebDriver layer |
+| A full language: Page Objects, data factories, any libraries | More infrastructure: Node, the Appium server, drivers, WebDriverAgent |
+| The widest support in cloud farms; WebView and hybrid screens | Waits have to be written carefully, otherwise the tests are flaky |
+| A large market of specialists; Appium Inspector for finding locators | A higher entry threshold than YAML |
 
-**Коли підходить:** у команді є QA Automation, який пише код; потрібна складна логіка в тестах, багато WebView або широка підтримка ферм.
+**When it fits:** the team has a QA Automation engineer who writes code; the tests need complex logic, there is a lot of WebView, or wide farm support is needed.
 
-### 3.4. Гібрид
+### 3.4. Hybrid
 
-Інструменти можна поєднувати, якщо в кожного своя роль.
+Tools can be combined if each has its own role.
 
-| Схема | Як розподіляється |
+| Setup | How it is split |
 |---|---|
-| **Maestro + точкові нативні** | Основний набір на Maestro, нативні тести лише там, де Maestro не вистачає: системні діалоги, складні жести, внутрішній стан |
-| **Нативні + Maestro** | Розробники пишуть нативні тести для своїх фіч, QA підтримує спільний smoke і регресію на Maestro |
-| **Нативні + Appium** | Те саме, але спільний набір на Appium |
+| **Maestro + targeted native** | The main suite on Maestro, native tests only where Maestro is not enough: system dialogs, complex gestures, internal state |
+| **Native + Maestro** | Developers write native tests for their features, QA maintains the shared smoke and regression on Maestro |
+| **Native + Appium** | The same, but the shared suite is on Appium |
 
-Один тест-план на два інструменти зробити не можна, бо це різні раннери.
-Їх об'єднують одним скриптом запуску й одним звітом:
+One test plan for two tools is not possible, because they are different runners.
+They are joined by one run script and one report:
 
 ```
 run-e2e.sh ios --smoke
- ├─ білд E2E-конфігурації: один .app для обох раннерів
+ ├─ E2E configuration build: one .app for both runners
  ├─ WireMock
  ├─ XCUITest: xcodebuild test-without-building -testPlan Smoke   → out/ios-xcuitest.xml
  ├─ Maestro:  maestro test flows --include-tags smoke             → out/ios-maestro.xml
- └─ один звіт з усіх out/*.xml (звіт у PR або Allure)
+ └─ one report from all out/*.xml (a report in the PR or Allure)
 ```
 
-Параметр `--smoke` скрипт перекладає мовою кожного раннера: test plan у Xcode, анотацію на Android, теги в Maestro.
-Кожен раннер віддає результат у JUnit XML, і з цих файлів CI будує одну таблицю в PR, а Allure — HTML-звіт з історією запусків.
-Повний скрипт і крок для CI — у [recipes.md](recipes.md#гібрид-нативні-тести--maestro-з-одним-звітом).
+The script translates the `--smoke` option into each runner's language: a test plan in Xcode, an annotation on Android, tags in Maestro.
+Each runner outputs its result as JUnit XML, and from these files CI builds one table in the PR, and Allure an HTML report with the run history.
+The full script and the CI step are in [recipes.md](recipes.md#hybrid-native-tests--maestro-with-one-report).
 
-Технічно запуск нескладний; складніше не допустити дублювання сценаріїв.
-Робоче правило: якщо сценарій можна написати на Maestro, його пишуть на Maestro, а нативний тест потребує пояснення, чому.
+Technically the run is not hard; the harder part is not letting scenarios get duplicated.
+A working rule: if a scenario can be written in Maestro, it is written in Maestro, and a native test needs an explanation of why.
 
-### 3.5. Порівняння
+### 3.5. Comparison
 
-| Критерій | Нативні | Maestro | Appium |
+| Criterion | Native | Maestro | Appium |
 |---|---|---|---|
-| Сценаріїв на одну фічу | 2 | 1 | 1 |
-| Мова | Swift + Kotlin | YAML (+ JS) | TS / Python / Java / … |
-| Хто може писати | Розробники платформи | Розробники, QA, PM | QA Automation, розробники |
-| Швидкість виконання | Найвища | Висока | Середня |
-| Стабільність без зусиль | Висока | Висока | Залежить від коду |
-| Контроль і гнучкість | Максимальні | Обмежені | Високі |
-| Доступ до процесу застосунку | Частковий (iOS) / повний (Android) | Немає | Немає |
-| Інфраструктура | Мінімальна | Java + CLI | Node + Appium + драйвери |
-| Хмарні ферми | Усі | Частина + Maestro Cloud | Усі |
-| Вартість | Безкоштовно | Безкоштовно (хмара платна) | Безкоштовно |
+| Scenarios per feature | 2 | 1 | 1 |
+| Language | Swift + Kotlin | YAML (+ JS) | TS / Python / Java / … |
+| Who can write them | Platform developers | Developers, QA, PMs | QA Automation, developers |
+| Execution speed | The highest | High | Medium |
+| Stability without effort | High | High | Depends on the code |
+| Control and flexibility | Maximum | Limited | High |
+| Access to the app process | Partial (iOS) / full (Android) | None | None |
+| Infrastructure | Minimal | Java + CLI | Node + Appium + drivers |
+| Cloud farms | All | Some + Maestro Cloud | All |
+| Cost | Free | Free (cloud is paid) | Free |
 
-### 3.6. А веб?
+### 3.6. And the web?
 
-Той самий підхід переноситься на сайт: ті самі сценарії, ті самі фікстури, атрибут `data-testid="filter_ok_button"` з тими самими назвами.
-Для вебу зазвичай беруть Playwright (вбудоване перехоплення запитів `page.route`) або Cypress (`cy.intercept`); WebdriverIO може бути спільним з Appium, а Maestro заявляє підтримку вебу, хоча її зрілість варто перевірити.
-Веб-тести працюють на Linux-раннерах, тому в CI це найдешевша частина.
+The same approach carries over to a website: the same scenarios, the same fixtures, a `data-testid="filter_ok_button"` attribute with the same names.
+For the web, people usually take Playwright (built-in request interception with `page.route`) or Cypress (`cy.intercept`); WebdriverIO can be shared with Appium, and Maestro claims web support, though its maturity is worth checking.
+Web tests run on Linux runners, so in CI this is the cheapest part.
 
 ---
 
-## 4. Мокування мережі
+## 4. Mocking the network
 
-Мережу в UI-тестах підміняють двома способами.
-**Поза застосунком:** окремий мок-сервер, і тестова збірка ходить на `localhost` замість справжнього API (WireMock, Prism, Mockoon).
-**Усередині:** запити перехоплює сам застосунок або тест-раннер, і окремого сервера немає.
+The network in UI tests is replaced in two ways.
+**Outside the app:** a separate mock server, and the test build goes to `localhost` instead of the real API (WireMock, Prism, Mockoon).
+**Inside:** the app itself or the test runner intercepts the requests, and there is no separate server.
 
 ### 4.1. WireMock
 
-HTTP-сервер, який віддає заздалегідь описані відповіді за правилами «запит → відповідь».
-Це один `.jar`, якому потрібна Java 17; є й Docker-образ.
+An HTTP server that returns responses described in advance by "request → response" rules.
+It is one `.jar` that needs Java 17; there is also a Docker image.
 
 ```bash
 java -jar wiremock-standalone.jar --port 8080 --root-dir mocks
@@ -322,282 +324,282 @@ java -jar wiremock-standalone.jar --port 8080 --root-dir mocks
 }
 ```
 
-iOS-симулятор бачить `localhost` Mac напряму, а для Android-емулятора потрібен `adb reverse tcp:8080 tcp:8080` або адреса `10.0.2.2:8080`.
-Правило для сценарію помилки, admin API і запуск у Docker — у [recipes.md](recipes.md#wiremock).
+The iOS simulator sees the Mac's `localhost` directly, while the Android emulator needs `adb reverse tcp:8080 tcp:8080` or the address `10.0.2.2:8080`.
+The error scenario rule, the admin API and running in Docker are in [recipes.md](recipes.md#wiremock).
 
-**Сильні сторони:** працює з будь-яким інструментом, одні правила для обох платформ, потужний матчинг (query, заголовки, тіло), затримки, сценарії зі станом і запис відповідей з реального API.
-**Слабкі сторони:** окремий процес, правила пишуться вручну, а реальні девайси в хмарі не бачать `localhost`, тому потрібен тунель або розгорнутий інстанс.
+**Strengths:** works with any tool, one set of rules for both platforms, powerful matching (query, headers, body), delays, stateful scenarios and recording responses from the real API.
+**Weaknesses:** a separate process, rules are written by hand, and real devices in the cloud do not see `localhost`, so a tunnel or a deployed instance is needed.
 
 ### 4.2. Prism
 
-Якщо бекенд має OpenAPI-специфікацію, Prism піднімає мок-сервер прямо з неї: `npx @stoplight/prism-cli mock openapi.yaml --port 8080`.
-Відповіді беруться з `examples` у специфікації, а потрібний приклад чи код вибирають заголовком `Prefer: example=toys_100_500` або `Prefer: code=500`.
+If the backend has an OpenAPI specification, Prism brings up a mock server straight from it: `npx @stoplight/prism-cli mock openapi.yaml --port 8080`.
+The responses come from the `examples` in the specification, and the needed example or code is chosen with the header `Prefer: example=toys_100_500` or `Prefer: code=500`.
 
-**Сильні сторони:** моки завжди відповідають контракту, ручної роботи майже немає, запити застосунку перевіряються проти специфікації.
-**Слабкі сторони:** потрібна якісна специфікація з прикладами; фільтр за query-параметрами повертає приклад, а не відфільтровані дані; сценаріїв зі станом немає.
+**Strengths:** the mocks always match the contract, there is almost no manual work, the app's requests are checked against the specification.
+**Weaknesses:** it needs a good specification with examples; a filter by query parameters returns an example, not filtered data; there are no stateful scenarios.
 
 ### 4.3. Mockoon
 
-Desktop-застосунок, у якому моки описують мишкою, і CLI для запуску в скриптах та CI: `npx @mockoon/cli start --data ./mocks/mockoon-env.json --port 8080`.
+A desktop app in which mocks are described with the mouse, plus a CLI for running in scripts and CI: `npx @mockoon/cli start --data ./mocks/mockoon-env.json --port 8080`.
 
-**Сильні сторони:** найнижчий поріг входу, правила, затримки й шаблони відповідей у GUI.
-**Слабкі сторони:** уся конфігурація — один великий JSON, який важко читати в PR, і для складних сценаріїв він слабший за WireMock.
+**Strengths:** the lowest entry threshold; rules, delays and response templates in a GUI.
+**Weaknesses:** the whole configuration is one big JSON that is hard to read in a PR, and for complex scenarios it is weaker than WireMock.
 
-### 4.4. Стаби всередині застосунку
+### 4.4. Stubs inside the app
 
-У тестовій конфігурації мережевий шар застосунку сам перехоплює запити й віддає фікстури з бандла: на iOS через `URLProtocol`, на Android через OkHttp `Interceptor`.
-Щоб логіка зіставлення не розійшлася між платформами, правила зберігають у спільному `routes.json`.
-Код для обох платформ — у [recipes.md](recipes.md#стаби-всередині-застосунку).
+In the test configuration, the app's network layer intercepts requests itself and returns fixtures from the bundle: on iOS through `URLProtocol`, on Android through an OkHttp `Interceptor`.
+So that the matching logic does not drift apart between the platforms, the rules are kept in a shared `routes.json`.
+The code for both platforms is in [recipes.md](recipes.md#stubs-inside-the-app).
 
-**Сильні сторони:** жодних зовнішніх процесів, працює на реальних девайсах і в будь-якій фермі без тунелів, паралельні запуски ізольовані автоматично.
-**Слабкі сторони:** тестовий код живе в застосунку (хоч і лише в E2E-конфігурації), зіставлення запитів реалізоване двічі, а справжній мережевий стек (TLS, таймаути, проксі) не перевіряється.
+**Strengths:** no external processes, works on real devices and in any farm without tunnels, parallel runs are isolated automatically.
+**Weaknesses:** test code lives in the app (even if only in the E2E configuration), request matching is implemented twice, and the real network stack (TLS, timeouts, proxies) is not tested.
 
-### 4.5. Мок-сервер усередині тест-раннера
+### 4.5. A mock server inside the test runner
 
-Тест сам піднімає HTTP-сервер у своєму процесі й налаштовує відповіді під себе: на iOS, наприклад, FlyingFox, на Android — OkHttp MockWebServer.
-Раннер і застосунок працюють на одному девайсі, тому `localhost` доступний навіть на реальних девайсах.
-Приклади — у [recipes.md](recipes.md#мок-сервер-усередині-тест-раннера).
+The test itself brings up an HTTP server in its own process and sets up the responses it needs: on iOS, for example, FlyingFox, on Android OkHttp MockWebServer.
+The runner and the app work on the same device, so `localhost` is reachable even on real devices.
+Examples are in [recipes.md](recipes.md#a-mock-server-inside-the-test-runner).
 
-**Сильні сторони:** повний контроль над відповідями в кожному тесті, можна перевірити, які запити відправив застосунок, працює у фермах.
-**Слабкі сторони:** **лише для нативних тестів**, бо Maestro й Appium працюють в окремому процесі; логіка моків пишеться двічі.
+**Strengths:** full control over the responses in every test, you can check which requests the app sent, works in farms.
+**Weaknesses:** **native tests only**, because Maestro and Appium run in a separate process; the mock logic is written twice.
 
-### 4.6. Спільний віддалений сервер або staging
+### 4.6. A shared remote server or staging
 
-Один сервер у мережі, на який ходять усі розробники та CI.
-Він не потребує локальної інфраструктури й працює з хмарними девайсами без тунелів, а staging ще й перевіряє справжню інтеграцію.
-Натомість паралельні запуски й різні гілки заважають одна одній, тести залежать від мережі, а конкретний крайовий випадок під окремий тест отримати важко.
-Тому staging зазвичай лишають для невеликого набору E2E, а не для всіх UI-тестів.
+One server on the network that every developer and CI goes to.
+It needs no local infrastructure and works with cloud devices without tunnels, and staging also tests the real integration.
+On the other hand, parallel runs and different branches get in each other's way, the tests depend on the network, and a specific edge case for one test is hard to get.
+So staging is usually kept for a small E2E suite, not for all UI tests.
 
-### 4.7. Паралельний запуск
+### 4.7. Running in parallel
 
-Якщо кілька девайсів ходять в один мок-сервер, сценарій помилки одного тесту може зламати інший.
-Є три способи цього уникнути: моки без стану, де сценарій перемикається заголовком; окремий інстанс сервера на кожен девайс на своєму порту; послідовний запуск з `reset` перед кожним тестом.
-Стаби в застосунку і сервер у тест-раннері цієї проблеми не мають.
+If several devices go to one mock server, one test's error scenario can break another.
+There are three ways to avoid this: stateless mocks, where the scenario is switched by a header; a separate server instance for each device on its own port; a sequential run with a `reset` before every test.
+Stubs in the app and a server in the test runner do not have this problem.
 
-### 4.8. Порівняння
+### 4.8. Comparison
 
-| Критерій | WireMock | Prism | Mockoon | Стаби в застосунку | Сервер у раннері | Staging |
+| Criterion | WireMock | Prism | Mockoon | Stubs in the app | Server in the runner | Staging |
 |---|---|---|---|---|---|---|
-| Нативні тести | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Native tests | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Maestro, Appium | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Одні фікстури для двох платформ | Так | Так (зі специфікації) | Так | Так, логіка двічі | Ні, логіка двічі | Так |
-| Тестовий код у застосунку | Ні | Ні | Ні | Так | Ні | Ні |
-| Реальні девайси в хмарі | Тунель | Тунель | Тунель | Так | Так | Так |
-| Сценарії під окремий тест | Так | Обмежено | Так | Так | Так | Важко |
-| Ізоляція паралельних запусків | Потрібна дисципліна | Без стану | Потрібна дисципліна | Автоматично | Автоматично | Погана |
-| Відповідність контракту API | Вручну | Автоматично | Вручну | Вручну | Вручну | Справжній API |
+| One set of fixtures for two platforms | Yes | Yes (from the specification) | Yes | Yes, logic twice | No, logic twice | Yes |
+| Test code in the app | No | No | No | Yes | No | No |
+| Real devices in the cloud | Tunnel | Tunnel | Tunnel | Yes | Yes | Yes |
+| Scenarios for a single test | Yes | Limited | Yes | Yes | Yes | Hard |
+| Isolation of parallel runs | Needs discipline | Stateless | Needs discipline | Automatic | Automatic | Poor |
+| Matching the API contract | By hand | Automatic | By hand | By hand | By hand | The real API |
 
 ---
 
-## 5. Фікстури: запис, очищення, зберігання
+## 5. Fixtures: recording, cleaning, storing
 
-Фікстура — це збережена відповідь сервера, яку мок віддає замість справжнього API.
-Її не пишуть руками з нуля, а записують зі staging, прибирають токени й особисті дані, перевіряють на секрети і лише тоді комітять.
+A fixture is a saved server response that the mock returns instead of the real API.
+It is not written by hand from scratch but recorded from staging, cleaned of tokens and personal data, checked for secrets, and only then committed.
 
 ```
-запис зі staging → очищення → перевірка на секрети → PR у репозиторій фікстур
+recording from staging → cleaning → secret check → PR to the fixture repository
 ```
 
-### 5.1. Запис
+### 5.1. Recording
 
-| Інструмент | Як працює | Коли підходить |
+| Tool | How it works | When it fits |
 |---|---|---|
-| **WireMock у режимі запису** | Стає проксі між застосунком і staging і зберігає кожну пару «запит — відповідь» одразу у форматі WireMock | Моки на WireMock; найкоротший шлях |
-| **mitmproxy** | Проксі на Mac, через який ходить симулятор чи емулятор; скрипт на Python зберігає відповіді потрібних ендпойнтів у JSON | Будь-який спосіб мокування; запис можна автоматизувати |
-| **Proxyman / Charles** | GUI-проксі; сесію експортують у HAR, а скрипт перетворює її на фікстури | Разово зняти кілька відповідей руками |
-| **Prism** | Нічого не записує: відповіді беруться з прикладів у OpenAPI | Є якісна специфікація з прикладами |
+| **WireMock in recording mode** | Becomes a proxy between the app and staging and saves every request–response pair straight in the WireMock format | Mocks on WireMock; the shortest path |
+| **mitmproxy** | A proxy on the Mac that the simulator or emulator goes through; a Python script saves the responses of the needed endpoints as JSON | Any way of mocking; recording can be automated |
+| **Proxyman / Charles** | A GUI proxy; the session is exported as HAR, and a script turns it into fixtures | Grabbing a few responses by hand, once |
+| **Prism** | Records nothing: the responses come from the examples in OpenAPI | There is a good specification with examples |
 
-При записі через WireMock варто одразу вказати, які заголовки зберігати, щоб `Authorization` і `Cookie` взагалі не потрапили у файли.
-Команди запису й скрипт для mitmproxy з налаштуванням сертифіката — у [recipes.md](recipes.md#запис-фікстур).
+When recording through WireMock, it is worth saying right away which headers to keep, so `Authorization` and `Cookie` do not get into the files at all.
+The recording commands and the mitmproxy script with the certificate setup are in [recipes.md](recipes.md#recording-fixtures).
 
-### 5.2. Очищення
+### 5.2. Cleaning
 
-| Що прибрати | Де трапляється | На що замінити |
+| What to remove | Where it appears | What to replace it with |
 |---|---|---|
-| Токени доступу й оновлення, cookies | Заголовки `Authorization`, `Set-Cookie`, відповіді входу | `test-access-token`, `test-refresh-token` |
-| Телефони, email, імена | Профіль, замовлення | `380000000000`, `user@example.com`, «Тест Користувач» |
-| Адреси, координати, платіжні дані | Доставка, оплата | Вигадані значення |
-| Внутрішні хости | Посилання на зображення й файли | `http://localhost:8080/...` |
-| Дати й ID, що змінюються | `created_at`, `order_id` | Стабільні значення, щоб тести не залежали від часу |
+| Access and refresh tokens, cookies | The `Authorization` and `Set-Cookie` headers, sign-in responses | `test-access-token`, `test-refresh-token` |
+| Phones, emails, names | Profile, orders | `380000000000`, `user@example.com`, "Test User" |
+| Addresses, coordinates, payment data | Delivery, payment | Invented values |
+| Internal hosts | Links to images and files | `http://localhost:8080/...` |
+| Changing dates and IDs | `created_at`, `order_id` | Stable values, so the tests do not depend on time |
 
-Очищення робить один скрипт, який замінює значення за назвою ключа і знаходить JWT у будь-якому рядку; його запускають після кожного запису ([sanitize.py](recipes.md#очищення-фікстур)).
+The cleaning is done by one script that replaces values by key name and finds a JWT in any string; it is run after every recording ([sanitize.py](recipes.md#cleaning-fixtures)).
 
-### 5.3. Перевірка перед комітом
+### 5.3. Checking before a commit
 
-Git-хук у репозиторії фікстур ще раз проганяє скрипт очищення і зупиняє коміт, якщо той щось змінив.
-Другий крок хука — [gitleaks](https://github.com/gitleaks/gitleaks), який шукає токени, ключі й JWT; ту саму перевірку запускають і в CI.
-Фікстури йдуть через PR, і рев'юер дивиться на diff JSON так само уважно, як на код.
-Якщо справжній токен усе ж потрапив у коміт, мало видалити його з історії: тестову сесію треба завершити, а пароль тестового акаунта змінити.
+A Git hook in the fixture repository runs the cleaning script once more and stops the commit if the script changed anything.
+The hook's second step is [gitleaks](https://github.com/gitleaks/gitleaks), which looks for tokens, keys and JWTs; the same check also runs in CI.
+Fixtures go through a PR, and the reviewer looks at the JSON diff as carefully as at code.
+If a real token did get into a commit, removing it from the history is not enough: the test session has to be ended and the test account's password changed.
 
-**Правила, які економлять час:**
+**Rules that save time:**
 
-- записувати лише з тестових акаунтів на staging, ніколи з продакшену чи особистих акаунтів;
-- лишати у фікстурі мінімум: 2–5 елементів списку, потрібних тесту;
-- називати файл за вмістом: `products_toys_100_500.json`, `products_empty.json`, `products_500.json`;
-- записувати, з якого середовища й коли знято фікстуру;
-- коли бекенд змінює відповідь, перезаписувати фікстуру тим самим скриптом, а не правити руками.
+- record only from test accounts on staging, never from production or personal accounts;
+- keep the minimum in a fixture: the 2–5 list items the test needs;
+- name the file by its content: `products_toys_100_500.json`, `products_empty.json`, `products_500.json`;
+- write down from which environment and when the fixture was taken;
+- when the backend changes a response, re-record the fixture with the same script instead of editing it by hand.
 
-### 5.4. Зберігання
+### 5.4. Storing
 
-Щоб iOS і Android тестувалися на однакових даних, фікстури (а для Maestro чи Appium — і самі тести) живуть в окремому репозиторії, наприклад `mobile-e2e`.
+So that iOS and Android are tested on the same data, the fixtures (and for Maestro or Appium the tests themselves too) live in a separate repository, for example `mobile-e2e`.
 
-| Спосіб | Як | Плюси | Мінуси |
+| Way | How | Pros | Cons |
 |---|---|---|---|
-| **Git submodule** | `git submodule add …/mobile-e2e.git e2e` | Явна версія, однакова в обох застосунках | Забуті `update` і «detached HEAD» |
-| **Git subtree** | `git subtree add --prefix e2e … --squash` | Звичайні файли, після клонування нічого не треба | Відправляти зміни назад складніше; історія змішується |
-| **Версіоновані пакети** | SPM-пакет і Gradle-артефакт з версією | Звичний механізм залежностей | Два реєстри; для мок-сервера зайве, бо фікстури потрібні серверу, а не застосунку |
-| **Клон за lock-файлом** | `e2e.lock` з SHA коміту, скрипт клонує й перемикається | Прозоро, версія в PR — зміна одного рядка | Власний скрипт |
-| **Копія в кожному репо** | Просто файли | Найпростіше | Фікстури неминуче розійдуться |
+| **Git submodule** | `git submodule add …/mobile-e2e.git e2e` | An explicit version, the same in both apps | A forgotten `update` and "detached HEAD" |
+| **Git subtree** | `git subtree add --prefix e2e … --squash` | Ordinary files, nothing to do after cloning | Sending changes back is harder; the history gets mixed |
+| **Versioned packages** | An SPM package and a Gradle artefact with a version | The familiar dependency mechanism | Two registries; unnecessary for a mock server, because the server needs the fixtures, not the app |
+| **A clone pinned by a lock file** | `e2e.lock` with the commit SHA, a script clones and checks it out | Transparent, a version change in a PR is a one-line change | A script of your own |
+| **A copy in each repository** | Just files | The simplest | The fixtures will inevitably drift apart |
 
 ```
 mobile-e2e/
-├── flows/            ← спільні тести (Maestro або Appium)
+├── flows/            ← shared tests (Maestro or Appium)
 ├── mocks/
-│   ├── mappings/     ← правила WireMock або routes.json для стабів
-│   └── __files/      ← JSON-фікстури
-├── tools/            ← wiremock-standalone.jar тощо
+│   ├── mappings/     ← WireMock rules or routes.json for stubs
+│   └── __files/      ← JSON fixtures
+├── tools/            ← wiremock-standalone.jar and the like
 ├── scripts/          ← setup.sh, run-e2e.sh, record.py, sanitize.py
 └── README.md
 ```
 
 ---
 
-## 6. Запуск перед push
+## 6. Running before a push
 
-Перший етап не потребує жодної інфраструктури: git-хук запускає тести на Mac розробника, і якщо вони червоні, push не відбувається.
+The first stage needs no infrastructure at all: a Git hook runs the tests on the developer's Mac, and if they are red, the push does not happen.
 
 ```
-білд → unit-тести → UI-тести на моках (1–2 симулятори чи емулятори) → push
+build → unit tests → UI tests on mocks (1–2 simulators or emulators) → push
 ```
 
-| Що запускати | Скільки триває | Ризик |
+| What to run | How long it takes | Risk |
 |---|---|---|
-| Тільки unit | Секунди — хвилина | UI-регресії ловить лише CI |
-| Unit + smoke UI (5–10 сценаріїв) | Кілька хвилин | Зазвичай оптимальний баланс |
-| Unit + повний UI-набір | Десятки хвилин | Люди почнуть пушити з `--no-verify` |
+| Unit only | Seconds to a minute | UI regressions are caught only by CI |
+| Unit + smoke UI (5–10 scenarios) | A few minutes | Usually the best balance |
+| Unit + the full UI suite | Tens of minutes | People start pushing with `--no-verify` |
 
-| Чим запускати хук | Плюси | Мінуси |
+| What runs the hook | Pros | Cons |
 |---|---|---|
-| **Lefthook** | Конфіг у репозиторії, однаковий у всіх, паралельні команди | Сторонній інструмент (`brew install lefthook`) |
-| `core.hooksPath` | Жодних залежностей | Кожен має один раз виконати команду; логіка в bash |
-| pre-commit framework | Велика екосистема готових хуків | Потрібен Python |
-| Без хука, лише команда | Не заважає працювати | Тримається на дисципліні, тож обов'язкова перевірка — у CI |
+| **Lefthook** | The config is in the repository, the same for everyone, parallel commands | A third-party tool (`brew install lefthook`) |
+| `core.hooksPath` | No dependencies | Everyone has to run a command once; the logic is in bash |
+| pre-commit framework | A large ecosystem of ready hooks | Needs Python |
+| No hook, just a command | Does not get in the way | Relies on discipline, so the mandatory check is in CI |
 
-Усю роботу робить один скрипт `run-e2e.sh ios|android [--smoke]`: збирає E2E-білд, встановлює його на симулятори чи емулятори, піднімає WireMock, запускає тести й зупиняє сервер.
-Той самий скрипт без змін працює і в CI.
-Конфіги хуків і повний скрипт — у [recipes.md](recipes.md#git-хуки).
+All the work is done by one script, `run-e2e.sh ios|android [--smoke]`: it builds the E2E build, installs it on the simulators or emulators, brings up WireMock, runs the tests and stops the server.
+The same script works unchanged in CI.
+The hook configs and the full script are in [recipes.md](recipes.md#git-hooks).
 
 ---
 
 ## 7. CI
 
-| Сервіс | iOS | Android | Особливості |
+| Service | iOS | Android | Specifics |
 |---|---|---|---|
-| **GitHub Actions** | macOS-раннери | Linux-раннери з емулятором | Безкоштовний ліміт хвилин; macOS-хвилини в 10 разів дорожчі |
-| Bitrise | Так | Так | Мобільна спеціалізація, готові кроки |
-| Codemagic | Так | Так | Мобільна спеціалізація |
-| Xcode Cloud | Так | Ні | Інтеграція з App Store Connect |
-| Власний Mac mini | Так | Так | Найдешевше при великому обсязі, але треба обслуговувати |
+| **GitHub Actions** | macOS runners | Linux runners with an emulator | A free minutes limit; macOS minutes are 10 times more expensive |
+| Bitrise | Yes | Yes | Mobile specialisation, ready steps |
+| Codemagic | Yes | Yes | Mobile specialisation |
+| Xcode Cloud | Yes | No | Integration with App Store Connect |
+| Your own Mac mini | Yes | Yes | The cheapest at large volume, but needs maintenance |
 
-Найпоширеніша схема — smoke на кожен PR і повний набір щоночі.
-Android-тести дешевше ганяти на Linux-раннері з увімкненим KVM, а iOS — на macOS-раннері, у Xcode Cloud у межах безкоштовних годин або на власному Mac mini.
-Робочий workflow для GitHub Actions — у [recipes.md](recipes.md#github-actions).
+The most common setup is smoke on every PR and the full suite nightly.
+Android tests are cheaper on a Linux runner with KVM enabled, and iOS on a macOS runner, in Xcode Cloud within the free hours, or on your own Mac mini.
+A working GitHub Actions workflow is in [recipes.md](recipes.md#github-actions).
 
 ---
 
-## 8. Реальні девайси і хмарні ферми
+## 8. Real devices and cloud farms
 
-Симулятори й емулятори покривають більшість сценаріїв, а реальні девайси зазвичай додають пізніше: для nightly-прогону на 2–4 популярних моделях.
+Simulators and emulators cover most scenarios, and real devices are usually added later: for a nightly run on 2–4 popular models.
 
-| Ферма | Нативні | Maestro | Appium | Примітки |
+| Farm | Native | Maestro | Appium | Notes |
 |---|---|---|---|---|
-| BrowserStack App Automate | Так | Так | Так | Тунель BrowserStack Local до локального мок-сервера |
-| Sauce Labs | Так | Уточнити | Так | Тунель Sauce Connect |
-| AWS Device Farm | Так | Лише Android | Так | Оплата за хвилини девайса |
-| Firebase Test Lab | Так (XCTest, Espresso) | Ні | Ні | Безкоштовна квота на день |
-| Maestro Cloud | — | Так | — | Лише Maestro |
+| BrowserStack App Automate | Yes | Yes | Yes | The BrowserStack Local tunnel to a local mock server |
+| Sauce Labs | Yes | To be checked | Yes | The Sauce Connect tunnel |
+| AWS Device Farm | Yes | Android only | Yes | Paid by device minutes |
+| Firebase Test Lab | Yes (XCTest, Espresso) | No | No | A free daily quota |
+| Maestro Cloud | — | Yes | — | Maestro only |
 
-Стаби в застосунку й сервер у тест-раннері працюють у фермах без додаткових налаштувань.
-Зовнішньому мок-серверу потрібен тунель або інстанс, розгорнутий для кожного запуску.
-Для реальних iOS-девайсів потрібні підписані білди.
+Stubs in the app and a server in the test runner work in farms without extra setup.
+An external mock server needs a tunnel or an instance deployed for each run.
+Real iOS devices need signed builds.
 
 ---
 
-## 9. Вартість
+## 9. Cost
 
-> Ціни в USD без податків, з офіційних сторінок станом на кінець 2026 року; перед вибором їх варто звірити, бо тарифи змінюються.
+> Prices in USD excluding taxes, from the official pages as of the end of 2026; check them before choosing, because plans change.
 
-| Етап | Що дає | Вартість |
+| Stage | What it gives | Cost |
 |---|---|---|
-| Локально перед push | Тести без інфраструктури | $0: усі інструменти безкоштовні |
-| CI | Автоматична перевірка кожного PR, історія результатів | $0 у межах безкоштовних лімітів, інакше ≈ $20–250 на місяць |
-| Реальні девайси | Перевірка на справжньому залізі | ≈ $200–500+ на місяць або оплата за години |
+| Locally before a push | Tests without infrastructure | $0: every tool is free |
+| CI | An automatic check of every PR, a history of results | $0 within the free limits, otherwise ≈ $20–250 per month |
+| Real devices | Checking on real hardware | ≈ $200–500+ per month or paying by the hour |
 
 **CI.**
 
-| Сервіс | Безкоштовно | Платно |
+| Service | Free | Paid |
 |---|---|---|
-| GitHub Actions | Публічні репозиторії; для приватних — щомісячний ліміт, macOS-хвилини списуються в 10 разів швидше | macOS ≈ $0.062/хв, Linux ≈ $0.006/хв |
-| GitHub Actions + власний Mac | Хвилини безкоштовні | Mac mini одноразово і його обслуговування |
-| Xcode Cloud | 25 годин на місяць у членстві Apple Developer Program | 100 год — $49.99, 250 год — $99.99, 1000 год — $399.99 на місяць |
-| Codemagic | 500 macOS-хвилин на місяць лише для особистого акаунта | macOS ≈ $0.095/хв, Linux ≈ $0.045/хв; є річний план без ліміту хвилин |
-| Bitrise | Уточнити актуальний план | Підписка з пакетами хвилин |
+| GitHub Actions | Public repositories; for private ones a monthly limit, with macOS minutes counted 10 times faster | macOS ≈ $0.062/min, Linux ≈ $0.006/min |
+| GitHub Actions + your own Mac | The minutes are free | A one-off Mac mini and its maintenance |
+| Xcode Cloud | 25 hours a month with the Apple Developer Program membership | 100 h — $49.99, 250 h — $99.99, 1000 h — $399.99 per month |
+| Codemagic | 500 macOS minutes a month, for a personal account only | macOS ≈ $0.095/min, Linux ≈ $0.045/min; there is an annual plan without a minutes limit |
+| Bitrise | Check the current plan | A subscription with minute packages |
 
-Для орієнтиру: прогін на 15 хвилин, 10 разів на день, 22 робочі дні — це 3 300 хвилин на платформу на місяць.
-На GitHub Actions це ≈ $205 для iOS і ≈ $20 для Android, а в межах безкоштовних 25 годин Xcode Cloud вміщується близько 100 таких прогонів.
-Здешевлюють CI три прийоми: smoke на PR і повний набір щоночі, Android на Linux-раннерах і власний Mac mini або Xcode Cloud для iOS.
+For reference: a 15-minute run, 10 times a day, 22 working days is 3,300 minutes per platform per month.
+On GitHub Actions that is ≈ $205 for iOS and ≈ $20 for Android, and about 100 such runs fit into Xcode Cloud's free 25 hours.
+Three techniques make CI cheaper: smoke on PRs and the full suite nightly, Android on Linux runners, and your own Mac mini or Xcode Cloud for iOS.
 
-**Реальні девайси.**
+**Real devices.**
 
-| Ферма | Безкоштовно | Платно |
+| Farm | Free | Paid |
 |---|---|---|
-| Firebase Test Lab | Щодня 5 запусків на фізичних і 10 на віртуальних девайсах | $5 за годину фізичного девайса, $1 — віртуального |
-| BrowserStack App Automate | Пробний період | Від ≈ $199 на місяць за один паралельний потік (річна оплата) |
-| Maestro Cloud | CLI і Studio безкоштовні на власних девайсах | $250 за девайс на місяць |
-| Sauce Labs, AWS Device Farm | Пробні періоди | Похвилинна оплата або підписка |
+| Firebase Test Lab | Daily, 5 runs on physical and 10 on virtual devices | $5 per hour of a physical device, $1 of a virtual one |
+| BrowserStack App Automate | A trial period | From ≈ $199 per month for one parallel thread (annual billing) |
+| Maestro Cloud | The CLI and Studio are free on your own devices | $250 per device per month |
+| Sauce Labs, AWS Device Farm | Trial periods | Per-minute billing or a subscription |
 
 ---
 
-## 10. Типові стеки
+## 10. Typical stacks
 
-| Стек | Інструменти | Сценаріїв на фічу | Хто пише | Сильне | Слабке |
+| Stack | Tools | Scenarios per feature | Who writes them | Strong | Weak |
 |---|---|---|---|---|---|
-| **Нативний** | XCUITest і Compose UI Test, сервер у раннері або стаби, submodule | 2 | Розробники | Швидкість, контроль, усі ферми | Усе двічі, покриття розходиться |
-| ⭐ **Maestro** | Maestro, WireMock, submodule, Lefthook, GitHub Actions | 1 | Усі | Один сценарій, низький поріг, мінімум коду | Black-box; для хмарних девайсів потрібен тунель |
-| **Appium** | Appium + WebdriverIO, WireMock або Prism | 1 | QA Automation | Гнучкість, найширша підтримка ферм | Повільніше, більше інфраструктури |
-| **Гібрид** | Нативні для фіч + Maestro або Appium для регресії, стаби в застосунку | 1–2 | Усі | Кожен інструмент там, де він сильний | Більше правил і підтримки |
-| **Контрактний** | Maestro або Appium + Prism з OpenAPI | 1 | Усі | Моки автоматично відповідають API | Потрібна якісна специфікація; менш гнучкі сценарії |
+| **Native** | XCUITest and Compose UI Test, a server in the runner or stubs, submodule | 2 | Developers | Speed, control, every farm | Everything twice, coverage drifts apart |
+| ⭐ **Maestro** | Maestro, WireMock, submodule, Lefthook, GitHub Actions | 1 | Everyone | One scenario, a low threshold, a minimum of code | Black box; cloud devices need a tunnel |
+| **Appium** | Appium + WebdriverIO, WireMock or Prism | 1 | QA Automation | Flexibility, the widest farm support | Slower, more infrastructure |
+| **Hybrid** | Native for features + Maestro or Appium for regression, stubs in the app | 1–2 | Everyone | Each tool where it is strong | More rules and maintenance |
+| **Contract** | Maestro or Appium + Prism from OpenAPI | 1 | Everyone | The mocks match the API automatically | Needs a good specification; less flexible scenarios |
 
 ---
 
-## 11. Висновок: що обрати у 2026
+## 11. Conclusion: what to choose in 2026
 
-> ⭐ **Для двох нативних застосунків оптимальний стек станом на кінець 2026 — Maestro + WireMock + спільний репозиторій фікстур + Lefthook + GitHub Actions.**
+> ⭐ **For two native apps, the optimal stack as of the end of 2026 is Maestro + WireMock + a shared fixture repository + Lefthook + GitHub Actions.**
 
-**Чому саме він:**
+**Why exactly this:**
 
-- **Один сценарій на фічу для iOS і Android**, тож покриття не розходиться, а QA перевіряє обидва застосунки одним флоу.
-- **Низький поріг входу:** YAML читають і пишуть розробники, QA і PM, а Maestro Studio підказує кроки кліком по екрану.
-- **Стабільність без зусиль:** Maestro сам чекає елементів і повторює дії, тому нестабільних тестів менше, ніж в Appium.
-- **Мінімум інфраструктури:** Java, Maestro CLI і один `.jar` WireMock, без Node, Appium-сервера і WebDriverAgent.
-- **Одні моки для обох платформ** без тестового коду в застосунку, а фікстури записуються зі staging тим самим WireMock.
-- **Локальний етап безкоштовний,** а CI додається тим самим скриптом.
+- **One scenario per feature for iOS and Android**, so the coverage does not drift apart, and QA tests both apps with one flow.
+- **A low entry threshold:** developers, QA and PMs read and write YAML, and Maestro Studio suggests steps when you click on the screen.
+- **Stability without effort:** Maestro waits for elements and retries actions by itself, so there are fewer flaky tests than in Appium.
+- **A minimum of infrastructure:** Java, the Maestro CLI and one WireMock `.jar`, without Node, an Appium server and WebDriverAgent.
+- **One set of mocks for both platforms** without test code in the app, and fixtures are recorded from staging with the same WireMock.
+- **The local stage is free,** and CI is added with the same script.
 
-**Що врахувати:**
+**What to keep in mind:**
 
-- Maestro не бачить внутрішнього стану застосунку, а складна логіка пишеться JavaScript-вставками.
-- Офіційний Maestro CLI оптимізовано під симулятори; реальні iPhone підтримують сторонні рішення й ферми (BrowserStack, TestingBot, `maestro-runner`), тож перед етапом реальних девайсів це варто перевірити.
-- Нативні тести лишаються для того, чого Maestro не вміє: системних діалогів, складних жестів, перевірки внутрішнього стану.
-  Це точкові тести, а не другий повний набір ([гібрид](#34-гібрид)).
+- Maestro does not see the app's internal state, and complex logic is written as JavaScript snippets.
+- The official Maestro CLI is optimised for simulators; real iPhones are supported by third-party solutions and farms (BrowserStack, TestingBot, `maestro-runner`), so check this before the real device stage.
+- Native tests stay for what Maestro cannot do: system dialogs, complex gestures, checking internal state.
+  These are targeted tests, not a second full suite ([hybrid](#34-hybrid)).
 
-**Коли краще інше:**
+**When something else is better:**
 
-| Ситуація | Що обрати |
+| Situation | What to choose |
 |---|---|
-| Тести пишуть лише розробники, і два набори не лякають | Нативний стек |
-| Є QA Automation, багато WebView, потрібна найширша підтримка ферм | Appium |
-| У бекенду якісна OpenAPI-специфікація з прикладами | Контрактний стек з Prism |
+| Only developers write tests, and two suites do not scare anyone | The native stack |
+| There is QA Automation, a lot of WebView, and the widest farm support is needed | Appium |
+| The backend has a good OpenAPI specification with examples | The contract stack with Prism |
 
-**З чого почати.**
-Незалежно від інструмента спершу варто проставити однакові ідентифікатори на ключових екранах, додати E2E-конфігурацію на обох платформах, завести репозиторій фікстур і скласти список з 5–10 сценаріїв для smoke-набору.
-Якщо вибір між двома інструментами неочевидний, найнадійніше реалізувати ті самі 3–5 сценаріїв на кожному і порівняти час на написання, час виконання, кількість нестабільних падінь на 10 запусків і складність налаштування.
+**Where to start.**
+Whatever the tool, first put the same identifiers on the key screens, add an E2E configuration on both platforms, create a fixture repository and make a list of 5–10 scenarios for the smoke suite.
+If the choice between two tools is not obvious, the most reliable way is to implement the same 3–5 scenarios in each and compare the time to write them, the execution time, the number of flaky failures per 10 runs and the complexity of the setup.

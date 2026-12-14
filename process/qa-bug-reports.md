@@ -1,186 +1,188 @@
-# Баг-репорти: як їх писати і як завести всі баги регресу однією командою
+# Bug reports: how to write them and how to file a whole regression run with one command
 
-Посібник для QA-інженерів.
-Перша половина — про сам баг-репорт: які поля, що в них писати і навіщо кожне з них розробнику.
-Друга половина — про автоматизацію: після регресу всі знайдені баги пишуться в одному Markdown-файлі й заводяться на GitHub однією командою, одразу на борду з потрібними полями.
+**English** · [Українська](qa-bug-reports.uk.md)
 
-> **Коротко**
+A guide for QA engineers.
+The first half is about the bug report itself: which fields it has, what to write in them and why each one matters to the developer.
+The second half is about automation: after a regression run, every bug found is written in one Markdown file and filed on GitHub with one command, straight onto the board with the right fields.
+
+> **In short**
 >
-> | Скільки багів | Як заводити |
+> | How many bugs | How to file |
 > |---|---|
-> | Один-два | У браузері: **New issue → Bug**, форма підкаже кожне поле |
-> | Від трьох, наприклад після регресу | У файлі за [шаблоном](../templates/bug-report.md), потім `create_issues.py --dry-run` і `create_issues.py` |
+> | One or two | In the browser: **New issue → Bug**, the form prompts for every field |
+> | Three or more, for example after a regression run | In a file from the [template](../templates/bug-report.md), then `create_issues.py --dry-run` and `create_issues.py` |
 >
-> Обидва шляхи дають однакові issues: скрипт збирає опис точно так само, як GitHub збирає надіслану форму.
+> Both ways give identical issues: the script assembles the description exactly the way GitHub assembles a submitted form.
 
-## Зміст
+## Contents
 
-1. [Що робить баг-репорт хорошим](#1-що-робить-баг-репорт-хорошим)
-2. [Поля баг-репорту](#2-поля-баг-репорту)
-3. [Назва](#3-назва)
-4. [Серйозність, відтворюваність, регресія](#4-серйозність-відтворюваність-регресія)
-5. [Скриншоти, відео і логи](#5-скриншоти-відео-і-логи)
-6. [Багато багів з одного файлу: налаштування](#6-багато-багів-з-одного-файлу-налаштування)
-7. [Формат файлу](#7-формат-файлу)
-8. [Запуск](#8-запуск)
-9. [Що скрипт перевіряє до створення](#9-що-скрипт-перевіряє-до-створення)
-10. [Після запуску](#10-після-запуску)
-11. [Якщо щось пішло не так](#11-якщо-щось-пішло-не-так)
-12. [Чекліст перед запуском](#12-чекліст-перед-запуском)
-13. [Питання й відповіді](#13-питання-й-відповіді)
-14. [Чесно про обмеження](#14-чесно-про-обмеження)
+1. [What makes a bug report good](#1-what-makes-a-bug-report-good)
+2. [Bug report fields](#2-bug-report-fields)
+3. [Title](#3-title)
+4. [Severity, reproducibility, regression](#4-severity-reproducibility-regression)
+5. [Screenshots, videos and logs](#5-screenshots-videos-and-logs)
+6. [Many bugs from one file: setup](#6-many-bugs-from-one-file-setup)
+7. [File format](#7-file-format)
+8. [Running it](#8-running-it)
+9. [What the script checks before creating anything](#9-what-the-script-checks-before-creating-anything)
+10. [After the run](#10-after-the-run)
+11. [If something went wrong](#11-if-something-went-wrong)
+12. [Checklist before the run](#12-checklist-before-the-run)
+13. [Questions and answers](#13-questions-and-answers)
+14. [Honest limitations](#14-honest-limitations)
 
-Файли, про які йдеться:
+The files involved:
 
-| Файл | Що це |
+| File | What it is |
 |---|---|
-| [templates/ISSUE_TEMPLATE/bug.yml](../templates/ISSUE_TEMPLATE/bug.yml) | Форма бага в браузері; єдине джерело правди про поля |
-| [templates/bug-report.md](../templates/bug-report.md) | Порожній шаблон файлу для QA: скопіювати й заповнити |
-| [tools/board/example-bugs.md](../tools/board/example-bugs.md) | Заповнений приклад: чотири баги одного регресу |
-| [tools/board/create_issues.py](../tools/board/create_issues.py) | Скрипт, який заводить баги з файлу |
+| [templates/ISSUE_TEMPLATE/bug.yml](../templates/ISSUE_TEMPLATE/bug.yml) | The bug form in the browser; the single source of truth for the fields |
+| [templates/bug-report.md](../templates/bug-report.md) | A blank file template for QA: copy it and fill it in |
+| [tools/board/example-bugs.md](../tools/board/example-bugs.md) | A filled-in example: four bugs from one regression run |
+| [tools/board/create_issues.py](../tools/board/create_issues.py) | The script that files bugs from the file |
 
 ---
 
-## 1. Що робить баг-репорт хорошим
+## 1. What makes a bug report good
 
-Хороший баг-репорт — той, за яким розробник **відтворює баг з першої спроби, не ставлячи жодного питання**.
-Усе інше випливає з цього правила.
+A good bug report is one from which the developer **reproduces the bug on the first try without asking a single question**.
+Everything else follows from this rule.
 
-- **Один баг — одна issue.** Два баги в одній issue не можна закрити окремо, і другий губиться, коли закривають перший.
-- **Факти, а не висновки.** «Після тапу на "Оплатити" застосунок закривається» — факт.
-  «Оплата зламана» — висновок, з якого нічого не відтворити.
-- **Очікуване окремо від фактичного.** Розробник має бачити розрив між ними, а не здогадуватися, що саме не так.
-- **Точні тексти помилок.** Скопіюйте текст алерту дослівно: за ним шукають у коді.
-- **Без оцінок і емоцій.** «Жахливо виглядає» не допомагає; «кнопка перекриває ціну на iPhone SE» допомагає.
-- **Без секретів.** Ні паролів, ні токенів, ні справжніх даних карт; персональні дані на скриншотах замальовуйте.
+- **One bug, one issue.** Two bugs in one issue cannot be closed separately, and the second gets lost when the first is closed.
+- **Facts, not conclusions.** "After tapping "Pay" the app closes" is a fact.
+  "Payment is broken" is a conclusion from which nothing can be reproduced.
+- **Expected separately from actual.** The developer should see the gap between them, not guess what exactly is wrong.
+- **Exact error texts.** Copy the alert text word for word: it is what people search the code for.
+- **No judgements or emotions.** "Looks terrible" does not help; "the button overlaps the price on iPhone SE" does.
+- **No secrets.** No passwords, no tokens, no real card data; black out personal data on screenshots.
 
 ---
 
-## 2. Поля баг-репорту
+## 2. Bug report fields
 
-Поля однакові в браузерній формі і у файлі: їх задає [bug.yml](../templates/ISSUE_TEMPLATE/bug.yml).
-У файлі кожне поле пишеться або рядком у блоці налаштувань (`build: 1.4.0 (212)`), або розділом `### Назва поля` з будь-якою кількістю рядків.
+The fields are the same in the browser form and in the file: [bug.yml](../templates/ISSUE_TEMPLATE/bug.yml) defines them.
+In the file, each field is written either as a line in the settings block (`build: 1.4.0 (212)`) or as a `### Field name` section with any number of lines.
 
-| Поле | Ключ у файлі | Обов'язкове | Що писати | Навіщо розробнику |
+| Field | Key in the file | Required | What to write | Why the developer needs it |
 |---|---|---|---|---|
-| **Build** | `build` | ✅ | Версія і номер білда: `1.4.0 (212)` | Знати, чи є виправлення в цьому білді |
-| **Environment** | `environment` | ✅ | `Dev` або `Prod` | Різні бекенди й дані: баг може бути лише в одному |
-| **Device and OS version** | `device` | ✅ | `Pixel 8, Android 15` | Частина багів — лише на одній ОС чи розмірі екрана |
-| **Preconditions** | `preconditions` | — | Тестовий акаунт (без пароля), дані на ньому, налаштування, мережа | Кроки працюють лише з того самого стану |
-| **Steps to reproduce** | `steps` | ✅ | Нумеровані кроки, одна дія на крок | Пройти той самий шлях |
-| **Expected** | `expected` | ✅ | Що мало статися; посилання на дизайн чи критерії приймання | Розуміти, що вважати правильним |
-| **Actual** | `actual` | ✅ | Що сталося, з точним текстом помилки | Бачити, де саме розрив |
-| **Reproducibility** | `reproducibility` | ✅ | `Always`, `Sometimes` або `Once` | Відрізнити «виправлено» від «цього разу не трапилося» |
-| **Last working build** | `last working build` | — | Найновіший білд, де ще працювало | Позначає регресію і звужує пошук до змін між білдами |
-| **Screenshot or video** | `attachments` | — | Публічне посилання або файл, доданий у браузері | Побачити те, що бачив QA |
-| **Logs** | `logs` | — | Лог крешу, консоль, запит і відповідь | Креш без логу часто неможливо знайти |
-| **Severity** | `severity` | ✅ | `Blocker`, `Major` або `Minor` | Розібрати баги в правильному порядку |
-| **Related feature or epic** | `related` | — | Номер задачі, яку перевіряли: `#42` | Пов'язати баг з фічею та її PR |
+| **Build** | `build` | ✅ | Version and build number: `1.4.0 (212)` | To know whether the fix is in this build |
+| **Environment** | `environment` | ✅ | `Dev` or `Prod` | Different backends and data: the bug may be in only one |
+| **Device and OS version** | `device` | ✅ | `Pixel 8, Android 15` | Some bugs appear only on one OS or screen size |
+| **Preconditions** | `preconditions` | — | Test account (without the password), its data, settings, network | The steps work only from the same state |
+| **Steps to reproduce** | `steps` | ✅ | Numbered steps, one action per step | To walk the same path |
+| **Expected** | `expected` | ✅ | What should have happened; a link to the design or the acceptance criteria | To know what counts as correct |
+| **Actual** | `actual` | ✅ | What happened, with the exact error text | To see where exactly the gap is |
+| **Reproducibility** | `reproducibility` | ✅ | `Always`, `Sometimes` or `Once` | To tell "fixed" from "did not happen this time" |
+| **Last working build** | `last working build` | — | The newest build where it still worked | Marks a regression and narrows the search to the changes between builds |
+| **Screenshot or video** | `attachments` | — | A public link, or a file added in the browser | To see what QA saw |
+| **Logs** | `logs` | — | Crash log, console, request and response | A crash without a log is often impossible to find |
+| **Severity** | `severity` | ✅ | `Blocker`, `Major` or `Minor` | To triage bugs in the right order |
+| **Related feature or epic** | `related` | — | The number of the task being tested: `#42` | To connect the bug with the feature and its PR |
 
-Порожнє необов'язкове поле GitHub показує як *No response*; скрипт робить так само, тож issues з браузера й з файлу не відрізнити.
-
----
-
-## 3. Назва
-
-Назва — те, що бачать на борді, у пошуку й у списку релізу.
-Формула: **що зламано + де + за якої умови** (умова — коли вона важлива).
-
-| ❌ Погано | ✅ Добре | Що не так з поганою |
-|---|---|---|
-| Баг з кошиком | Кошик порожній після повернення в застосунок з фону | Не видно, що саме зламано |
-| Креш | Застосунок закривається після тапу на «Оформити замовлення» зі збереженою карткою | Не видно, де і за якої умови |
-| Не працює фільтр!!! | Фільтр за ціною ігнорує верхню межу | Емоції замість фактів |
-| [Android][Bug] Промокод | Поле промокоду на екрані оплати без підказки | Префікси дублюють репозиторій і поле Work type |
-
-Префікси на кшталт `[Bug]` чи `[Android]` не потрібні: тип видно з поля Work type, а платформу — з репозиторію.
+GitHub shows an empty optional field as *No response*; the script does the same, so issues from the browser and from the file cannot be told apart.
 
 ---
 
-## 4. Серйозність, відтворюваність, регресія
+## 3. Title
 
-### Серйозність ставить QA, пріоритет — тімлід
+The title is what people see on the board, in search and in the release list.
+Formula: **what is broken + where + under which condition** (the condition when it matters).
 
-**Severity** — наскільки все погано для користувача.
-**Priority** — коли це виправляють; його ставить тімлід під час розбору, бо він бачить реліз, ризики й інші задачі.
-Тому в файлі QA **не** пише лейбли `priority: …`.
-
-| Severity | Коли | Приклад |
+| ❌ Bad | ✅ Good | What is wrong with the bad one |
 |---|---|---|
-| **Blocker** | Креш, втрата даних, не вдається увійти чи заплатити | Застосунок закривається після «Оформити замовлення» |
-| **Major** | Функція не працює, але є обхідний шлях | Фільтр за ціною не працює, але товар можна знайти пошуком |
-| **Minor** | Валідація, верстка, текст | У полі промокоду немає підказки |
+| Cart bug | The cart is empty after returning to the app from the background | It does not say what exactly is broken |
+| Crash | The app closes after tapping "Place order" with a saved card | It does not say where and under which condition |
+| Filter does not work!!! | The price filter ignores the upper limit | Emotions instead of facts |
+| [Android][Bug] Promo code | The promo code field on the payment screen has no hint | The prefixes duplicate the repository and the Work type field |
 
-### Відтворюваність
-
-| Значення | Що означає | Що робити додатково |
-|---|---|---|
-| **Always** | Кожна спроба | — |
-| **Sometimes** | Хоча б одна з кількох спроб | Напишіть у «Actual», скільки спроб з скількох, наприклад «3 з 10» |
-| **Once** | Бачили один раз, повторити не вдалося | Обов'язково відео чи лог: інших слідів не буде |
-
-### Регресія
-
-Якщо ви знаєте білд, де все ще працювало, вкажіть його в `last working build`.
-Розробнику тоді досить переглянути зміни між двома білдами, а не шукати по всьому коду.
+Prefixes such as `[Bug]` or `[Android]` are not needed: the type is visible from the Work type field, and the platform from the repository.
 
 ---
 
-## 5. Скриншоти, відео і логи
+## 4. Severity, reproducibility, regression
 
-### Чого GitHub не вміє
+### QA sets the severity, the team lead sets the priority
 
-**Завантажити картинку чи відео в issue можна лише в браузері**: перетягнути файл у текст issue або в коментар.
-У GitHub немає API для вкладень, тому ні скрипт, ні `gh`, ні будь-який інший інструмент не може завантажити файл з вашого комп'ютера.
+**Severity** is how bad it is for the user.
+**Priority** is when it gets fixed; the team lead sets it during triage, because they see the release, the risks and the other tasks.
+So in the file QA does **not** write `priority: …` labels.
 
-### Що з цим робити
-
-| Спосіб | Як | Коли підходить |
+| Severity | When | Example |
 |---|---|---|
-| **Перетягнути файл у браузері** | Після створення відкрити issue і перетягнути файл у коментар | Завжди; єдиний спосіб для відео й приватних скриншотів |
-| **Публічне посилання на картинку** | `![Що на скриншоті](https://…/screen.png)` прямо у файлі | Картинка вже лежить на сервісі з прямими публічними посиланнями |
-| Покласти файли в репозиторій | Закомітити `screens/*.png` і дати посилання | Не радимо: репозиторій росте, а скриншоти потрібні лише до виправлення |
+| **Blocker** | Crash, data loss, cannot sign in or pay | The app closes after "Place order" |
+| **Major** | A feature does not work, but there is a workaround | The price filter does not work, but the item can be found by search |
+| **Minor** | Validation, layout, text | The promo code field has no hint |
 
-### Чи можна вставляти зовнішні посилання
+### Reproducibility
 
-**Так**, будь-яке публічне посилання `https://` працює, але з трьома умовами:
+| Value | What it means | What to add |
+|---|---|---|
+| **Always** | Every attempt | — |
+| **Sometimes** | At least one of several attempts | Write in "Actual" how many attempts out of how many, for example "3 of 10" |
+| **Once** | Seen once, could not repeat it | A video or a log is a must: there will be no other traces |
 
-1. **Посилання має вести на сам файл**, а не на сторінку перегляду.
-   `https://…/screen.png` покажеться як картинка.
-   Сторінка «Поділитися» з Google Drive, Dropbox, OneDrive чи iCloud — це HTML-сторінка, тож в issue вийде зламана картинка; скрипт попереджає про такі посилання.
-2. **Файл має бути доступний без входу.**
-   GitHub показує зовнішні картинки через свій проксі (camo), який завантажує їх без ваших cookies.
-   Посилання, що відкривається лише вам (приватний Drive, Slack, корпоративний SharePoint), в issue не відкриється нікому.
-3. **Публічне — означає публічне.**
-   Хто має посилання, той бачить файл, навіть якщо репозиторій приватний.
-   Тому персональні дані на скриншотах замальовуйте завжди, а для чутливого використовуйте лише перетягування в браузері.
+### Regression
 
-Зовнішнє відео в issue не вбудовується: буде звичайне посилання, за яким відео відкривається на іншому сайті.
-Вбудований плеєр є лише у відео, перетягнутих у браузері.
-
-### Локальні файли у файлі з багами
-
-Якщо у файлі написати шлях до файлу на диску, наприклад `![Без підказки](screens/promo-field.png)`, скрипт не зламається:
-
-- в issue замість картинки буде позначка 📎 *Attach by hand: `promo-field.png`*;
-- наприкінці запуску скрипт надрукує список: яку issue відкрити і який файл туди перетягнути.
-
-Так можна писати всі скриншоти у файлі одразу, а потім за 2 хвилини перетягнути їх за списком.
-
-### Логи
-
-Пишіть лог у розділ `### Logs` як звичайний текст: скрипт сам обгорне його в блок коду.
-Перед вставкою приберіть токени, паролі, email і телефони.
+If you know a build where everything still worked, put it in `last working build`.
+Then the developer only has to look at the changes between two builds, not search the whole code.
 
 ---
 
-## 6. Багато багів з одного файлу: налаштування
+## 5. Screenshots, videos and logs
 
-Робиться **один раз** на комп'ютер.
+### What GitHub cannot do
 
-**1. Встановити інструменти.**
-Потрібні `python3` (3.8 або новіший) і GitHub CLI `gh`; жодних інших бібліотек скрипт не потребує.
-На macOS:
+**An image or a video can be uploaded to an issue only in the browser**: drag the file into the issue text or into a comment.
+GitHub has no API for attachments, so neither the script, nor `gh`, nor any other tool can upload a file from your computer.
+
+### What to do about it
+
+| Way | How | When it fits |
+|---|---|---|
+| **Drag the file in the browser** | After creation, open the issue and drag the file into a comment | Always; the only way for videos and private screenshots |
+| **A public link to the image** | `![What the screenshot shows](https://…/screen.png)` right in the file | The image already sits on a service with direct public links |
+| Put the files into the repository | Commit `screens/*.png` and link to them | Not recommended: the repository grows, and screenshots are needed only until the fix |
+
+### Can external links be used
+
+**Yes**, any public `https://` link works, but with three conditions:
+
+1. **The link must lead to the file itself**, not to a preview page.
+   `https://…/screen.png` shows up as an image.
+   A "Share" page from Google Drive, Dropbox, OneDrive or iCloud is an HTML page, so the issue gets a broken image; the script warns about such links.
+2. **The file must be accessible without signing in.**
+   GitHub shows external images through its proxy (camo), which fetches them without your cookies.
+   A link that opens only for you (a private Drive, Slack, a corporate SharePoint) will open for nobody in the issue.
+3. **Public means public.**
+   Anyone with the link sees the file, even if the repository is private.
+   So always black out personal data on screenshots, and use only dragging in the browser for anything sensitive.
+
+An external video is not embedded in the issue: it becomes an ordinary link that opens the video on another site.
+Only videos dragged in through the browser get an embedded player.
+
+### Local files in the bug file
+
+If the file contains a path to a file on disk, for example `![No hint](screens/promo-field.png)`, the script does not break:
+
+- instead of the image, the issue gets the note 📎 *Attach by hand: `promo-field.png`*;
+- at the end of the run, the script prints a list: which issue to open and which file to drag into it.
+
+This way you can write all the screenshots into the file at once, and then drag them in from the list in 2 minutes.
+
+### Logs
+
+Write the log in the `### Logs` section as plain text: the script wraps it in a code block itself.
+Remove tokens, passwords, emails and phone numbers before pasting.
+
+---
+
+## 6. Many bugs from one file: setup
+
+Done **once** per computer.
+
+**1. Install the tools.**
+You need `python3` (3.8 or newer) and the GitHub CLI `gh`; the script needs no other libraries.
+On macOS:
 
 ```bash
 xcode-select --install
@@ -190,9 +192,9 @@ xcode-select --install
 brew install gh
 ```
 
-На Windows `gh` ставиться з https://cli.github.com, а Python — з https://www.python.org; команди далі ті самі.
+On Windows, `gh` is installed from https://cli.github.com and Python from https://www.python.org; the commands below are the same.
 
-**2. Увійти в GitHub і дати доступ до борд.**
+**2. Sign in to GitHub and grant access to boards.**
 
 ```bash
 gh auth login
@@ -202,32 +204,32 @@ gh auth login
 gh auth refresh -s project
 ```
 
-**3. Перевірити.**
+**3. Check.**
 
 ```bash
 gh auth status
 ```
 
-У виводі має бути ваш логін і scope `project`.
-Права потрібні звичайні: створювати issues в репозиторії і редагувати борду, тобто те саме, що ви робите в браузері.
+The output should show your login and the `project` scope.
+The permissions needed are the usual ones: create issues in the repository and edit the board, the same as you do in the browser.
 
-**4. Взяти скрипт.**
-Скрипт [create_issues.py](../tools/board/create_issues.py) — один файл без залежностей.
-Найзручніше тримати довідник поруч і запускати скрипт з нього; копіювати його в репозиторій застосунку не обов'язково.
+**4. Get the script.**
+The [create_issues.py](../tools/board/create_issues.py) script is one file with no dependencies.
+It is easiest to keep the handbook nearby and run the script from it; copying it into the app repository is not necessary.
 
 ---
 
-## 7. Формат файлу
+## 7. File format
 
-Скопіюйте [templates/bug-report.md](../templates/bug-report.md) і назвіть, наприклад, `regression-1.4.0.md`.
-Заповнений приклад — [tools/board/example-bugs.md](../tools/board/example-bugs.md).
+Copy [templates/bug-report.md](../templates/bug-report.md) and name it, for example, `regression-1.4.0.md`.
+A filled-in example is [tools/board/example-bugs.md](../tools/board/example-bugs.md).
 
-### Будова файлу
+### File structure
 
 ```markdown
-Нотатка для людей: що це за прогін. Текст до першого `---` не публікується.
+A note for people: what this run is. Text before the first `---` is not published.
 
----                            ← блок спільних значень: без title
+---                            ← shared values block: no title
 form: bug
 build: 2.3.0 (41)
 environment: Dev
@@ -236,14 +238,14 @@ work type: Bug
 status: Backlog
 ---
 
----                            ← баг 1: блок з title
+---                            ← bug 1: a block with a title
 title: App crashes after tapping "Place order" with a saved card
 severity: Blocker
 reproducibility: Always
 area: Catalog
 ---
 
-### Steps to reproduce         ← довгі поля — розділами
+### Steps to reproduce         ← long fields as sections
 1. Open the cart.
 2. …
 
@@ -253,72 +255,72 @@ area: Catalog
 ### Actual
 …
 
----                            ← баг 2
+---                            ← bug 2
 title: …
 ```
 
-| Частина | Правило |
+| Part | Rule |
 |---|---|
-| Блок налаштувань | Рядки `ключ: значення` між двома рядками `---` |
-| Блок спільних значень | Перший блок файлу без `title` і без тексту; його значення отримує кожен баг нижче |
-| Баг | Блок з `title`, потім розділи `### Поле` |
-| Значення в окремому бага | Перекриває спільне; `labels` і `assignees` додаються до спільних |
-| Коментарі `<!-- … -->` | Не публікуються: ними зручно розділяти баги чи лишати підказки |
-| Лінія `---` у тексті бага | Лишається в тексті: блоком налаштувань вона стає, лише коли під нею йдуть рядки `ключ: значення` |
+| Settings block | `key: value` lines between two `---` lines |
+| Shared values block | The first block in the file, without `title` and without text; every bug below gets its values |
+| Bug | A block with `title`, then `### Field` sections |
+| A value in one bug | Overrides the shared one; `labels` and `assignees` are added to the shared ones |
+| `<!-- … -->` comments | Not published: handy for separating bugs or leaving hints |
+| A `---` line in a bug's text | Stays in the text: it becomes a settings block only when `key: value` lines follow it |
 
-### Ключі блоку налаштувань
+### Settings block keys
 
-**Про саму issue:**
+**About the issue itself:**
 
-| Ключ | Що задає | Приклад |
+| Key | What it sets | Example |
 |---|---|---|
-| `title` | Назва issue | `title: Cart is empty after returning from the background` |
-| `form` | За якою формою перевіряти й збирати опис | `form: bug` |
-| `labels` | Лейбли через кому; `bug` додає сама форма | `labels: regression` |
-| `assignees` | Логіни виконавців через кому | `assignees: dev-login` |
-| `parent` | Зробити баг sub-issue фічі, яку перевіряли | `parent: #42` |
+| `title` | Issue title | `title: Cart is empty after returning from the background` |
+| `form` | Which form to validate against and build the description from | `form: bug` |
+| `labels` | Comma-separated labels; the form adds `bug` itself | `labels: regression` |
+| `assignees` | Comma-separated assignee logins | `assignees: dev-login` |
+| `parent` | Make the bug a sub-issue of the feature being tested | `parent: #42` |
 
-**Про борду** (значення мають точно збігатися з варіантами на борді, скрипт підкаже правильні):
+**About the board** (the values must match the board's options exactly; the script suggests the right ones):
 
-| Ключ | Поле борди | Приклад |
+| Key | Board field | Example |
 |---|---|---|
 | `status` | Status | `status: Backlog` |
 | `work type` | Work type | `work type: Bug` |
 | `area` | Area | `area: Catalog` |
-| `blocked by` | Blocked by (текст) | `blocked by: #57` |
+| `blocked by` | Blocked by (text) | `blocked by: #57` |
 
-**Поля форми** — будь-яке поле з [таблиці вище](#2-поля-баг-репорту): коротке — рядком у блоці (`severity: Major`), довге — розділом `### Steps to reproduce`.
-Назву розділу можна писати як у формі (`### Device and OS version`) або ключем (`### device`).
+**Form fields** — any field from the [table above](#2-bug-report-fields): a short one as a line in the block (`severity: Major`), a long one as a `### Steps to reproduce` section.
+A section name can be written as in the form (`### Device and OS version`) or as the key (`### device`).
 
-Для списків досить короткої назви, регістр не важливий: `severity: blocker` означає «Blocker — crash, data loss, cannot sign in or pay».
+For dropdowns a short name is enough and the case does not matter: `severity: blocker` means "Blocker — crash, data loss, cannot sign in or pay".
 
-### Не лише баги
+### Not only bugs
 
-Без `form` текст публікується як є, тож тим самим скриптом заводять фічі й технічні задачі.
-Назва тоді може бути першим заголовком `# …` тексту, а не ключем `title`.
+Without `form`, the text is published as is, so the same script files features and technical tasks.
+The title can then be the text's first `# …` heading instead of the `title` key.
 
 ---
 
-## 8. Запуск
+## 8. Running it
 
-Команди запускаються з папки репозиторію застосунку: тоді скрипт бере форму з його `.github/ISSUE_TEMPLATE/bug.yml`, тобто ту саму, що бачать у браузері.
-Форма в репозиторії має бути скопійована з [довідника](../templates/ISSUE_TEMPLATE/bug.yml): поля, яких у ній немає, скрипт не прийме.
+The commands are run from the app repository's folder: then the script takes the form from its `.github/ISSUE_TEMPLATE/bug.yml`, the same one people see in the browser.
+The form in the repository must be copied from the [handbook](../templates/ISSUE_TEMPLATE/bug.yml): the script does not accept fields the form does not have.
 
-- `~/handbook` — папка, куди ви склонували довідник.
-- `<org>/<repo>` — репозиторій, куди заводити баги.
-- `<номер>` — число з адреси борди `github.com/orgs/<org>/projects/<номер>`.
-- На Windows замість `python3` пишіть `py`.
+- `~/handbook` — the folder where you cloned the handbook.
+- `<org>/<repo>` — the repository to file the bugs in.
+- `<number>` — the number from the board address `github.com/orgs/<org>/projects/<number>`.
+- On Windows, write `py` instead of `python3`.
 
-### Крок 1. Перевірка, нічого не створюється
+### Step 1. Check, nothing is created
 
 ```bash
-python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <номер> --dry-run
+python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <number> --dry-run
 ```
 
-Скрипт перевіряє весь файл і друкує план:
+The script checks the whole file and prints a plan:
 
 ```
-4 issue(s) from regression-1.4.0.md → <org>/<repo>, board <org> #<номер>
+4 issue(s) from regression-1.4.0.md → <org>/<repo>, board <org> #<number>
 
 1. App crashes after tapping "Place order" with a saved card  [create]
    labels: bug
@@ -333,23 +335,23 @@ python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --rep
 Dry run: 4 to create, 0 to skip, nothing created.
 ```
 
-Якщо є помилки, скрипт перелічує **всі одразу** з номерами рядків і нічого не створює.
+If there are errors, the script lists **all of them at once** with line numbers and creates nothing.
 
-### Крок 2. Подивитися опис так, як його буде опубліковано
-
-```bash
-python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <номер> --dry-run --show-body --only 1
-```
-
-`--only 1` — лише перший баг; `--only 2,4` — другий і четвертий.
-
-### Крок 3. Створити
+### Step 2. See the description as it will be published
 
 ```bash
-python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <номер> --report created.md
+python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <number> --dry-run --show-body --only 1
 ```
 
-Наприкінці скрипт друкує таблицю з посиланнями на створені issues, а `--report` зберігає її у файл, який зручно вставити в звіт про прогін:
+`--only 1` — only the first bug; `--only 2,4` — the second and the fourth.
+
+### Step 3. Create
+
+```bash
+python3 ~/handbook/tools/board/create_issues.py --file regression-1.4.0.md --repo <org>/<repo> --project <number> --report created.md
+```
+
+At the end, the script prints a table with links to the created issues, and `--report` saves it to a file that is easy to paste into the test run report:
 
 ```
 | # | Issue | Result |
@@ -364,116 +366,116 @@ Attach these files by hand (drag them into a comment or into the issue text in t
 - #303: `screens/promo-field.png`
 ```
 
-### Усі параметри
+### All options
 
-| Параметр | Що робить |
+| Option | What it does |
 |---|---|
-| `--file` | Файл з багами |
-| `--repo` | Репозиторій `<org>/<repo>` |
-| `--project` | Номер борди; без нього issues створюються, а на борду їх додасть автоматизація борди (тоді у файлі не має бути полів борди) |
-| `--owner` | Власник борди, якщо це не власник репозиторію |
-| `--forms-dir` | Папка з формами; за замовчуванням `.github/ISSUE_TEMPLATE` поточної папки, інакше шаблони довідника |
-| `--only` | Лише вибрані баги за їхнім порядком у файлі |
-| `--dry-run` | Лише перевірка і план |
-| `--show-body` | З `--dry-run`: показати опис кожного бага |
-| `--report` | Зберегти таблицю результатів у Markdown-файл |
+| `--file` | The bug file |
+| `--repo` | The `<org>/<repo>` repository |
+| `--project` | The board number; without it the issues are created, and the board's automation adds them to the board (then the file must not have board fields) |
+| `--owner` | The board owner, if it is not the repository owner |
+| `--forms-dir` | The folder with the forms; by default `.github/ISSUE_TEMPLATE` of the current folder, otherwise the handbook's templates |
+| `--only` | Only the chosen bugs, by their order in the file |
+| `--dry-run` | Only the check and the plan |
+| `--show-body` | With `--dry-run`: show each bug's description |
+| `--report` | Save the results table to a Markdown file |
 
 ---
 
-## 9. Що скрипт перевіряє до створення
+## 9. What the script checks before creating anything
 
-Спершу перевіряється **весь файл**, і лише якщо все гаразд, створюється перша issue.
-Половини багів на борді через одну помилку у файлі не буде.
+First **the whole file** is checked, and only if everything is fine is the first issue created.
+There will not be half of the bugs on the board because of one mistake in the file.
 
-| Перевірка | Приклад повідомлення |
+| Check | Example message |
 |---|---|
-| Ключі блоку налаштувань | `bugs.md:24: \`colour\` is not a field of the \`bug\` form; fields: build, environment, …` |
-| Обов'язкові поля форми | `bugs.md:8: required field \`Actual\` is empty` |
-| Значення списків | `bugs.md:10: \`Severity\` cannot be \`Critical\`; choose one of: Blocker, Major, Minor` |
-| Текст поза розділами | `bugs.md:27: text outside a \`### <field>\` section` |
-| Поле задано двічі | `\`Severity\` is set twice (front matter line 22 and this section)` |
-| Лейбли існують у репозиторії | `label \`priority: hot\` does not exist (issues 1, 2, 3)` |
-| Варіанти полів борди | `\`Area\` has no option \`Catalog\`; options: Auth, Networking, …` |
-| Виконавці | `\`octocat\` cannot be assigned: wrong login, or not a collaborator` |
-| Батьківська задача існує | `parent issue #99999 does not exist` |
-| Однакові назви у файлі | `\`Same title\` appears twice in the file (lines 24 and 34)` |
-| Issue з такою назвою вже є | Не помилка: баг пропускається з позначкою `skip, exists as #151` |
-| Посилання на сторінку, а не на картинку | Попередження: `looks like a share page, not an image file` |
+| Settings block keys | `bugs.md:24: \`colour\` is not a field of the \`bug\` form; fields: build, environment, …` |
+| Required form fields | `bugs.md:8: required field \`Actual\` is empty` |
+| Dropdown values | `bugs.md:10: \`Severity\` cannot be \`Critical\`; choose one of: Blocker, Major, Minor` |
+| Text outside sections | `bugs.md:27: text outside a \`### <field>\` section` |
+| A field set twice | `\`Severity\` is set twice (front matter line 22 and this section)` |
+| Labels exist in the repository | `label \`priority: hot\` does not exist (issues 1, 2, 3)` |
+| Board field options | `\`Area\` has no option \`Catalog\`; options: Auth, Networking, …` |
+| Assignees | `\`octocat\` cannot be assigned: wrong login, or not a collaborator` |
+| The parent task exists | `parent issue #99999 does not exist` |
+| Identical titles in the file | `\`Same title\` appears twice in the file (lines 24 and 34)` |
+| An issue with this title already exists | Not an error: the bug is skipped with the note `skip, exists as #151` |
+| A link to a page, not to an image | A warning: `looks like a share page, not an image file` |
 
-Завдяки останнім двом пунктам **повторний запуск безпечний**: створене раніше пропускається, тож після обриву мережі досить запустити ту саму команду ще раз.
-
----
-
-## 10. Після запуску
-
-1. **Перетягніть файли** за списком «Attach these files by hand», якщо він є.
-2. **Перевірте борду**: нові баги стоять у Backlog з Work type = Bug і своїми Area.
-3. **Збережіть звіт** (`--report`) у звіт про тестовий прогін або в коментар до задачі релізу.
-4. **Файл з багами** можна видалити або зберегти в нотатках прогону; GitHub — джерело правди, і далі баги живуть лише там.
-
-Далі баг іде звичайним шляхом: тімлід розбирає його, ставить Priority і переносить у Ready (див. [board-and-workflow.md](board-and-workflow.md#інструкція-для-qa-як-заводити-баги)).
+Thanks to the last two points, **running it again is safe**: what was created earlier is skipped, so after a network drop it is enough to run the same command again.
 
 ---
 
-## 11. Якщо щось пішло не так
+## 10. After the run
 
-| Що бачите | Що це означає і що робити |
+1. **Drag in the files** from the "Attach these files by hand" list, if there is one.
+2. **Check the board**: the new bugs are in Backlog with Work type = Bug and their Areas.
+3. **Keep the report** (`--report`) in the test run report or in a comment on the release task.
+4. **The bug file** can be deleted or kept in the run notes; GitHub is the source of truth, and from now on the bugs live only there.
+
+From here the bug goes the usual way: the team lead triages it, sets Priority and moves it to Ready (see [board-and-workflow.md](board-and-workflow.md#instructions-for-qa-how-to-file-bugs)).
+
+---
+
+## 11. If something went wrong
+
+| What you see | What it means and what to do |
 |---|---|
-| `command not found: gh` | Не встановлено GitHub CLI: [крок 1 налаштування](#6-багато-багів-з-одного-файлу-налаштування) |
-| `gh auth … failed` або `HTTP 401` | Не виконано вхід: `gh auth login` |
-| `… failed: … INSUFFICIENT_SCOPES` або `missing required scopes [project]` | `gh auth refresh -s project` |
-| `no issues found` | У файлі немає блоку з `title:`; перевірте, що блоки обрамлені рядками `---` |
-| `no form \`bug.yml\` in …` | Запуск не з папки репозиторію: перейдіть у неї або передайте `--forms-dir` |
-| `label … does not exist` | Попросіть тімліда створити лейбл або приберіть його з файлу |
-| `` `Area` has no option `` | Скопіюйте значення з підказки: воно має збігатися з бордою до літери |
-| `HTTP 404` на репозиторій | Помилка в `--repo` або немає доступу до репозиторію |
-| `Stopped. Fix the problem and run the same command again` | Обрив посеред створення: виправте причину і запустіть ту саму команду, створене буде пропущено |
-| Issue створено, але на борді її немає | Не передано `--project`, а автоматизацію Auto-add на борді вимкнено |
-| Картинка в issue зламана | Посилання веде на сторінку перегляду або закрите входом: див. [розділ 5](#5-скриншоти-відео-і-логи) |
+| `command not found: gh` | The GitHub CLI is not installed: [step 1 of the setup](#6-many-bugs-from-one-file-setup) |
+| `gh auth … failed` or `HTTP 401` | Not signed in: `gh auth login` |
+| `… failed: … INSUFFICIENT_SCOPES` or `missing required scopes [project]` | `gh auth refresh -s project` |
+| `no issues found` | The file has no block with `title:`; check that the blocks are framed by `---` lines |
+| `no form \`bug.yml\` in …` | Not run from the repository's folder: go there or pass `--forms-dir` |
+| `label … does not exist` | Ask the team lead to create the label, or remove it from the file |
+| `` `Area` has no option `` | Copy the value from the hint: it must match the board letter for letter |
+| `HTTP 404` on the repository | A mistake in `--repo`, or no access to the repository |
+| `Stopped. Fix the problem and run the same command again` | A drop in the middle of creating: fix the cause and run the same command, what was created will be skipped |
+| The issue is created but not on the board | `--project` was not passed, and the board's Auto-add automation is off |
+| The image in the issue is broken | The link leads to a preview page or is behind a sign-in: see [section 5](#5-screenshots-videos-and-logs) |
 
 ---
 
-## 12. Чекліст перед запуском
+## 12. Checklist before the run
 
-- [ ] Назва кожного бага — «що + де + за якої умови», без префіксів.
-- [ ] Білд, середовище і пристрій правильні для кожного бага (особливо якщо частину перевіряли на іншому пристрої).
-- [ ] У кожного бага є кроки, очікуване, фактичне, серйозність і відтворюваність.
-- [ ] Для `Once` і крешів є відео чи лог.
-- [ ] Жодних паролів, токенів і персональних даних у тексті, логах і скриншотах.
-- [ ] Шукали дублі серед відкритих і закритих issues.
-- [ ] `--dry-run` пройшов без помилок.
-
----
-
-## 13. Питання й відповіді
-
-**Чи можна редагувати баг після створення?**
-Так, у браузері, як будь-яку issue.
-Файл після цього не оновлюється, і перезапускати скрипт для змін не треба: він лише створює нові issues.
-
-**Я змінив назву бага у файлі й запустив знову — з'явився дубль.**
-Скрипт шукає створені issues за назвою.
-Змінюйте назви вже створених багів у браузері, а не у файлі.
-
-**Чи можна завести баги в кілька репозиторіїв з одного файлу?**
-Ні: один запуск — один `--repo`.
-Розділіть файл за командами: баги API — в репозиторій бекенду, баги застосунку — в його репозиторій.
-
-**Як завести баг як підзадачу фічі?**
-`parent: #42` у блоці бага; для всього прогону — у блоці спільних значень.
-
-**Чи можна так заводити фічі й технічні задачі?**
-Так: без `form` текст публікується як є, а лейбли й поля борди працюють так само.
-
-**Це працює з Jira чи GitLab?**
-Ні, скрипт написано для GitHub Issues і GitHub Projects.
-Сам формат файлу від трекера не залежить, тому для іншого трекера досить замінити частину, яка створює issue.
+- [ ] Every bug's title is "what + where + under which condition", without prefixes.
+- [ ] Build, environment and device are correct for every bug (especially if part of them was tested on another device).
+- [ ] Every bug has steps, expected, actual, severity and reproducibility.
+- [ ] `Once` bugs and crashes have a video or a log.
+- [ ] No passwords, tokens or personal data in the text, logs and screenshots.
+- [ ] Searched for duplicates among open and closed issues.
+- [ ] `--dry-run` passed without errors.
 
 ---
 
-## 14. Чесно про обмеження
+## 13. Questions and answers
 
-- **Файли не завантажуються автоматично.** У GitHub немає API для вкладень; скрипт лише нагадує, що й куди перетягнути.
-- **Організаційні поля `Priority` і `Effort` скрипт не ставить.** Їх задає тімлід під час розбору, і це навмисно.
-- **Перевірка дублів — лише за точною назвою.** Схожий баг з іншою назвою скрипт не впізнає; пошук дублів перед заведенням лишається за QA.
-- **Форма читається спрощено.** Скрипт розуміє ту частину синтаксису issue forms, яку використовують наші шаблони (поля `input`, `textarea`, `dropdown`, обов'язковість, `render`); незвичні конструкції YAML у формі він може не прочитати.
+**Can a bug be edited after it is created?**
+Yes, in the browser, like any issue.
+The file is not updated after that, and there is no need to rerun the script for changes: it only creates new issues.
+
+**I changed a bug's title in the file and ran it again — a duplicate appeared.**
+The script finds created issues by title.
+Change the titles of bugs already created in the browser, not in the file.
+
+**Can one file file bugs in several repositories?**
+No: one run, one `--repo`.
+Split the file by team: API bugs go to the backend repository, app bugs to the app's repository.
+
+**How do I file a bug as a sub-issue of a feature?**
+`parent: #42` in the bug's block; for the whole run, in the shared values block.
+
+**Can features and technical tasks be filed this way?**
+Yes: without `form` the text is published as is, and labels and board fields work the same.
+
+**Does it work with Jira or GitLab?**
+No, the script is written for GitHub Issues and GitHub Projects.
+The file format itself does not depend on the tracker, so for another tracker it is enough to replace the part that creates the issue.
+
+---
+
+## 14. Honest limitations
+
+- **Files are not uploaded automatically.** GitHub has no API for attachments; the script only reminds you what to drag where.
+- **The script does not set the organisation-level `Priority` and `Effort` fields.** The team lead sets them during triage, and this is deliberate.
+- **Duplicates are found only by exact title.** The script does not recognise a similar bug with a different title; searching for duplicates before filing stays with QA.
+- **The form is read in a simplified way.** The script understands the part of the issue forms syntax that our templates use (`input`, `textarea`, `dropdown` fields, required, `render`); it may fail to read unusual YAML constructs in a form.

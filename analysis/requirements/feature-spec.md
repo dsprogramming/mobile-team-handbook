@@ -1,172 +1,174 @@
-# Специфікація функції: приклад на промокоді
+# Feature specification: the promo code example
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Магазин, акції, числа й тексти вигадані й лише показують підхід.
+**English** · [Українська](feature-spec.uk.md)
 
-Специфікація — один документ на функцію, який відповідає на питання «навіщо, для кого, що входить, що ні, і як ми зрозуміємо, що вийшло».
-User stories ріжуть функцію на шматки для борди, а специфікація тримає їх разом: без неї через місяць ніхто не пам'ятає, чому кнопка поводиться саме так.
+> **This is general advice, not the document of a particular project.**
+> The shop, the promotions, the figures and the texts are invented and only show the approach.
 
-## Коротко
+A specification is one document per feature that answers the questions "why, for whom, what is in, what is out, and how will we know it worked".
+User stories cut the feature into pieces for the board, while the specification holds them together: without it, a month later nobody remembers why the button behaves exactly this way.
 
-- Специфікація пишеться до epic на борді й живе, поки живе функція.
-- Мета записується як зміна в поведінці або в числі, а не як «додати поле».
-- «Поза межами» важить не менше, ніж «у межах»: саме там закінчуються суперечки.
-- Правила мають номери й живуть в одному місці; решта документів на них посилається.
-- Критерій успіху (метрика) і критерій готовності (Definition of Done) — різні речі, і потрібні обидва.
+## In short
 
-| Ситуація | Що писати |
+- The specification is written before the epic appears on the board and lives as long as the feature lives.
+- The goal is written as a change in behaviour or in a number, not as "add a field".
+- "Out of scope" matters as much as "in scope": that is where arguments end.
+- Rules have numbers and live in one place; the other documents refer to them.
+- The success criterion (a metric) and the Definition of Done are different things, and both are needed.
+
+| Situation | What to write |
 |---|---|
-| Дрібна зміна на одному екрані | Лише задача з критеріями приймання |
-| Функція на кілька екранів або платформ | Специфікація + user stories |
-| Функція змінює гроші, дані користувача або контракт API | Специфікація обов'язково, з розділом ризиків |
+| A small change on one screen | Just a task with acceptance criteria |
+| A feature across several screens or platforms | A specification + user stories |
+| A feature that touches money, user data or the API contract | A specification, always, with a risks section |
 
-## Структура
+## Structure
 
-| Розділ | Питання, на яке відповідає | Хто перевіряє |
+| Section | The question it answers | Who checks it |
 |---|---|---|
-| 1. Мета | Навіщо це бізнесу і що зміниться | PO, замовник |
-| 2. Терміни | Що означає кожне слово, яке ми вживаємо | Усі |
-| 3. Користувачі й історії | Хто й що робитиме | PO, дизайн |
-| 4. Межі | Що входить у першу версію, а що ні | PO, тімліди |
-| 5. Правила | За якими правилами працює функція | Бекенд, QA |
-| 6. Залежності й ризики | Від чого залежить і що може піти не так | Тімліди |
-| 7. Критерій успіху | За якими числами судимо після релізу | PO, аналітика |
-| 8. Критерій готовності | Коли функцію можна випускати | QA, тімліди |
-| 9. Відкриті питання | Що ще невідомо | Аналітик |
-| 10. Історія змін | Що змінилося і чому | Аналітик |
+| 1. Goal | Why the business needs it and what will change | PO, customer |
+| 2. Terms | What each word we use means | Everyone |
+| 3. Users and stories | Who will do what | PO, design |
+| 4. Scope | What is in the first version and what is not | PO, team leads |
+| 5. Rules | By which rules the feature works | Backend, QA |
+| 6. Dependencies and risks | What it depends on and what can go wrong | Team leads |
+| 7. Success criterion | By which numbers we judge it after the release | PO, analytics |
+| 8. Definition of Done | When the feature can ship | QA, team leads |
+| 9. Open questions | What is still unknown | Analyst |
+| 10. Change history | What changed and why | Analyst |
 
-Нижче — заповнена специфікація для промокоду.
-Порожній шаблон — у [templates/analysis/feature-spec.md](../../templates/analysis/feature-spec.md).
+Below is a filled-in specification for the promo code.
+A blank template is in [templates/analysis/feature-spec.md](../../templates/analysis/feature-spec.md).
 
 ---
 
-## Приклад: промокод у кошику
+## Example: a promo code in the cart
 
-**Статус:** погоджено · **Власник:** аналітик команди кошика · **Epic:** [промокод у кошику](../../process/board-and-workflow.md#3-приклад-epic-промокод-у-кошику)
+**Status:** agreed · **Owner:** the cart team's analyst · **Epic:** [a promo code in the cart](../../process/board-and-workflow.md#3-example-epic-a-promo-code-in-the-cart)
 
-### 1. Мета
+### 1. Goal
 
-Маркетинг хоче запускати одну акцію одночасно на сайті, в iOS- і Android-застосунку й бачити, скільки замовлень вона дала.
-Зараз знижки існують лише на сайті і їх вмикають розробники вручну, тому акція в застосунках виходить на тиждень пізніше або не виходить зовсім.
+Marketing wants to run one promotion on the website, in the iOS app and in the Android app at the same time and see how many orders it brought.
+Today discounts exist only on the website and developers switch them on by hand, so a promotion reaches the apps a week later or not at all.
 
-**Що зміниться:** маркетинг сам створює акцію в адмінці, а покупець застосовує її код на будь-якій платформі з однаковим результатом.
+**What will change:** marketing creates a promotion in the admin panel by itself, and a buyer applies its code on any platform with the same result.
 
-### 2. Терміни
+### 2. Terms
 
-| Термін | Значення | Чого не плутати |
+| Term | Meaning | Not to be confused with |
 |---|---|---|
-| **Акція** | Період і набір товарів, на які діє знижка | Не плутати з розпродажем, де ціна знижена для всіх без коду |
-| **Промокод** | Рядок, який покупець вводить, щоб отримати знижку акції | Один промокод належить одній акції |
-| **Товари акції** | Товари, на які діє знижка | Решта товарів кошика знижки не отримують |
-| **Знижка** | Сума, на яку зменшується вартість товарів акції | Доставка в знижку не входить |
-| **Повторна перевірка** | Перевірка коду в момент оформлення замовлення | Окремо від перевірки під час введення |
+| **Promotion** | A period and a set of products the discount applies to | Not a sale, where the price is lowered for everyone without a code |
+| **Promo code** | A string the buyer enters to get the promotion's discount | One promo code belongs to one promotion |
+| **Promotion products** | The products the discount applies to | The other products in the cart get no discount |
+| **Discount** | The amount by which the cost of the promotion products is reduced | Delivery is not part of the discount |
+| **Recheck** | Checking the code at the moment the order is placed | Separate from the check while the code is entered |
 
-Однакові слова в задачах, коді, текстах інтерфейсу й аналітиці економлять години обговорень.
-Якщо бекенд пише `coupon`, а застосунок `promo`, у словнику це має бути видно.
+The same words in tasks, code, interface texts and analytics save hours of discussion.
+If the backend writes `coupon` and the app writes `promo`, the glossary has to show it.
 
-### 3. Користувачі й історії
+### 3. Users and stories
 
-| ID | Хто | Що хоче | Документ |
+| ID | Who | Wants to | Document |
 |---|---|---|---|
-| US-1 | Покупець | Застосувати промокод і побачити ціну зі знижкою до оплати | [User Story і Use Case](user-story-and-use-case.md) |
-| US-2 | Покупець | Зрозуміти, чому код не спрацював | Там само, AC-4…AC-6 |
-| US-3 | Покупець | Прибрати код або замінити його іншим | Там само, AC-7…AC-9 |
-| US-4 | Маркетинг | Створити акцію з кодом, датами й товарами без участі розробників | Окрема специфікація адмінки |
-| US-5 | Маркетинг | Бачити, скільки замовлень і виручки дала акція | [Дашборд функції](../analytics/funnels-and-dashboards.md#дашборд-функції-після-релізу) |
+| US-1 | Buyer | Apply a promo code and see the discounted price before paying | [User Story and Use Case](user-story-and-use-case.md) |
+| US-2 | Buyer | Understand why the code did not work | Same, AC-4…AC-6 |
+| US-3 | Buyer | Remove the code or replace it with another one | Same, AC-7…AC-9 |
+| US-4 | Marketing | Create a promotion with a code, dates and products without developers | A separate admin panel specification |
+| US-5 | Marketing | See how many orders and how much revenue the promotion brought | [Feature dashboard](../analytics/funnels-and-dashboards.md#feature-dashboard-after-the-release) |
 
-### 4. Межі
+### 4. Scope
 
-**У першій версії:**
+**In the first version:**
 
-- один промокод на кошик;
-- знижка відсотком або фіксованою сумою на товари акції;
-- однакова поведінка на сайті, в iOS і Android;
-- події аналітики на застосування, відмову й замовлення з кодом.
+- one promo code per cart;
+- a discount as a percentage or a fixed amount on the promotion products;
+- the same behaviour on the website, iOS and Android;
+- analytics events for applying, rejecting and an order with a code.
 
-**Поза межами першої версії:**
+**Out of scope for the first version:**
 
-| Що | Чому відкладено | Коли повернутися |
+| What | Why it is postponed | When to come back |
 |---|---|---|
-| Кілька кодів одночасно | Ускладнює правила знижки й підтримку | Якщо маркетинг попросить комбіновані акції |
-| Персональні коди | Потребує прив'язки до акаунта й захисту від передачі | Після запуску програми лояльності |
-| Код із посилання (deep link) | Окремі вимоги до deep links і атрибуції | Друга версія, окрема історія |
-| Безкоштовна доставка за кодом | Інша модель розрахунку | За запитом маркетингу |
+| Several codes at once | Complicates the discount rules and support | If marketing asks for combined promotions |
+| Personal codes | Needs a link to the account and protection against sharing | After the loyalty programme launches |
+| A code from a link (deep link) | Separate requirements for deep links and attribution | Second version, a separate story |
+| Free delivery by code | A different calculation model | On marketing's request |
 
-### 5. Правила
+### 5. Rules
 
-Правила BR-1…BR-8 описано в [User Story і Use Case](user-story-and-use-case.md#3-бізнес-правила).
-Специфікація їх не повторює, а лише посилається: коли правило існує у двох місцях, рано чи пізно ці місця почнуть суперечити одне одному.
+Rules BR-1…BR-8 are described in [User Story and Use Case](user-story-and-use-case.md#3-business-rules).
+The specification does not repeat them, it only refers to them: when a rule lives in two places, sooner or later those places start to contradict each other.
 
-### 6. Залежності й ризики
+### 6. Dependencies and risks
 
-| Що | Наслідок | Що робимо |
+| What | Consequence | What we do |
 |---|---|---|
-| Ендпойнт перевірки коду на бекенді | Клієнти не можуть почати | Спершу [контракт API](api-contract.md), клієнти пишуть на моках |
-| Адмінка для акцій | Маркетинг не може створити акцію сам | Перша акція створюється вручну, адмінка — окремий epic |
-| Старі версії застосунку не знають про промокод | Частина покупців не побачить поля | Банер «оновіть застосунок» не потрібен: функція не обов'язкова, див. [мобільні вимоги](mobile-requirements.md#версії-й-оновлення) |
-| Підбір кодів перебором | Витік знижок | Ліміт 10 спроб за хвилину на покупця |
-| Знижка рахується неправильно | Прямі збитки | Розрахунок лише на сервері (BR-1), граничні випадки в критеріях |
+| The code validation endpoint on the backend | The clients cannot start | The [API contract](api-contract.md) first, the clients write against mocks |
+| An admin panel for promotions | Marketing cannot create a promotion by itself | The first promotion is created by hand, the admin panel is a separate epic |
+| Old app versions do not know about promo codes | Some buyers will not see the field | An "update the app" banner is not needed: the feature is optional, see [mobile requirements](mobile-requirements.md#versions-and-updates) |
+| Guessing codes by brute force | Leaked discounts | A limit of 10 attempts per minute per buyer |
+| The discount is calculated wrongly | Direct losses | Calculation only on the server (BR-1), edge cases in the criteria |
 
-### 7. Критерій успіху
+### 7. Success criterion
 
-Числа погоджують до релізу.
-Після релізу будь-яке число легко назвати успіхом, якщо заздалегідь не сказано, яке число було б невдачею.
+The numbers are agreed before the release.
+After the release any number is easy to call a success if nobody said in advance which number would be a failure.
 
-| Тип | Метрика | Ціль | Звідки число |
+| Type | Metric | Target | Where the number comes from |
 |---|---|---|---|
-| Головна | Частка замовлень із промокодом під час акції | Не менше 8% замовлень на кожній платформі | Подія створення замовлення з полем коду |
-| Допоміжна | Частка успішних застосувань серед усіх спроб | Не менше 70% | Події застосування і відмови |
-| Guardrail | Конверсія з кошика в замовлення | Не падає більше ніж на 1 відсотковий пункт | Порівняння з попередніми 4 тижнями |
-| Guardrail | Crash-free сесії на екрані кошика | Не нижче 99,8% | Звіт про краші за версією застосунку |
+| Main | Share of orders with a promo code during the promotion | At least 8% of orders on each platform | The order created event with the code field |
+| Supporting | Share of successful applications among all attempts | At least 70% | The applied and rejected events |
+| Guardrail | Conversion from cart to order | Does not drop by more than 1 percentage point | Comparison with the previous 4 weeks |
+| Guardrail | Crash-free sessions on the cart screen | Not below 99.8% | The crash report by app version |
 
-Guardrail — це метрика, яка не повинна погіршитися.
-Поле промокоду може відволікати покупців від оплати, і без guardrail це помітять, лише коли впаде виручка.
-Як визначати такі метрики й з яких подій їх рахувати, описано в [метриках](../analytics/metrics.md) і [плані подій](../analytics/tracking-plan.md).
+A guardrail is a metric that must not get worse.
+The promo code field can distract buyers from paying, and without a guardrail this will be noticed only when revenue drops.
+How to define such metrics and which events to count them from is described in [metrics](../analytics/metrics.md) and the [tracking plan](../analytics/tracking-plan.md).
 
-### 8. Критерій готовності
+### 8. Definition of Done
 
-Функцію випускають, коли:
+The feature ships when:
 
-- [ ] усі критерії приймання пройдено на сайті, в iOS і Android;
-- [ ] події аналітики перевірено QA на тестовому оточенні;
-- [ ] тексти помилок погоджено й перекладено на всі мови застосунку;
-- [ ] функцію можна вимкнути без нового релізу застосунку (feature flag);
-- [ ] служба підтримки знає, як виглядає відмова і що відповідати покупцю.
+- [ ] every acceptance criterion has passed on the website, iOS and Android;
+- [ ] the analytics events have been verified by QA in the test environment;
+- [ ] the error texts are agreed and translated into every language of the app;
+- [ ] the feature can be switched off without a new app release (feature flag);
+- [ ] customer support knows what a rejection looks like and what to tell the buyer.
 
-Загальний Definition of Done команд — у [процесі борди](../../process/board-and-workflow.md#4-definition-of-done-по-командах).
+The teams' general Definition of Done is in the [board process](../../process/board-and-workflow.md#4-definition-of-done-per-team).
 
-### 9. Відкриті питання
+### 9. Open questions
 
-| ID | Питання | Кому | Що блокує |
+| ID | Question | To whom | What it blocks |
 |---|---|---|---|
-| PO-3 | Що бачить покупець, якщо акція ще не почалася? | Маркетинг | Текст відмови й AC для цього випадку |
-| PO-4 | Чи можна використати один код кілька разів? | Маркетинг | Правило й перевірка на бекенді |
+| PO-3 | What does the buyer see if the promotion has not started yet? | Marketing | The rejection text and the AC for this case |
+| PO-4 | Can one code be used several times? | Marketing | The rule and the check on the backend |
 
-Як ці питання ставити й вести до відповіді, описано в [журналі відкритих питань](open-questions.md).
+How to ask these questions and follow them to an answer is described in the [open questions log](open-questions.md).
 
-### 10. Історія змін
+### 10. Change history
 
-| Дата | Що змінилося | Чому |
+| Date | What changed | Why |
 |---|---|---|
-| 03.03 | Знижка не діє на доставку | Відповідь маркетингу на питання PO-1 |
-| 10.03 | Додано guardrail про crash-free | Рекомендація після рев'ю мобільної команди |
+| 03.03 | The discount does not apply to delivery | Marketing's answer to question PO-1 |
+| 10.03 | A crash-free guardrail is added | A recommendation after the mobile team's review |
 
 ---
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Мета «додати поле промокоду» | Мета — зміна для бізнесу: акції на всіх платформах без участі розробників |
-| Немає розділу «Поза межами» | Записати, що відкладено, чому і коли повернутися |
-| Правила переписані в специфікації, історіях і задачах | Один номер BR і посилання на нього |
-| Критерій успіху з'являється після релізу | Ціль і guardrail погоджують до розробки |
-| Специфікацію не оновлюють після відповідей | Кожна відповідь змінює документ і потрапляє в історію змін |
+| The goal is "add a promo code field" | The goal is a change for the business: promotions on every platform without developers |
+| No "Out of scope" section | Write down what is postponed, why and when to come back |
+| The rules are copied into the specification, the stories and the tasks | One BR number and links to it |
+| The success criterion appears after the release | The target and the guardrail are agreed before development |
+| The specification is not updated after answers | Every answer changes the document and goes into the change history |
 
-## Перевірка перед epic на борді
+## Check before the epic goes on the board
 
-- [ ] Мета сформульована як зміна для бізнесу або користувача
-- [ ] Кожен термін має одне значення, і бекенд, клієнти й аналітика його вживають
-- [ ] Є розділ «Поза межами» з причинами
-- [ ] Є головна метрика, ціль і хоча б один guardrail
-- [ ] Відкриті питання не змінюють поведінку першої версії або мають власника й термін
+- [ ] The goal is phrased as a change for the business or the user
+- [ ] Every term has one meaning, and the backend, the clients and analytics use it
+- [ ] There is an "Out of scope" section with reasons
+- [ ] There is a main metric, a target and at least one guardrail
+- [ ] Open questions do not change the behaviour of the first version, or they have an owner and a deadline

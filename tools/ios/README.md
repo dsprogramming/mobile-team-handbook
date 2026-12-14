@@ -1,47 +1,49 @@
-# Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів
+# Scripts for an iOS project: build, tests, rules, layer boundaries
 
-> **Це загальні інструменти, а не частина конкретного проєкту.**
-> Назви проєкту, схеми й папок у прикладах вигадані; усе, що залежить від проєкту, задається в конфігу.
+**English** · [Українська](README.uk.md)
 
-Сім скриптів, які однаково запускають людина, CI й AI-агент.
-Кожен робить одну річ передбачувано: фіксований симулятор, лог на диску, зрозумілий код виходу.
-Разом вони дають механічний Definition of Done — одну команду, після якої зрозуміло, чи зміну можна віддавати на рев'ю.
+> **These are generic tools, not part of a particular project.**
+> The project, scheme and folder names in the examples are invented; everything that depends on the project is set in the config.
 
-Чому перевірки мають бути програмами, а не лише правилами в тексті, пояснено в [розділі про AI-асистовану розробку](../../ai/README.md#перевірки-які-перевіряють-себе).
+Seven scripts that a person, CI and an AI agent run the same way.
+Each does one thing predictably: a fixed simulator, a log on disk, a clear exit code.
+Together they give a mechanical Definition of Done: one command after which it is clear whether the change can go to review.
 
-## Коротко
+Why checks should be programs and not only rules in text is explained in the [section on AI-assisted development](../../ai/README.md#checks-that-check-themselves).
 
-- Один конфіг на проєкт; скрипти не редагують.
-- Симулятор завжди обирається за UDID, а не за назвою.
-- Попередження діляться на «наші» і «чужі»; наших має бути нуль.
-- Правила перевіряють лише додані рядки, тому їх можна ввести в старий проєкт без масового виправлення.
-- Межі шарів описано у файлі правил, а не в коді скрипта.
-- Кожна перевірка має `--self-test`: вартовий, який не ловить навмисне порушення, нічого не гарантує.
-- Крок, для якого в проєкті немає інструмента, позначається як пропущений, а не як пройдений.
-- Написано для bash 3.2, який є в macOS: нічого встановлювати не треба.
+## In short
 
-## Що в папці
+- One config per project; the scripts are not edited.
+- The simulator is always chosen by UDID, not by name.
+- Warnings are split into "ours" and "foreign"; ours must be zero.
+- The rules check only added lines, so they can be introduced into an old project without a mass fix.
+- Layer boundaries are described in a rules file, not in the script's code.
+- Every check has a `--self-test`: a guard that does not catch a deliberate violation guarantees nothing.
+- A step the project has no tool for is marked as skipped, not as passed.
+- Written for bash 3.2, which macOS ships: nothing needs to be installed.
 
-| Файл | Що робить |
+## What is in the folder
+
+| File | What it does |
 |---|---|
-| [config.example.sh](config.example.sh) | Приклад конфігу: проєкт або workspace, схема, симулятор, DerivedData, «чужі» попередження |
-| [common.sh](common.sh) | Спільне: корінь репозиторію, завантаження конфігу, значення за замовчуванням |
-| [simulator.sh](simulator.sh) | Знаходить симулятор і повертає його UDID; спершу запущений iPhone |
-| [build.sh](build.sh) | Підписане збирання для симулятора, лог у файл, шлях до `.app` |
-| [classify-warnings.sh](classify-warnings.sh) | Ділить попередження з логу на наші й чужі; падає, якщо наших більше нуля |
-| [test.sh](test.sh) | Тести на одному симуляторі без паралельних клонів, короткий підсумок, шлях до логу |
-| [check-diff.sh](check-diff.sh) | Правила на доданих рядках; `--base <ref>` для всієї гілки; `--self-test` |
-| [check-diff.rules](check-diff.rules) | Приклад правил: секрети, `print`, дані-заглушки, `try!`, `as!`, застарілі API |
-| [check-layers.sh](check-layers.sh) | Вартовий меж шарів: заборонені імпорти й рядки за папками; `--self-test` |
-| [layers.rules](layers.rules) | Приклад меж для Domain, Data, Features, DesignSystem |
-| [verify.sh](verify.sh) | Усе по черзі з таблицею підсумку |
+| [config.example.sh](config.example.sh) | An example config: project or workspace, scheme, simulator, DerivedData, "foreign" warnings |
+| [common.sh](common.sh) | Shared code: repository root, loading the config, defaults |
+| [simulator.sh](simulator.sh) | Finds a simulator and returns its UDID; a running iPhone first |
+| [build.sh](build.sh) | A signed build for the simulator, the log to a file, the path to the `.app` |
+| [classify-warnings.sh](classify-warnings.sh) | Splits the log's warnings into ours and foreign; fails if ours are above zero |
+| [test.sh](test.sh) | Tests on one simulator without parallel clones, a short summary, the log path |
+| [check-diff.sh](check-diff.sh) | Rules on added lines; `--base <ref>` for the whole branch; `--self-test` |
+| [check-diff.rules](check-diff.rules) | Example rules: secrets, `print`, placeholder data, `try!`, `as!`, deprecated APIs |
+| [check-layers.sh](check-layers.sh) | Layer boundary guard: forbidden imports and lines per folder; `--self-test` |
+| [layers.rules](layers.rules) | Example boundaries for Domain, Data, Features, DesignSystem |
+| [verify.sh](verify.sh) | Everything in order, with a summary table |
 
-## Як підключити
+## How to add it
 
-1. Скопіюйте папку в репозиторій, наприклад у `scripts/ios/`.
-2. Скопіюйте `config.example.sh` у корінь як `ios-tools.config` і вкажіть проєкт і схему.
-3. Скопіюйте `check-diff.rules` і `layers.rules` у корінь і змініть під свій проєкт: папки, модулі, правила.
-4. Переконайтеся, що перевірки працюють:
+1. Copy the folder into the repository, for example into `scripts/ios/`.
+2. Copy `config.example.sh` to the root as `ios-tools.config` and set the project and the scheme.
+3. Copy `check-diff.rules` and `layers.rules` to the root and adapt them to your project: folders, modules, rules.
+4. Make sure the checks work:
 
 ```bash
 scripts/ios/check-diff.sh --self-test
@@ -49,79 +51,79 @@ scripts/ios/check-layers.sh --self-test
 scripts/ios/verify.sh
 ```
 
-Будь-яку змінну конфігу можна перевизначити для одного запуску: `IOS_SIMULATOR="iPhone Air" scripts/ios/test.sh`.
+Any config variable can be overridden for one run: `IOS_SIMULATOR="iPhone Air" scripts/ios/test.sh`.
 
-## Скрипти по черзі
+## The scripts one by one
 
-### simulator.sh: UDID замість назви
+### simulator.sh: a UDID instead of a name
 
-`-destination 'name=iPhone 17'` віддає вибір версії iOS самому `xcodebuild`.
-Він бере найновішу встановлену iOS, і якщо потрібний iPhone є лише на старішій, збирання падає з «no device found», хоча пристрій на місці.
-Тому скрипти завжди передають `id=<UDID>`.
+`-destination 'name=iPhone 17'` leaves the choice of the iOS version to `xcodebuild` itself.
+It takes the newest installed iOS, and if the needed iPhone exists only on an older one, the build fails with "no device found" although the device is there.
+So the scripts always pass `id=<UDID>`.
 
-Якщо `IOS_SIMULATOR` не задано, береться вже запущений iPhone: другий симулятор не стартує, і людина бачить тести на тому, що відкрито.
-У виводі видно і пристрій, і версію iOS: `iPhone 17 on iOS 27.2`.
+If `IOS_SIMULATOR` is not set, an already running iPhone is taken: no second simulator starts, and the person sees the tests on the one that is open.
+The output shows both the device and the iOS version: `iPhone 17 on iOS 27.2`.
 
-### build.sh: підписане збирання
+### build.sh: a signed build
 
-Збирання для симулятора без підпису (`CODE_SIGNING_ALLOWED=NO`) працює, але в застосунку немає `application-identifier`.
-Тоді він не може прочитати з Keychain те, що зберегла версія, зібрана в Xcode, і виглядає так, ніби користувач вийшов з акаунта.
-Це легко прийняти за баг входу, тому скрипт збирає з підписом, як Xcode.
+A simulator build without signing (`CODE_SIGNING_ALLOWED=NO`) works, but the app has no `application-identifier`.
+Then it cannot read from the Keychain what the version built in Xcode stored there, and it looks as if the user has signed out.
+This is easy to mistake for a sign-in bug, so the script builds with signing, like Xcode.
 
-DerivedData лежить поза репозиторієм: інакше Git-клієнти й індексатори обходять тисячі файлів залежностей.
+DerivedData lives outside the repository: otherwise Git clients and indexers walk through thousands of dependency files.
 
-### classify-warnings.sh: нуль наших попереджень
+### classify-warnings.sh: zero warnings of our own
 
-Правило «нуль попереджень» не працює, якщо частина попереджень з'являється в коді, який команда не може змінити: розгортання макросів, згенеровані файли, залежності.
-Скрипт ділить попередження за шаблоном `IOS_FOREIGN_WARNINGS` і падає, лише якщо є наші.
-Чужі рахуються й показуються числом, щоб їхній ріст теж було видно.
+The "zero warnings" rule does not work if some warnings come from code the team cannot change: macro expansions, generated files, dependencies.
+The script splits warnings by the `IOS_FOREIGN_WARNINGS` pattern and fails only if there are warnings of our own.
+Foreign ones are counted and shown as a number, so their growth is visible too.
 
-### test.sh: передбачувані прогони
+### test.sh: predictable runs
 
-- **Без паралельного тестування.** Паралельні прогони клонують симулятор, і падіння клона виглядає як провалений тест.
-- **Повний лог у файл.** Шлях друкується в кінці, тому причину падіння можна прочитати ще раз, не запускаючи тести знову.
-  Для агента це особливо важливо: повторний прогін коштує хвилини.
-- **Короткий підсумок** з рядків Swift Testing і XCTest, а при падінні — список провалених тестів.
-- Додаткові аргументи йдуть у `xcodebuild`: `test.sh -only-testing:MyAppTests/CartTests`.
-- **Запускається все, що є в тестовій дії схеми, включно з UI-тестами.** На реальному проєкті 139 юніт-тестів пройшли за чверть секунди, а 12 UI-тестів — за 4,5 хвилини.
-  Для швидкої перевірки перед рев'ю задайте окрему схему лише з юніт-тестами в `IOS_TEST_SCHEME` або передайте `-skip-testing:MyAppUITests`; UI-тести залиште для CI.
+- **No parallel testing.** Parallel runs clone the simulator, and a clone crashing looks like a failed test.
+- **The full log goes to a file.** The path is printed at the end, so the reason for a failure can be read again without running the tests again.
+  This matters especially for an agent: a rerun costs minutes.
+- **A short summary** from the Swift Testing and XCTest lines, and on failure a list of the failed tests.
+- Extra arguments go to `xcodebuild`: `test.sh -only-testing:MyAppTests/CartTests`.
+- **Everything in the scheme's test action runs, UI tests included.** On a real project 139 unit tests passed in a quarter of a second, and 12 UI tests in 4.5 minutes.
+  For a quick check before review, set a separate scheme with only unit tests in `IOS_TEST_SCHEME` or pass `-skip-testing:MyAppUITests`; leave the UI tests to CI.
 
-### check-diff.sh: правила на доданих рядках
+### check-diff.sh: rules on added lines
 
-Правило «жодного `print`» неможливо ввести в проєкт, де їх уже двісті: перевірка падатиме, поки хтось не виправить усе.
-`check-diff.sh` читає лише рядки, які додає зміна, тому нове правило діє з першого дня, а старий код виправляють поступово.
+A "no `print`" rule cannot be introduced into a project that already has two hundred of them: the check would fail until someone fixes them all.
+`check-diff.sh` reads only the lines the change adds, so a new rule works from day one, and the old code is fixed gradually.
 
-Формат правила:
+The rule format:
 
 ```
 level :: regex :: message :: example [:: path regex to skip]
 error :: (^|[^A-Za-z_.])(print|debugPrint|NSLog)\( :: use the logger instead of print or NSLog :: print("token:", token) :: Tests/
 ```
 
-- `example` обов'язковий: `--self-test` перевіряє, що кожне правило ловить свій приклад, що мітка-виняток працює і що чистий рядок проходить.
-- Рядок, який мусить порушити правило, позначають `// check-diff:allow — причина`: виняток видно на рев'ю, а не сховано в конфігурації.
-- Секрети й файли підпису (`.p12`, `.mobileprovision`, `.jks`, `.env`) перевіряються завжди, незалежно від файлу правил.
-- Без аргументів скрипт читає незакомічені зміни разом із новими файлами, а з `--base origin/main` — усю гілку.
+- `example` is required: `--self-test` checks that every rule catches its example, that the exception marker works and that a clean line passes.
+- A line that has to break a rule is marked with `// check-diff:allow — reason`: the exception is visible in review instead of being hidden in configuration.
+- Secrets and signing files (`.p12`, `.mobileprovision`, `.jks`, `.env`) are always checked, regardless of the rules file.
+- Without arguments, the script reads uncommitted changes together with new files, and with `--base origin/main` the whole branch.
 
-### check-layers.sh: межі, які не бачить компілятор
+### check-layers.sh: boundaries the compiler does not see
 
-Поки застосунок — один таргет, ніщо не заважає екрану імпортувати шар даних або створити репозиторій напряму.
-Компілятор це пропустить, а через пів року шари злипнуться.
+While the app is one target, nothing stops a screen from importing the data layer or creating a repository directly.
+The compiler lets it through, and half a year later the layers have stuck together.
 
 ```
 import  :: MyApp/Domain   :: UIKit|SwiftUI|Combine :: Domain must not depend on a UI framework :: import SwiftUI
 pattern :: MyApp/Features :: [A-Za-z]+(Repository|APIClient)\( :: a feature must not create a repository; inject a use case :: let repository = CartRepository()
 ```
 
-- `import` забороняє імпорт модулів у папці, включно з `@testable import` і `import struct X.Y`.
-- `pattern` забороняє рядки за регулярним виразом.
-- Правило, яке вказує на неіснуючу папку, — помилка: після перейменування папки вартовий інакше мовчки перестав би охороняти будь-що.
-- Мітка-виняток — `// layers:allow — причина`.
+- `import` forbids importing modules in a folder, including `@testable import` and `import struct X.Y`.
+- `pattern` forbids lines by a regular expression.
+- A rule that points to a folder that does not exist is an error: after a folder rename the guard would otherwise silently stop guarding anything.
+- The exception marker is `// layers:allow — reason`.
 
-Коли модулі переїдуть в окремі Swift-пакети, більшість правил `import` стануть зайвими: їх перевірятиме компілятор.
-Правила `pattern` лишаються, бо компілятор не знає, що view model не має створювати репозиторій.
+When the modules move into separate Swift packages, most `import` rules become unnecessary: the compiler will check them.
+The `pattern` rules stay, because the compiler does not know that a view model must not create a repository.
 
-### verify.sh: одна команда перед рев'ю
+### verify.sh: one command before review
 
 ```
 === Summary ===
@@ -135,23 +137,23 @@ Tests                                PASS
 verify: passed
 ```
 
-Порядок навмисний: спершу вартові доводять, що працюють, потім дешеві перевірки, потім збирання й тести.
-Якщо зламаний сам вартовий, його «пройшов» нічого не означає, і про це краще дізнатися до хвилин збирання.
+The order is deliberate: first the guards prove they work, then the cheap checks, then the build and the tests.
+If a guard itself is broken, its "passed" means nothing, and it is better to learn that before minutes of building.
 
-Пропущений крок позначено `SKIP` з причиною.
-«Пройдено» і «не перевірялося» — різні речі, і підсумок має їх розрізняти.
+A skipped step is marked `SKIP` with a reason.
+"Passed" and "not checked" are different things, and the summary has to tell them apart.
 
-## З агентом і в CI
+## With an agent and in CI
 
-Ті самі скрипти працюють у трьох місцях:
+The same scripts work in three places:
 
-| Де | Як |
+| Where | How |
 |---|---|
-| Людина | `scripts/ios/verify.sh` перед тим, як віддати зміну на рев'ю |
-| AI-агент | Скрипти в `allow`, голий `xcodebuild` в `ask`, `check-diff.sh` у хуці на `Stop`, `verify.sh` у команді `/verify` — див. [рецепти](../../ai/recipes.md) |
-| CI | Той самий `verify.sh` на macOS-раннері; `--base origin/main` для всієї гілки PR |
+| A person | `scripts/ios/verify.sh` before handing the change over to review |
+| An AI agent | The scripts in `allow`, bare `xcodebuild` in `ask`, `check-diff.sh` in a `Stop` hook, `verify.sh` in a `/verify` command — see the [recipes](../../ai/recipes.md) |
+| CI | The same `verify.sh` on a macOS runner; `--base origin/main` for the whole PR branch |
 
-Приклад кроку GitHub Actions:
+An example GitHub Actions step:
 
 ```yaml
 - name: Verify
@@ -160,29 +162,29 @@ verify: passed
     IOS_SIMULATOR: "iPhone 17"
 ```
 
-Для `--base` у CI потрібна історія гілки: у `actions/checkout` задайте `fetch-depth: 0`.
+`--base` in CI needs the branch history: set `fetch-depth: 0` in `actions/checkout`.
 
-## Новий проєкт
+## A new project
 
-[spec-to-project](https://github.com/dsprogramming/spec-to-project) створює зібраний Xcode-проєкт зі специфікації в Markdown: таргети, тести, схему, документацію.
-У такий проєкт ці скрипти можна покласти одразу після генерації, і перевірки працюватимуть з першого коміту.
+[spec-to-project](https://github.com/dsprogramming/spec-to-project) creates a building Xcode project from a Markdown specification: targets, tests, a scheme, documentation.
+These scripts can be put into such a project right after generation, and the checks work from the first commit.
 
-## Живі приклади
+## Live examples
 
-| Проєкт | Що там подивитися |
+| Project | What to look at there |
 |---|---|
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Вартовий з 11 інваріантами й `--self-test`, `verify.sh` як release gate, вибір симулятора за UDID |
-| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Вартовий меж шарів як хук і як build phase |
-| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Повна перевірка з класифікацією попереджень для Codex CLI |
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | A guard with 11 invariants and `--self-test`, `verify.sh` as a release gate, choosing the simulator by UDID |
+| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | The layer boundary guard as a hook and as a build phase |
+| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | A full check with warning classification for Codex CLI |
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| `-destination 'name=iPhone 17'` | UDID через `simulator.sh` |
-| Збирання без підпису для запуску на симуляторі | Підпис, як у Xcode; без підпису — лише для CI, де застосунок не запускають |
-| «Нуль попереджень» разом із попередженнями макросів | Ділити на наші й чужі |
-| Нове правило на весь код старого проєкту | Правило на додані рядки |
-| Межі шарів, записані лише в документі | Файл правил і вартовий із `--self-test` |
-| Пропущена перевірка в підсумку як «пройдено» | Окремий статус `SKIP` з причиною |
-| Тести запускають, щоб ще раз побачити помилку | Шлях до повного логу в кінці виводу |
+| `-destination 'name=iPhone 17'` | A UDID through `simulator.sh` |
+| A build without signing for running on the simulator | Signing, as in Xcode; without signing only for CI, where the app is not launched |
+| "Zero warnings" together with macro warnings | Split into ours and foreign |
+| A new rule on all the code of an old project | A rule on added lines |
+| Layer boundaries written only in a document | A rules file and a guard with `--self-test` |
+| A skipped check shown as "passed" in the summary | A separate `SKIP` status with a reason |
+| Tests are rerun to see the error again | The path to the full log at the end of the output |

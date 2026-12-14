@@ -33,6 +33,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RECIPES = ROOT / "ai" / "recipes.md"
+# The Ukrainian version must carry exactly the same files: only the prose around them is translated.
+RECIPES_UK = ROOT / "ai" / "recipes.uk.md"
 
 # A path line, a blank line, then a fence of three or more backticks with a language.
 FILE_BLOCK = re.compile(r"^`([^`\s]+)`:\n\n(`{3,})[a-z]*\n(.*?)\n\2$", re.S | re.M)
@@ -134,6 +136,10 @@ def main():
 
     files = extract(RECIPES.read_text(encoding="utf-8"))
     checks = Checks()
+    if RECIPES_UK.exists():
+        uk_files = extract(RECIPES_UK.read_text(encoding="utf-8"))
+        differ = sorted(name for name in set(files) | set(uk_files) if files.get(name) != uk_files.get(name))
+        checks.ok(not differ, f"ai/recipes.md and ai/recipes.uk.md carry different files: {', '.join(differ)}")
     for required in [".claude/settings.json", ".claude/hooks/guard_bash.py", ".claude/hooks/check_on_stop.sh", "tests/test_guard_bash.py"]:
         checks.ok(required in files, f"ai/recipes.md no longer contains {required} in the expected form")
 

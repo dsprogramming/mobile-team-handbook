@@ -1,280 +1,282 @@
-# AI-асистована розробка: Claude Code і Codex у мобільному проєкті
+# AI-assisted development: Claude Code and Codex in a mobile project
 
-> **Це загальні поради, а не документація конкретного проєкту.**
-> Проєкти, правила й команди в прикладах вигадані або узагальнені й лише показують підхід.
+**English** · [Українська](README.uk.md)
 
-AI-агент пише код швидко, але не пам'ятає вчорашньої розмови, може пропустити правило з довгої інструкції і з однаковою впевненістю робить правильне й неправильне.
-Тому якість роботи з агентом визначає не модель і не вдалий промпт, а налаштування репозиторію: що агент читає, що йому дозволено, що перевіряється автоматично і де він зупиняється й питає людину.
+> **This is general advice, not the documentation of a particular project.**
+> The projects, rules and commands in the examples are invented or generalised and only show the approach.
 
-Тут описано таке налаштування для мобільного проєкту на прикладі Claude Code, з відповідностями для Codex CLI.
-Готові файли, які можна скопіювати, — у [рецептах](recipes.md).
+An AI agent writes code fast, but it does not remember yesterday's conversation, can miss a rule in a long instruction and does the right thing and the wrong thing with the same confidence.
+So the quality of work with an agent is decided not by the model or a lucky prompt but by how the repository is set up: what the agent reads, what it is allowed to do, what is checked automatically and where it stops and asks a person.
 
-## Коротко
+This page describes such a setup for a mobile project using Claude Code as the example, with the Codex CLI equivalents.
+Ready files to copy are in the [recipes](recipes.md).
 
-- **Правило, яке існує лише як текст, не виконується.** Кожне правило, яке може перевірити програма, перевіряє програма: скрипт, хук або дозвіл.
-- Інструкції для моделі (правила, skills, команди, субагенти) можна пропустити або перетлумачити; хуки й дозволи виконує харнес незалежно від рішення моделі.
-- Налаштування агента лежить у Git поруч із кодом і проходить рев'ю, як код.
-- Агент може читати, збирати, тестувати; публікує людина: коміт, пуш, злиття, зміни на борді.
-- Рішення, якого немає в документах, — це стоп і питання, а не імпровізація в коді.
-- Рев'юер не бачить розмови, у якій писався код, і не може нічого змінювати.
-- Перевірки мають власні тести: вартовий, який не ловить навмисне порушення, нічого не гарантує.
+## In short
 
-## Шість механізмів
+- **A rule that exists only as text is not enforced.** Every rule a program can check is checked by a program: a script, a hook or a permission.
+- Instructions for the model (rules, skills, commands, subagents) can be missed or reinterpreted; hooks and permissions are enforced by the harness regardless of what the model decides.
+- The agent setup lives in Git next to the code and goes through review like code.
+- The agent can read, build and test; a person publishes: commits, pushes, merges, board changes.
+- A decision the documents do not cover is a stop and a question, not improvisation in code.
+- The reviewer does not see the conversation in which the code was written and cannot change anything.
+- Checks have tests of their own: a guard that does not catch a deliberate violation guarantees nothing.
 
-| Механізм | Де лежить (Claude Code) | Хто запускає | Контекст |
+## Six mechanisms
+
+| Mechanism | Where it lives (Claude Code) | Who runs it | Context |
 |---|---|---|---|
-| **Правила** | `CLAUDE.md` | Завантажуються на початку кожної сесії | Основна розмова |
-| **Skills** | `.claude/skills/<name>/SKILL.md` | Модель сама, коли задача збігається з `description` | Основна розмова |
-| **Команди** | `.claude/commands/<name>.md` | Людина, як `/name` | Основна розмова |
-| **Субагенти** | `.claude/agents/<name>.md` | Модель делегує задачу | **Окремий, чистий** |
-| **Хуки** | `.claude/hooks/` + `settings.json` | Харнес, на подію | Поза моделлю: звичайний shell |
-| **Дозволи** | `.claude/settings.json` | Харнес, на кожен виклик інструмента | Поза моделлю |
+| **Rules** | `CLAUDE.md` | Loaded at the start of every session | The main conversation |
+| **Skills** | `.claude/skills/<name>/SKILL.md` | The model itself, when the task matches the `description` | The main conversation |
+| **Commands** | `.claude/commands/<name>.md` | A person, as `/name` | The main conversation |
+| **Subagents** | `.claude/agents/<name>.md` | The model delegates a task | **Separate, clean** |
+| **Hooks** | `.claude/hooks/` + `settings.json` | The harness, on an event | Outside the model: an ordinary shell |
+| **Permissions** | `.claude/settings.json` | The harness, on every tool call | Outside the model |
 
-Межа, яка пояснює все інше, проходить між першими чотирма й останніми двома.
-Правила, skills, команди й субагенти — це текст для моделі, і модель може його не помітити.
-Хук — код, який виконується завжди, а дозвіл — правило, яке модель обійти не може.
-Тому важливе правило записують у текст (щоб модель розуміла навіщо) і в механізм (щоб воно трималося, коли модель помилиться).
+The line that explains everything else runs between the first four and the last two.
+Rules, skills, commands and subagents are text for the model, and the model may not notice it.
+A hook is code that always runs, and a permission is a rule the model cannot get around.
+So an important rule is written down in text (so the model understands why) and in a mechanism (so it holds when the model makes a mistake).
 
-### Правила: `CLAUDE.md`
+### Rules: `CLAUDE.md`
 
-`CLAUDE.md` завантажується на початку кожної сесії, тому він має бути коротким і робочим, а не енциклопедією.
+`CLAUDE.md` is loaded at the start of every session, so it has to be short and practical, not an encyclopaedia.
 
-| Що класти | Що виносити в `docs/` |
+| What to put in | What to move to `docs/` |
 |---|---|
-| Стек і версії, команди збирання й тестів | Пояснення архітектури |
-| Шари й напрямок залежностей одним абзацом | Повні таблиці залежностей і приклади |
-| Заборони: що агент ніколи не робить | Історію рішень (ADR) |
-| Де шукати відповідь: таблиця документів | Специфікації функцій |
-| Процесні правила: коли зупинитися, як друкувати коміт | Довідники API |
+| Stack and versions, build and test commands | Explanations of the architecture |
+| Layers and the direction of dependencies in one paragraph | Full dependency tables and examples |
+| Prohibitions: what the agent never does | The history of decisions (ADR) |
+| Where to look for answers: a table of documents | Feature specifications |
+| Process rules: when to stop, how to print a commit | API references |
 
-Найкорисніше процесне правило: **рішення, якого немає в документах, — стоп, а не імпровізація**.
-Рішення, мовчки прийняте в коді, не залишає сліду: через рік його не знайти й не оскаржити.
-Агент пропонує варіанти з рекомендацією, людина обирає, рішення записують у журнал рішень, і лише потім пишуть код.
+The most useful process rule: **a decision the documents do not cover is a stop, not improvisation**.
+A decision silently made in code leaves no trace: a year later it can be neither found nor challenged.
+The agent offers options with a recommendation, a person chooses, the decision is written into the decision log, and only then is the code written.
 
-Є ще особистий `~/.claude/CLAUDE.md` з уподобаннями однієї людини: стиль коментарів, формат комітів.
-Проєктний файл має пріоритет у питаннях проєкту, і якщо він свідомо відходить від особистого, то пише чому.
+There is also a personal `~/.claude/CLAUDE.md` with one person's preferences: comment style, commit format.
+The project file takes priority on project questions, and if it deliberately departs from the personal one, it says why.
 
-### Skills: знання, що вантажиться за потреби
+### Skills: knowledge loaded on demand
 
-Skill — інструкція для одного виду роботи: «як зробити новий екран», «як писати тест», «як додати ендпойнт».
-Модель бачить лише назву й опис і читає весь файл, коли задача збігається з описом.
-Тому `CLAUDE.md` лишається коротким, а детальні правила з'являються в контексті саме тоді, коли пишеться відповідний файл.
+A skill is an instruction for one kind of work: "how to build a new screen", "how to write a test", "how to add an endpoint".
+The model sees only the name and the description and reads the whole file when the task matches the description.
+So `CLAUDE.md` stays short, and the detailed rules appear in the context exactly when the matching file is being written.
 
-Добрий skill — робоча картка, а не стаття: кроки, обов'язкові файли, заборони, приклад, і розділ «чого документи не визначають — спитай».
-Опис (`description`) пишуть як умову запуску: «Використовуй перед створенням або переміщенням будь-якого Swift-типу».
+A good skill is a working card, not an article: steps, required files, prohibitions, an example, and a section "what the documents do not define — ask".
+The `description` is written as a trigger condition: "Use before creating or moving any Swift type."
 
-### Команди: робочий цикл, який запускає людина
+### Commands: the work loop a person starts
 
-Команда — сценарій, який запускає лише людина: `/next-step`, `/verify`, `/status`.
-Різниця зі skill принципова.
-Якщо проєкт забороняє переходити до наступного кроку автоматично, то цикл «зроби наступний крок» має бути командою: skill, який модель запускає сама, порушив би саме те правило, якому служить.
+A command is a script that only a person starts: `/next-step`, `/verify`, `/status`.
+The difference from a skill is fundamental.
+If the project forbids moving on to the next step automatically, then the "do the next step" loop has to be a command: a skill the model starts by itself would break the very rule it serves.
 
-### Субагенти: незалежні рев'юери
+### Subagents: independent reviewers
 
-Субагент працює в окремому контексті й повертає основній розмові лише результат.
-Найкорисніша роль для нього — **рев'юер**, і два рішення роблять його корисним:
+A subagent works in a separate context and returns only the result to the main conversation.
+Its most useful role is **reviewer**, and two decisions make it useful:
 
-1. **Він не бачив розмови, у якій писався код.**
-   Автор знає, чому кожен рядок такий, і схильний зарахувати намір за результат.
-   Рев'юер дивиться лише на код і документи: якщо з них не видно, що пункт виконано, пункт не виконано.
-2. **Він не має інструментів для запису.**
-   Його продукт — вердикт, а не виправлення.
-   Той, хто сам виправляє знайдене, схильний оголосити його виправленим, і знахідка, найцінніша частина рев'ю, зникає.
+1. **It has not seen the conversation in which the code was written.**
+   The author knows why every line is the way it is and tends to count the intent as the result.
+   The reviewer looks only at the code and the documents: if they do not show that an item is done, it is not done.
+2. **It has no tools for writing.**
+   Its product is a verdict, not a fix.
+   Whoever fixes what they found tends to declare it fixed, and the finding, the most valuable part of a review, disappears.
 
-Ще чотири правила, які варто дати кожному рев'юеру:
+Four more rules worth giving every reviewer:
 
-- **У разі сумніву — fail.** Хибна тривога коштує однієї перевірки, пропущена проблема — значно більше.
-- **Не вигадувати правил.** Кожна вимога рев'юера має джерело в документах; «виглядає погано» без порушення правила — окрема примітка, а не провал.
-- **Казати, що не перевірено.** Звіт «усе пройшло» без списку перевірок виглядає так само, як рев'ю, в якому нічого не робили.
-- **Не повторювати дорогі прогони, а читати їхні логи.** Але відсутній лог — це провалений пункт: доказу немає.
+- **When in doubt, fail.** A false alarm costs one check; a missed problem costs much more.
+- **Do not invent rules.** Every requirement of the reviewer has a source in the documents; "looks bad" without a broken rule is a separate note, not a failure.
+- **Say what was not checked.** A report "everything passed" without a list of checks looks the same as a review in which nothing was done.
+- **Do not repeat expensive runs, read their logs.** But a missing log is a failed item: there is no evidence.
 
-На мобільному проєкті є ще одне практичне правило: **не запускати `xcodebuild` або Gradle-збірку, поки працює інший агент**.
-У субагента свій контекст, але не своя машина: два паралельні прогони на одному симуляторі падають, і падіння виглядає як помилка в коді.
+A mobile project has one more practical rule: **do not run `xcodebuild` or a Gradle build while another agent is working**.
+A subagent has its own context, but not its own machine: two parallel runs on one simulator fail, and the failure looks like a bug in the code.
 
-### Хуки: перевірки, які не залежать від моделі
+### Hooks: checks that do not depend on the model
 
-Хук — команда, яку харнес запускає на подію.
-Якщо хук завершується з кодом `2`, дія блокується, а його повідомлення повертається моделі як зворотний зв'язок, який вона мусить врахувати.
+A hook is a command the harness runs on an event.
+If a hook exits with code `2`, the action is blocked, and its message goes back to the model as feedback it has to take into account.
 
-| Подія | Коли | Що туди ставити | Приклад |
+| Event | When | What to put there | Example |
 |---|---|---|---|
-| `SessionStart` | Початок сесії | Стан репозиторію, щоб агент не питав про нього | Гілка, незакомічені зміни, останні коміти |
-| `PreToolUse` | Перед викликом інструмента | Заборони, які дозволи не ловлять | `git commit` усередині `a && git commit` або `bash -c '…'` |
-| `PostToolUse` | Після правки файла | Швидка перевірка одного файла | SwiftLint або ktlint на щойно змінений файл |
-| `Stop` | Коли агент вважає роботу завершеною | Перевірка всього проєкту | Межі шарів, правила на доданих рядках |
+| `SessionStart` | The start of a session | The repository state, so the agent does not ask about it | Branch, uncommitted changes, last commits |
+| `PreToolUse` | Before a tool call | Prohibitions that permissions do not catch | `git commit` inside `a && git commit` or `bash -c '…'` |
+| `PostToolUse` | After a file edit | A quick check of one file | SwiftLint or ktlint on the file just changed |
+| `Stop` | When the agent considers the work done | A check of the whole project | Layer boundaries, rules on added lines |
 
-**Чому lint на `PostToolUse`, а не на `PreToolUse`.**
-Після правки файл уже на диску, тож лінтеру є що читати, а автовиправленню є що виправляти.
-До правки хук міг би лише вгадувати текст, який ось-ось буде записано.
+**Why lint on `PostToolUse` and not on `PreToolUse`.**
+After the edit the file is already on disk, so the linter has something to read and the autofix has something to fix.
+Before the edit a hook could only guess the text that is about to be written.
 
-**Чому межі шарів на `Stop`, а не після кожного файла.**
-Посеред роботи половини файлів ще немає: новий тип уже використано, а його файл ще не написано.
-Перевірка на кожну правку давала б хибні тривоги через раз.
-`Stop` — момент, коли агент заявляє, що роботу завершено, і саме тоді проєкт зобов'язаний бути цілісним.
+**Why layer boundaries on `Stop` and not after every file.**
+In the middle of the work half the files do not exist yet: a new type is already used, but its file has not been written yet.
+A check on every edit would give false alarms every other time.
+`Stop` is the moment the agent claims the work is done, and that is exactly when the project must be consistent.
 
-**Захист від зациклення.**
-Хук на `Stop` отримує поле `stop_hook_active`: якщо агент уже раз був зупинений цим хуком, хук не має блокувати безкінечно.
-Ще надійніше — лічильник спроб: після двох невдалих спроб хук перестає блокувати і показує проблему людині.
-Інакше агент, який не вміє полагодити порушення, крутиться між «завершити» і «заблоковано».
+**Protection against loops.**
+A `Stop` hook receives the `stop_hook_active` field: if the agent has already been stopped by this hook once, the hook must not block forever.
+An attempt counter is even more reliable: after two failed attempts the hook stops blocking and shows the problem to a person.
+Otherwise an agent that cannot fix the violation spins between "finish" and "blocked".
 
-### Дозволи: політика, а не зручність
+### Permissions: policy, not convenience
 
-| Рівень | Що туди класти | Чому |
+| Level | What to put there | Why |
 |---|---|---|
-| **deny** | `git commit`, `git push --force`, `git reset --hard`, `git clean`, `sudo`, читання `.env`, ключів підпису, `~/.ssh` | Публікація, знищення роботи й секрети |
-| **ask** | `git push`, `rm`, `git checkout`, `git restore`, створення PR і issue, мережеві запити | Дія видима іншим або незворотна, але іноді потрібна |
-| **allow** | Скрипти збирання, тестів і перевірок, `git status`, `git diff`, `git log`, перегляд PR і issue | Перегляд і перевірки, які мають іти без питань |
+| **deny** | `git commit`, `git push --force`, `git reset --hard`, `git clean`, `sudo`, reading `.env`, signing keys, `~/.ssh` | Publishing, destroying work and secrets |
+| **ask** | `git push`, `rm`, `git checkout`, `git restore`, creating PRs and issues, network requests | The action is visible to others or irreversible, but sometimes needed |
+| **allow** | Build, test and check scripts, `git status`, `git diff`, `git log`, viewing PRs and issues | Viewing and checks that should go through without questions |
 
-Чотири рішення тут — політика:
+Four decisions here are policy:
 
-- **`git commit` у deny.** Агент не комітить, а друкує готову команду, і людина бачить, що саме потрапить в історію.
-  Правило «не комітити» стає виконуваним, а не лише написаним.
-- **Голий `xcodebuild` в ask, а скрипт тестів в allow.** Тоді прогони йдуть через скрипт, який фіксує симулятор, вимикає паралельні клони й пише лог на диск: дозвіл не лише забороняє, а й спрямовує роботу.
-- **`.claude/settings.local.json` — у `.gitignore`.** Спільна політика живе в Git, а дозвіл, який одна людина дала собі кнопкою «більше не питати», не має мовчки стати політикою команди.
-- **`disableBypassPermissionsMode`.** Проєкт може заборонити режим, у якому агент виконує все без питань.
+- **`git commit` in deny.** The agent does not commit but prints a ready command, and a person sees exactly what goes into the history.
+  The "do not commit" rule becomes enforced, not just written.
+- **Bare `xcodebuild` in ask, and the test script in allow.** Then runs go through the script, which fixes the simulator, turns off parallel clones and writes the log to disk: the permission does not only forbid, it also directs the work.
+- **`.claude/settings.local.json` is in `.gitignore`.** The shared policy lives in Git, and a permission one person gave themselves with the "don't ask again" button must not silently become team policy.
+- **`disableBypassPermissionsMode`.** A project can forbid the mode in which the agent runs everything without asking.
 
-Дозволи не ловлять команди, загорнуті в ланцюжок або в `bash -c`.
-Тому найважливіші заборони дублюють хуком `PreToolUse`, який розбирає всю команду: [приклад у рецептах](recipes.md).
+Permissions do not catch commands wrapped in a chain or in `bash -c`.
+So the most important prohibitions are duplicated with a `PreToolUse` hook that parses the whole command: [an example in the recipes](recipes.md).
 
-## Робочий цикл: один крок плану
+## The work loop: one step of the plan
 
-Цикл, який добре працює для мобільного проєкту, тримається на трьох документах: план з чекбоксами, журнал рішень і Definition of Done.
+A loop that works well for a mobile project rests on three documents: a plan with checkboxes, a decision log and the Definition of Done.
 
 ```
 /next-step
-  ├─ читає план, бере перший невиконаний і незаблокований пункт
-  ├─ якщо план розходиться з Git, PR чи бордою — зупиняється й описує розбіжність
-  ├─ показує скоуп: задачу, файли, план, Definition of Done → чекає «так»
-  ├─ гілка й статус задачі на борді
-  ├─ тести, потім код; рішення поза документами — стоп і питання
-  ├─ /verify: правила, збирання, тести, попередження
-  ├─ рев'юер-субагент → виправлення                  [не більше двох раундів]
-  ├─ оновлює план, журнал прогресу, документи
-  ├─ друкує команду коміту                           [не виконує її]
-  └─ зупиняється
+  ├─ reads the plan, takes the first unchecked and unblocked item
+  ├─ if the plan disagrees with Git, PRs or the board — stops and describes the mismatch
+  ├─ shows the scope: task, files, plan, Definition of Done → waits for "yes"
+  ├─ branch and task status on the board
+  ├─ tests, then code; a decision outside the documents — stop and ask
+  ├─ /verify: rules, build, tests, warnings
+  ├─ reviewer subagent → fixes                       [no more than two rounds]
+  ├─ updates the plan, the progress log, the documents
+  ├─ prints the commit command                       [does not run it]
+  └─ stops
 ```
 
-**Чому зупинка після кожного кроку.**
-Кінець кроку — місце, де людина вирішує, що далі: переглянути, закомітити, змінити план.
-Агент, який сам іде далі, перетворює десять малих рішень на одне велике, яке вже неможливо переглянути.
+**Why stop after every step.**
+The end of a step is the place where a person decides what comes next: review, commit, change the plan.
+An agent that moves on by itself turns ten small decisions into one big one that can no longer be reviewed.
 
-**Чому не більше двох раундів рев'ю.**
-Без стелі цикл не сходиться: кожен раунд знаходить дрібніші речі, але коштує стільки ж, скільки перший.
-Те, що лишилося після другого раунду, записують у план або в таблицю техборгу, а не роблять третій раунд.
+**Why no more than two review rounds.**
+Without a ceiling the loop does not converge: each round finds smaller things but costs as much as the first.
+What remains after the second round goes into the plan or the tech debt table instead of a third round.
 
-**Чому прогрес — це чекбокси, а не пам'ять агента.**
-Агент не пам'ятає попередньої сесії.
-Стан має бути в файлах і перевірятися проти Git: «пункт відмічено, але PR немає» — стоп, а не здогадка.
+**Why progress is checkboxes and not the agent's memory.**
+The agent does not remember the previous session.
+The state has to be in files and checked against Git: "the item is ticked, but there is no PR" is a stop, not a guess.
 
-## Перевірки, які перевіряють себе
+## Checks that check themselves
 
-Найсильніші налаштування тримаються не на AI-шарі, а на звичайних скриптах, які AI-шар викликає.
-Готові скрипти для iOS — у [tools/ios/](../tools/ios/README.md).
-Файли з [рецептів](recipes.md) теж не лише текст: [CI довідника](../ci/README.md#рецепти-які-справді-працюють) збирає з них проєкт і запускає хуки та їхні тести.
+The strongest setups rest not on the AI layer but on ordinary scripts the AI layer calls.
+Ready scripts for iOS are in [tools/ios/](../tools/ios/README.md).
+The files in the [recipes](recipes.md) are not just text either: the [handbook's CI](../ci/README.md#recipes-that-actually-work) builds a project from them and runs the hooks and their tests.
 
-| Скрипт | Що гарантує |
+| Script | What it guarantees |
 |---|---|
-| **Збирання** | Підписане збирання для симулятора; попередження поділено на «наші» і «чужі» (макроси, пакети), «наших» має бути нуль |
-| **Тести** | Фіксований симулятор, без паралельних клонів, повний лог на диску, шлях до нього в кінці виводу |
-| **Правила на доданих рядках** | Заборонені конструкції перевіряються лише в нових рядках, тому правило можна ввести в старий проєкт без масового виправлення |
-| **Вартовий архітектури** | Імпорти між шарами, заборонені залежності, правила, які компілятор не бачить |
-| **Повна перевірка** | Один запуск усього вище в правильному порядку: механічний Definition of Done |
+| **Build** | A signed simulator build; warnings split into "ours" and "foreign" (macros, packages), with zero of "ours" |
+| **Tests** | A fixed simulator, no parallel clones, the full log on disk, its path at the end of the output |
+| **Rules on added lines** | Forbidden constructs are checked only in new lines, so a rule can be introduced into an old project without a mass fix |
+| **Architecture guard** | Imports between layers, forbidden dependencies, rules the compiler does not see |
+| **Full check** | One run of everything above in the right order: a mechanical Definition of Done |
 
-Два прийоми роблять вартового архітектури надійним:
+Two techniques make an architecture guard reliable:
 
-- **`--self-test`.** Скрипт створює навмисно зламане дерево й перевіряє, що кожне правило спрацьовує, а чисте дерево не дає жодної знахідки.
-  Вартовий, якого ніхто не перевіряв, — зелене світло, яке нічого не означає.
-- **Видимий виняток.** Порушення можна дозволити лише міткою на тому самому рядку, наприклад `// invariant:allow — причина`.
-  Виняток залишається видимим на рев'ю, а не ховається в конфігурації.
+- **`--self-test`.** The script creates a deliberately broken tree and checks that every rule fires, while a clean tree gives no findings.
+  A guard nobody has checked is a green light that means nothing.
+- **A visible exception.** A violation can be allowed only by a marker on the same line, for example `// invariant:allow — reason`.
+  The exception stays visible in review instead of hiding in configuration.
 
-Ті самі скрипти варто підключити двічі: як хук для агента і як build phase або CI.
-Тоді правило працює незалежно від того, хто й чим написав код.
+The same scripts are worth plugging in twice: as a hook for the agent and as a build phase or CI.
+Then the rule works regardless of who wrote the code and with what.
 
-## Claude Code і Codex
+## Claude Code and Codex
 
-Механізми в обох інструментах майже ті самі, відрізняються файли й деталі.
+The mechanisms are almost the same in both tools; the files and details differ.
 
-| Що | Claude Code | Codex CLI |
+| What | Claude Code | Codex CLI |
 |---|---|---|
-| Правила проєкту | `CLAUDE.md` | `AGENTS.md` |
-| Конфігурація | `.claude/settings.json` | `.codex/config.toml` |
-| Дозволи на команди | `permissions` у `settings.json`: deny, ask, allow | `.codex/rules/*.rules`: allow, prompt, forbidden |
-| Хуки | `hooks` у `settings.json` | `.codex/hooks.json` і скрипти |
-| Субагенти | `.claude/agents/*.md` з переліком `tools` | `.codex/agents/*.toml` з `sandbox_mode = "read-only"` |
+| Project rules | `CLAUDE.md` | `AGENTS.md` |
+| Configuration | `.claude/settings.json` | `.codex/config.toml` |
+| Command permissions | `permissions` in `settings.json`: deny, ask, allow | `.codex/rules/*.rules`: allow, prompt, forbidden |
+| Hooks | `hooks` in `settings.json` | `.codex/hooks.json` and scripts |
+| Subagents | `.claude/agents/*.md` with a `tools` list | `.codex/agents/*.toml` with `sandbox_mode = "read-only"` |
 | Skills | `.claude/skills/<name>/SKILL.md` | `.agents/skills/<name>/SKILL.md` |
-| Команди | `.claude/commands/*.md`, `/name` | Skills із явним викликом: `$name` |
-| Особисті налаштування | `.claude/settings.local.json`, `~/.claude/` | `~/.codex/` |
+| Commands | `.claude/commands/*.md`, `/name` | Skills with explicit invocation: `$name` |
+| Personal settings | `.claude/settings.local.json`, `~/.claude/` | `~/.codex/` |
 
-Що варто знати про Codex окремо:
+What to know about Codex separately:
 
-- Проєктна конфігурація діє лише після того, як людина позначила репозиторій довіреним, а хуки окремо довіряються за хешем вмісту: змінений хук треба переглянути й довірити знову.
-- Правила команд можна перевірити без виконання: `codex execpolicy check --rules .codex/rules/project.rules git status`.
-- Репозиторій не обирає модель, ключі чи режим пісочниці: це налаштування конкретного розробника.
+- The project configuration takes effect only after a person has marked the repository as trusted, and hooks are trusted separately by content hash: a changed hook has to be reviewed and trusted again.
+- Command rules can be checked without running anything: `codex execpolicy check --rules .codex/rules/project.rules git status`.
+- The repository does not choose the model, the keys or the sandbox mode: those are the individual developer's settings.
 
-Хуки й правила самі мають тести: окремий набір перевіряє, що заборонена команда справді блокується, а дозволена проходить.
-Це той самий принцип, що й `--self-test` у вартового.
+Hooks and rules have tests of their own: a separate suite checks that a forbidden command is really blocked and an allowed one goes through.
+It is the same principle as the guard's `--self-test`.
 
-## Межі
+## Limits
 
-Хуки й дозволи — запобіжники, а не повна система безпеки.
-Частина дій може пройти повз фільтр інструмента, і жоден хук не замінить пісочниці, підтверджень і людського рев'ю.
+Hooks and permissions are safety catches, not a complete security system.
+Some actions can slip past a tool's filter, and no hook replaces a sandbox, confirmations and human review.
 
-Так само варто записати, **чого в налаштуванні навмисно немає**, і чому:
+It is just as worth writing down **what the setup deliberately lacks**, and why:
 
-| Чого немає | Чому |
+| What is missing | Why |
 |---|---|
-| MCP-серверів і плагінів у репозиторії | Кожна інтеграція додає права, ключі й ще одне місце, куди можуть потрапити дані |
-| Автоматичних комітів і пушів | Публікація — рішення людини |
-| Повної перевірки після кожного ходу | Збирання й тести займають хвилини; їх запускає `/verify` або хук на `Stop`, а не кожна правка |
-| Вибору моделі в репозиторії | Це налаштування розробника, а не проєкту |
+| MCP servers and plugins in the repository | Every integration adds permissions, keys and one more place data can leak to |
+| Automatic commits and pushes | Publishing is a person's decision |
+| A full check after every turn | Build and tests take minutes; `/verify` or a `Stop` hook runs them, not every edit |
+| Choosing the model in the repository | That is a developer's setting, not the project's |
 
-## Як запровадити в існуючому проєкті
+## How to introduce it into an existing project
 
-Не треба починати з усіх шести механізмів.
+There is no need to start with all six mechanisms.
 
-1. **Дозволи:** `git commit` і руйнівні команди в deny, перегляд в allow.
-   Це п'ять хвилин і найбільший ефект.
-2. **Скрипти збирання й тестів** з фіксованим симулятором і логом на диску.
-3. **Короткий `CLAUDE.md`:** стек, команди, заборони, таблиця документів.
-4. **Перевірка правил на доданих рядках** і хук на `Stop`, який її запускає.
-5. **Команда `/verify`**, потім `/next-step` разом із планом з чекбоксами.
-6. **Рев'юер-субагент** лише з правом читання.
+1. **Permissions:** `git commit` and destructive commands in deny, viewing in allow.
+   Five minutes and the biggest effect.
+2. **Build and test scripts** with a fixed simulator and a log on disk.
+3. **A short `CLAUDE.md`:** stack, commands, prohibitions, a table of documents.
+4. **A check of rules on added lines** and a `Stop` hook that runs it.
+5. **A `/verify` command**, then `/next-step` together with a plan with checkboxes.
+6. **A reviewer subagent** with read-only access.
 
-Поки команда не погодилася на спільне налаштування, його можна випробувати локально: `.claude/` і `CLAUDE.md` додають у `.gitignore`.
-Тоді спільні документи, коміти й PR не згадують нічого з цього налаштування, а дають звичайний еквівалент: `xcodebuild …` замість скрипта, `gh pr list` замість власної команди.
-Коли команда погодиться, налаштування комітять, і лише `settings.local.json` лишається особистим.
+Until the team has agreed on a shared setup, it can be tried locally: `.claude/` and `CLAUDE.md` go into `.gitignore`.
+Then the shared documents, commits and PRs mention nothing of this setup and give the ordinary equivalent instead: `xcodebuild …` instead of a script, `gh pr list` instead of a custom command.
+When the team agrees, the setup is committed, and only `settings.local.json` stays personal.
 
-## Живі приклади
+## Live examples
 
-Публічні навчальні проєкти автора, у яких ці механізми працюють у реальному коді:
+The author's public learning projects in which these mechanisms work in real code:
 
-| Проєкт | Що в ньому подивитися |
+| Project | What to look at there |
 |---|---|
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 інваріантів архітектури з `--self-test`, `verify.sh` як release gate, хуки на `PostToolUse` і `Stop`, рев'юери лише з правом читання, чесна таблиця «чого бракує» |
-| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Claude Code: субагент перевірки Definition of Done, skill журналу рішень із шаблоном ADR, вартовий меж шарів як хук і як build phase, лічильник спроб на `Stop` |
-| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Codex CLI: `AGENTS.md`, правила команд, хук-політика з тестами, три рев'юери з `sandbox_mode = "read-only"`, офлайнова повна перевірка |
-| [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом; команди Claude Code для повного циклу |
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 architecture invariants with `--self-test`, `verify.sh` as a release gate, hooks on `PostToolUse` and `Stop`, read-only reviewers, an honest "what is missing" table |
+| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Claude Code: a Definition of Done checking subagent, a decision log skill with an ADR template, the layer boundary guard as a hook and as a build phase, an attempt counter on `Stop` |
+| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Codex CLI: `AGENTS.md`, command rules, a hook policy with tests, three reviewers with `sandbox_mode = "read-only"`, an offline full check |
+| [spec-to-project](https://github.com/dsprogramming/spec-to-project) | A Markdown specification becomes a building Xcode or Android project; Claude Code commands for the full cycle |
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Усі правила в одному довгому `CLAUDE.md` | Короткий `CLAUDE.md`, деталі в skills і `docs/` |
-| «Не комітити» лише в тексті | `git commit` у deny і хук на ланцюжки команд |
-| Рев'юер, який сам виправляє | Рев'юер лише читає й повертає вердикт |
-| Повна перевірка на кожну правку | Швидке на `PostToolUse`, дороге на `Stop` або `/verify` |
-| Хук на `Stop` без захисту від зациклення | `stop_hook_active` і лічильник спроб |
-| Перевірка без тестів на саму себе | `--self-test` і тести хуків |
-| Особисті дозволи в Git | `settings.local.json` у `.gitignore` |
-| Агент сам іде до наступного кроку | Команда, яка закінчується зупинкою |
+| All the rules in one long `CLAUDE.md` | A short `CLAUDE.md`, details in skills and `docs/` |
+| "Do not commit" only in text | `git commit` in deny and a hook for command chains |
+| A reviewer that fixes things itself | The reviewer only reads and returns a verdict |
+| A full check on every edit | Quick things on `PostToolUse`, expensive ones on `Stop` or `/verify` |
+| A `Stop` hook without loop protection | `stop_hook_active` and an attempt counter |
+| A check without tests of itself | `--self-test` and hook tests |
+| Personal permissions in Git | `settings.local.json` in `.gitignore` |
+| The agent moves on to the next step by itself | A command that ends with a stop |
 
-## Перевірка налаштування
+## Checking the setup
 
-- [ ] Агент не може закомітити, запушити, скинути зміни або прочитати секрети
-- [ ] Заборони працюють і всередині ланцюжків команд
-- [ ] `CLAUDE.md` або `AGENTS.md` коротший за кілька екранів і посилається на `docs/`
-- [ ] Є одна команда, яка перевіряє все: правила, збирання, тести, попередження
-- [ ] Рев'юер не має інструментів для запису
-- [ ] Хук на `Stop` не може зациклити сесію
-- [ ] Перевірки мають тести або `--self-test`
-- [ ] Особисті налаштування не потрапляють у Git
+- [ ] The agent cannot commit, push, reset changes or read secrets
+- [ ] The prohibitions work inside command chains too
+- [ ] `CLAUDE.md` or `AGENTS.md` is shorter than a few screens and refers to `docs/`
+- [ ] There is one command that checks everything: rules, build, tests, warnings
+- [ ] The reviewer has no tools for writing
+- [ ] A `Stop` hook cannot put the session into a loop
+- [ ] The checks have tests or a `--self-test`
+- [ ] Personal settings do not get into Git

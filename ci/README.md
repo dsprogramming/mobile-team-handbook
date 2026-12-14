@@ -1,62 +1,72 @@
-# Перевірки довідника
+# Checks of the handbook
 
-Довідник перевіряє сам себе тим самим способом, який радить командам: правила записано не лише текстом, а й програмами, і самі перевірки доводять, що працюють.
-Усі перевірки запускає один скрипт, локально і в CI однаково.
+**English** · [Українська](README.uk.md)
+
+The handbook checks itself the same way it advises teams to: the rules are written not only as text but also as programs, and the checks prove that they work.
+One script runs every check, the same way locally and in CI.
 
 ```bash
 ci/run-all.sh
 ```
 
-Потрібні лише `bash`, `git` і `python3` 3.11+; `shellcheck` використовується, якщо встановлений.
-Нічого не звертається до GitHub і не потребує токена.
+All it needs is `bash`, `git` and `python3` 3.11+; `shellcheck` is used when installed.
+Nothing talks to GitHub or needs a token.
 
-## Що перевіряється
+## What is checked
 
-| Перевірка | Що ловить |
+| Check | What it catches |
 |---|---|
-| Самотест перевірки посилань | Перевірка посилань, яка пропускає биті посилання |
-| Посилання й якорі | Посилання на файл, якого немає, і на заголовок, якого немає, з урахуванням правил якорів GitHub |
-| Одне речення на рядок, із самотестом | Друге речення в тому самому рядку; `ci/check_sentences.py --fix` розбиває такі рядки сам |
-| Синтаксис shell і `shellcheck` | Помилки в скриптах `tools/` і `ci/` |
-| Синтаксис Python | Скрипти, які не компілюються |
-| Самотести `tools/ios` | Правило з `check-diff.rules` або `layers.rules`, яке не ловить свій приклад |
-| Самотест `tools/git/chain.py` | Зламана логіка ланцюжка PR |
-| Запуск скриптів борди | Скрипт, який падає ще до роботи, наприклад на імпорті |
-| Рецепти з `ai/recipes.md` | Файл із рецептів, який читається добре, але не працює |
+| Link checker self-test | A link checker that lets broken links through |
+| Links and anchors | A link to a file that does not exist or to a heading that does not exist, following GitHub's anchor rules |
+| English and Ukrainian document pairs, with a self-test | A document without its pair, a missing language switcher, a section, an example or a table row present in only one language, and a link to a document in the other language |
+| One sentence per line, with a self-test | A second sentence on the same line; `ci/check_sentences.py --fix` splits such lines itself |
+| Shell syntax and `shellcheck` | Mistakes in the scripts in `tools/` and `ci/` |
+| Python syntax | Scripts that do not compile |
+| `tools/ios` self-tests | A rule in `check-diff.rules` or `layers.rules` that does not catch its own example |
+| `tools/git/chain.py` self-test | Broken PR chain logic |
+| Board scripts start | A script that fails before doing any work, for example on an import |
+| Recipes from `ai/recipes.md` | A file from the recipes that reads well but does not work |
 
-## Рецепти, які справді працюють
+## Recipes that actually work
 
-[ci/check_recipes.py](check_recipes.py) витягує з [рецептів](../ai/recipes.md) кожен файл, перед яким стоїть його шлях, і складає з них тимчасовий проєкт.
-Далі кожен файл перевіряється за типом:
+[ci/check_recipes.py](check_recipes.py) extracts from the [recipes](../ai/recipes.md) every file preceded by its path and assembles them into a temporary project.
+Then each file is checked by its type:
 
-- JSON і TOML мають розбиратися;
-- shell-скрипти проходять `bash -n` і `shellcheck`;
-- Python компілюється, а власні тести рецепта для хука `guard_bash.py` проходять;
-- команди, агенти й навички мають закритий frontmatter з `description`;
-- хук на `Stop` блокує двічі, а на третій раз передає проблему людині, як і обіцяє текст.
+- JSON and TOML must parse;
+- shell scripts pass `bash -n` and `shellcheck`;
+- Python compiles, and the recipe's own tests for the `guard_bash.py` hook pass;
+- commands, agents and skills have a closed frontmatter with a `description`;
+- the `Stop` hook blocks twice and hands the problem to a person on the third time, as the text promises.
 
-Так приклад у документації не може тихо застаріти: зміна, яка ламає рецепт, ламає й CI.
+This way an example in the documentation cannot quietly go stale: a change that breaks a recipe breaks CI too.
 
-## Одне речення на рядок
+## One sentence per line
 
-Кожне речення в Markdown починається з нового рядка, а довге речення ніколи не розривається посередині.
-Так diff показує саме змінене речення, а переклад іде рядок у рядок з оригіналом.
+Every sentence in Markdown starts on a new line, and a long sentence is never broken in the middle.
+This way a diff shows exactly the sentence that changed, and a translation lines up with the original line by line.
 
-Пункт списку продовжується на наступному рядку з відступом під його текстом, тому лишається одним пунктом:
+A list item continues on the next line, indented under its text, so it stays one item:
 
 ```markdown
-1. Одна задача — один результат.
-   Якщо потрібно два PR, це дві задачі.
+1. One task, one result.
+   If it needs two PRs, it is two tasks.
 ```
 
-[check_sentences.py](check_sentences.py) не чіпає код, таблиці, заголовки й цитати, а також крапки в коді в рядку, у тексті посилань, у версіях на кшталт `2.3.0` і після скорочень на кшталт «див.».
+[check_sentences.py](check_sentences.py) leaves alone code, tables, headings and quotes, as well as dots in inline code, in link text, in versions such as `2.3.0` and after abbreviations such as "e.g.".
 
-## Навмисні винятки
+## Two languages
 
-Посилання на `screens/promo-field.png` у `tools/board/example-bugs.md` веде на файл, якого немає, навмисно: приклад показує, що скрипт робить із локальним шляхом до скриншота.
-Такі винятки записано в `EXPECTED_MISSING` у [check_links.py](check_links.py) разом із причиною, а не приховано.
+Every English document `foo.md` has a Ukrainian pair `foo.uk.md` in the same folder.
+[check_translations.py](check_translations.py) checks that both versions have the same sequence of headings, the same number of code blocks and table rows, and that links lead to documents in the same language.
+Templates and script input files are written in English only on purpose: they are copied into other repositories or read by scripts.
+The translation rules and the glossary are in [TERMINOLOGY.md](../TERMINOLOGY.md).
+
+## Deliberate exceptions
+
+The link to `screens/promo-field.png` in `tools/board/example-bugs.md` points to a missing file on purpose: the example shows what the script does with a local screenshot path.
+Such exceptions are listed in `EXPECTED_MISSING` in [check_links.py](check_links.py) together with the reason, not hidden.
 
 ## CI
 
-[.github/workflows/checks.yml](../.github/workflows/checks.yml) запускає `ci/run-all.sh` на кожен push у `main` і на кожен PR.
-Ubuntu-раннера досить: збирання iOS тут немає, тому macOS-хвилини, які коштують у кілька разів дорожче, не потрібні.
+[.github/workflows/checks.yml](../.github/workflows/checks.yml) runs `ci/run-all.sh` on every push to `main` and on every PR.
+An Ubuntu runner is enough: nothing here builds iOS, so macOS minutes, which cost several times more, are not needed.

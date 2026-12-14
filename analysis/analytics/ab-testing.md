@@ -1,138 +1,140 @@
-# A/B-тести в мобільному застосунку
+# A/B tests in a mobile app
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Гіпотеза, трафік і результати вигадані й лише показують підхід.
+**English** · [Українська](ab-testing.uk.md)
 
-A/B-тест відповідає на питання, на яке не відповідають ні дашборд, ні думка дизайнера: чи зміна сама по собі покращила число, чи воно змінилося через сезон, рекламу або випадковість.
-Частина користувачів бачить стару версію (A), частина — нову (B), і різницю між групами можна приписати саме зміні.
+> **This is general advice, not the document of a particular project.**
+> The hypothesis, the traffic and the results are invented and only show the approach.
 
-Приклад продовжує [промокод у кошику](../requirements/feature-spec.md) і його [метрики](metrics.md).
+An A/B test answers a question that neither a dashboard nor a designer's opinion can: did the change itself improve the number, or did the number change because of the season, advertising or chance.
+Part of the users see the old version (A), part see the new one (B), and the difference between the groups can be attributed to the change itself.
 
-## Коротко
+The example continues the [promo code in the cart](../requirements/feature-spec.md) and its [metrics](metrics.md).
 
-- Тест починається з гіпотези й правила рішення, записаних до запуску.
-- Розмір вибірки й тривалість рахують заздалегідь і не зупиняють тест, щойно результат «виглядає добре».
-- Тривалість — цілі тижні, щоб будні й вихідні були в обох групах порівну.
-- У мобільному застосунку обидва варіанти мають бути в збірці до запуску: новий варіант не доставити без релізу.
-- Користувач бачить один варіант завжди, на всіх пристроях і після перевстановлення.
-- Результат — це рішення, навіть якщо різниці немає.
+## In short
 
-## Коли A/B-тест не потрібен
+- A test starts with a hypothesis and a decision rule, written down before the launch.
+- The sample size and the duration are calculated in advance, and the test is not stopped as soon as the result "looks good".
+- The duration is whole weeks, so weekdays and weekends are equally present in both groups.
+- In a mobile app both variants must be in the build before the launch: a new variant cannot be delivered without a release.
+- A user always sees one variant, on every device and after reinstalling.
+- The result is a decision, even if there is no difference.
 
-| Ситуація | Що замість тесту |
+## When an A/B test is not needed
+
+| Situation | What instead of a test |
 |---|---|
-| Виправлення бага | Просто випустити |
-| Мало трафіку: тест триватиме місяцями | Якісне дослідження, інтерв'ю, юзабіліті-тест |
-| Юридична або обов'язкова зміна | Просто випустити |
-| Зміна настільки велика, що її не порівняти з малою | Поступове розгортання й моніторинг метрик |
+| A bug fix | Just ship it |
+| Little traffic: the test would take months | Qualitative research, interviews, a usability test |
+| A legal or mandatory change | Just ship it |
+| A change so large it cannot be compared with a small one | A gradual rollout and metric monitoring |
 
-## Картка тесту
+## Test card
 
-Порожня картка — у [templates/analysis/ab-test.md](../../templates/analysis/ab-test.md).
+A blank card is in [templates/analysis/ab-test.md](../../templates/analysis/ab-test.md).
 
-| Пункт | Приклад для промокоду |
+| Item | Example for the promo code |
 |---|---|
-| **Спостереження** | 96% покупців не мають коду, але бачать порожнє поле промокоду над кнопкою оплати; частина йде шукати код в інтернеті |
-| **Гіпотеза** | Якщо згорнути поле в посилання «Маю промокод», то конверсія з кошика в замовлення зросте, бо покупці без коду не відволікатимуться |
-| **A (контроль)** | Поле промокоду розгорнуте, як зараз |
-| **B (варіант)** | Посилання «Маю промокод», поле відкривається після натискання |
-| **Аудиторія** | Покупці iOS і Android на версії 5.4 і новіших, які відкрили кошик |
-| **Розподіл** | 50 / 50 за `user_id` |
-| **Головна метрика** | Конверсія з кошика в замовлення |
-| **Guardrails** | Частка замовлень із кодом; crash-free кошика; середній чек |
-| **Мінімальний ефект** | +1 відсотковий пункт до конверсії (з 31% до 32%) |
-| **Розмір вибірки** | ~34 000 покупців у кожній групі |
-| **Тривалість** | 2 повні тижні |
-| **Правило рішення** | Випускаємо B, якщо конверсія зросла статистично значуще, а частка замовлень із кодом упала не більше ніж на 1 відсотковий пункт |
+| **Observation** | 96% of buyers have no code but see an empty promo code field above the pay button; some go to look for a code on the internet |
+| **Hypothesis** | If the field is collapsed into a "I have a promo code" link, then the cart-to-order conversion will grow, because buyers without a code will not be distracted |
+| **A (control)** | The promo code field is expanded, as now |
+| **B (variant)** | An "I have a promo code" link, the field opens after tapping |
+| **Audience** | iOS and Android buyers on version 5.4 and newer who opened the cart |
+| **Split** | 50 / 50 by `user_id` |
+| **Main metric** | Conversion from cart to order |
+| **Guardrails** | Share of orders with a code; cart crash-free; average order value |
+| **Minimum effect** | +1 percentage point of conversion (from 31% to 32%) |
+| **Sample size** | ~34,000 buyers in each group |
+| **Duration** | 2 full weeks |
+| **Decision rule** | We ship B if conversion grew with statistical significance and the share of orders with a code fell by no more than 1 percentage point |
 
-Правило рішення записують до запуску.
-Після запуску з'являється спокуса знайти розріз, у якому B «виграв», і будь-який тест можна «виграти», якщо шукати достатньо довго.
+The decision rule is written down before the launch.
+After the launch there is a temptation to find a slice in which B "won", and any test can be "won" if you search long enough.
 
-## Розмір вибірки й тривалість
+## Sample size and duration
 
-Для конверсії є грубе правило для рівня значущості 5% і потужності 80%:
+For conversion there is a rough rule for a 5% significance level and 80% power:
 
 ```
-n на групу ≈ 16 × p × (1 − p) / δ²
+n per group ≈ 16 × p × (1 − p) / δ²
 
-p = 0,31   поточна конверсія
-δ = 0,01   мінімальний ефект, який хочемо помітити (1 відсотковий пункт)
+p = 0.31   current conversion
+δ = 0.01   the minimum effect we want to detect (1 percentage point)
 
-n ≈ 16 × 0,31 × 0,69 / 0,0001 ≈ 34 200 покупців у кожній групі
+n ≈ 16 × 0.31 × 0.69 / 0.0001 ≈ 34,200 buyers in each group
 ```
 
-Якщо кошик відкривають 6 000 покупців застосунку на день, на обидві групи потрібно ~68 400 людей, тобто ~12 днів.
-Тривалість округлюють до цілих тижнів: **2 тижні**.
+If 6,000 app buyers open the cart per day, both groups need ~68,400 people, which is ~12 days.
+The duration is rounded up to whole weeks: **2 weeks**.
 
-Чим менший ефект хочемо помітити, тим більша вибірка: удвічі менший ефект потребує вчетверо більше людей.
-Для точного розрахунку використовують калькулятор розміру вибірки або інструмент експериментів, а правило вище — щоб за хвилину зрозуміти, чи тест взагалі реальний.
+The smaller the effect we want to detect, the larger the sample: an effect half the size needs four times as many people.
+For an exact calculation, use a sample size calculator or an experimentation tool; the rule above is for telling within a minute whether the test is realistic at all.
 
-## Мобільна специфіка
+## Mobile specifics
 
-| Особливість | Що з цим робити |
+| Specific | What to do about it |
 |---|---|
-| Новий варіант не доставити без релізу | Обидва варіанти в збірці заздалегідь, вмикаються через remote config або feature flag |
-| Користувачі на старих версіях не мають варіанта B | Тест лише для версій, де є обидва варіанти; аудиторію обмежують мінімальною версією |
-| Рев'ю в сторі й поступове розгортання | Тест запускають, коли потрібна версія вже в більшості користувачів, а не в день релізу |
-| Один користувач — кілька пристроїв і платформ | Варіант прив'язують до `user_id`, а не до пристрою |
-| Перевстановлення застосунку | Варіант зберігається на сервері, а не лише на телефоні |
-| Події приходять із затримкою | Аналізують через кілька днів після кінця тесту |
-| iOS і Android мають різну аудиторію | Результат дивляться і разом, і окремо для кожної платформи |
+| A new variant cannot be delivered without a release | Both variants in the build in advance, switched on through remote config or a feature flag |
+| Users on old versions do not have variant B | The test only for versions that have both variants; the audience is limited by a minimum version |
+| Store review and staged rollout | The test is launched when the needed version is already with most users, not on the release day |
+| One user, several devices and platforms | The variant is tied to `user_id`, not to the device |
+| Reinstalling the app | The variant is stored on the server, not only on the phone |
+| Events arrive late | Analyse a few days after the end of the test |
+| iOS and Android have different audiences | Look at the result both together and separately for each platform |
 
-**Подія потрапляння в тест.**
-У тест рахують лише тих, хто справді побачив місце зміни: відкрив кошик на версії 5.4+.
-Покупець, який не відкривав кошик, не міг відреагувати на зміну, і якщо включити його, ефект розмиється.
-Для цього потрібна подія на кшталт `experiment_exposed` з назвою тесту й варіантом, яку додають у [план подій](tracking-plan.md).
+**The exposure event.**
+Only those who actually saw the place of the change count in the test: they opened the cart on version 5.4+.
+A buyer who did not open the cart could not react to the change, and including them dilutes the effect.
+This needs an event like `experiment_exposed` with the test name and the variant, added to the [tracking plan](tracking-plan.md).
 
-## Пастки
+## Traps
 
-| Пастка | Що відбувається | Як уникнути |
+| Trap | What happens | How to avoid it |
 |---|---|---|
-| **Підглядання** | Тест зупиняють у день, коли B «виграв»; з часом це стається випадково майже з будь-яким тестом | Розмір і тривалість заздалегідь; рішення лише в кінці |
-| **Нерівний розподіл (SRM)** | Замість 50/50 вийшло 52/48; варіант ламає щось у збірці або подію | Перевіряти розподіл першим; якщо він нерівний, результату не можна вірити |
-| **Ефект новизни** | Нове посилання клікають з цікавості перші дні | Щонайменше два тижні; порівняти перший і другий тиждень |
-| **Багато метрик** | З 20 метрик одна «значуща» випадково | Одна головна метрика; решта — guardrails і пояснення |
-| **Пошук сегмента** | «B виграв серед нових користувачів Android у вихідні» | Сегменти, записані до запуску, або новий тест для гіпотези про сегмент |
-| **Змішування груп** | Покупець бачить A в застосунку й B на сайті | Один варіант на `user_id` на всіх платформах або тест лише в застосунках |
+| **Peeking** | The test is stopped on the day B "won"; over time this happens by chance with almost any test | Size and duration in advance; the decision only at the end |
+| **Sample ratio mismatch (SRM)** | Instead of 50/50 the split came out 52/48; the variant breaks something in the build or the event | Check the split first; if it is uneven, the result cannot be trusted |
+| **Novelty effect** | People tap the new link out of curiosity in the first days | At least two weeks; compare the first and the second week |
+| **Many metrics** | Out of 20 metrics, one is "significant" by chance | One main metric; the rest are guardrails and explanations |
+| **Segment hunting** | "B won among new Android users at weekends" | Segments written down before the launch, or a new test for the segment hypothesis |
+| **Mixed groups** | A buyer sees A in the app and B on the website | One variant per `user_id` on every platform, or a test in the apps only |
 
-## Результат і рішення
+## Result and decision
 
-| Метрика | A | B | Різниця | Висновок |
+| Metric | A | B | Difference | Conclusion |
 |---|---|---|---|---|
-| Покупців у тесті | 35 120 | 34 980 | — | Розподіл рівний, SRM немає |
-| Конверсія кошик → замовлення | 31,0% | 31,7% | +0,7 п. п. (від +0,0 до +1,4) | На межі значущості, менше за очікуваний ефект |
-| Частка замовлень із кодом | 8,1% | 6,9% | −1,2 п. п. | Guardrail порушено |
-| Crash-free кошика | 99,86% | 99,85% | — | Без змін |
-| Середній чек | 1 240 грн | 1 236 грн | — | Без змін |
+| Buyers in the test | 35,120 | 34,980 | — | The split is even, no SRM |
+| Cart → order conversion | 31.0% | 31.7% | +0.7 pp (from +0.0 to +1.4) | At the edge of significance, smaller than the expected effect |
+| Share of orders with a code | 8.1% | 6.9% | −1.2 pp | Guardrail broken |
+| Cart crash-free | 99.86% | 99.85% | — | No change |
+| Average order value | 1,240 UAH | 1,236 UAH | — | No change |
 
-**Що це означає:**
+**What it means:**
 
-- згорнуте поле трохи допомагає покупцям без коду, але ефект менший, ніж очікували;
-- водночас частина покупців із кодом не знайшла, куди його ввести, і guardrail порушено;
-- за правилом рішення B не випускаємо в поточному вигляді.
+- the collapsed field helps buyers without a code a little, but the effect is smaller than expected;
+- at the same time some buyers with a code did not find where to enter it, and the guardrail is broken;
+- by the decision rule we do not ship B in its current form.
 
-**Рішення разом із маркетингом:** під час акцій поле лишається розгорнутим (A), а між акціями показується посилання (B).
-Це можна зробити без релізу через remote config, бо обидва варіанти вже в збірці.
-Наступна гіпотеза: посилання «Маю промокод» помітніше, якщо в кошику є товари акції; її перевіряють окремим тестом.
+**The decision, together with marketing:** during promotions the field stays expanded (A), and between promotions the link is shown (B).
+This can be done without a release through remote config, because both variants are already in the build.
+The next hypothesis: the "I have a promo code" link is more noticeable if the cart has promotion products; it is checked by a separate test.
 
-Тест без «перемоги» — теж результат: команда не випустила зміну, яка зменшила б замовлення з кодом, і отримала наступну гіпотезу.
+A test without a "win" is a result too: the team did not ship a change that would have reduced orders with a code, and got its next hypothesis.
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Гіпотеза «спробуємо, що буде» | «Якщо …, то метрика зміниться, бо …» |
-| Тест зупинили, щойно B виграв | Тривалість і розмір вибірки заздалегідь |
-| Тест на 3 дні | Цілі тижні, щоб будні й вихідні були порівну |
-| Варіант прив'язано до пристрою | Прив'язка до `user_id` і збереження на сервері |
-| Немає guardrails | Хоча б одна метрика, яка не має погіршитися |
-| Результат «різниці немає» нікуди не записано | Картка тесту з результатом і рішенням — у спільному місці |
+| The hypothesis "let's try and see" | "If …, then the metric will change, because …" |
+| The test was stopped as soon as B won | Duration and sample size in advance |
+| A 3-day test | Whole weeks, so weekdays and weekends are equal |
+| The variant is tied to the device | Tied to `user_id` and stored on the server |
+| No guardrails | At least one metric that must not get worse |
+| A "no difference" result is not written down anywhere | A test card with the result and the decision, in a shared place |
 
-## Перевірка перед запуском
+## Check before the launch
 
-- [ ] Гіпотеза, головна метрика, guardrails і правило рішення записані
-- [ ] Розмір вибірки й тривалість пораховані, тривалість — цілі тижні
-- [ ] Обидва варіанти є в збірці, вмикаються з сервера
-- [ ] Подія потрапляння в тест є в плані подій і перевірена QA
-- [ ] Варіант прив'язаний до `user_id`
-- [ ] Дашборд тесту перевіряє рівність розподілу
+- [ ] The hypothesis, the main metric, the guardrails and the decision rule are written down
+- [ ] The sample size and the duration are calculated, the duration is whole weeks
+- [ ] Both variants are in the build and switched on from the server
+- [ ] The exposure event is in the tracking plan and verified by QA
+- [ ] The variant is tied to `user_id`
+- [ ] The test dashboard checks that the split is even

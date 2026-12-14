@@ -1,39 +1,41 @@
-# Скрипти для борди
+# Board scripts
 
-Чотири скрипти, які створюють GitHub-борду за процесом із цього довідника, наповнюють її задачами з Markdown-документа, заводять баги й задачі з Markdown-файлу і показують стан борди.
+**English** · [Українська](README.uk.md)
 
-> Скрипти загальні: у них немає назв організацій, репозиторіїв чи борд.
-> Усе конкретне передається аргументами (`--owner`, `--repo`, номер борди).
-> Приклад беклогу [example-backlog.md](example-backlog.md) написано для вигаданого застосунку «Demo Shop».
+Four scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, and show the state of the board.
 
-Сам процес — статуси, поля, автоматизації — описано в [process/board-and-workflow.md](../../process/board-and-workflow.md).
+> The scripts are generic: they contain no names of organisations, repositories or boards.
+> Everything specific is passed as arguments (`--owner`, `--repo`, the board number).
+> The example backlog [example-backlog.md](example-backlog.md) is written for an invented "Demo Shop" app.
 
-## Як це працює
+The process itself — statuses, fields, automations — is described in [process/board-and-workflow.md](../../process/board-and-workflow.md).
 
-Чотири кроки по черзі.
-Кожен безпечно перезапускати: скрипти не чіпають код, пропускають те, що вже існує, і мають режим `--dry-run`.
+## How it works
 
-| Крок | Скрипт | Що отримуємо |
+Four steps, one after another.
+Each is safe to rerun: the scripts do not touch code, skip what already exists, and have a `--dry-run` mode.
+
+| Step | Script | What we get |
 |---|---|---|
-| 1 | [create_board.py](create_board.py) | Борда: шість статусів по порядку з кольорами, плюс поля Work type, Area, Blocked by |
-| 2 | [import_issues.py](import_issues.py) `--labels-only` | Лейбли `priority:`, `area:`, `source:` у репозиторії |
-| 3 | [import_issues.py](import_issues.py) | Одна issue на кожен пункт документа; борда підхоплює їх сама |
-| 4 | [board_report.py](board_report.py) | Знімок борди в Markdown, згрупований за статусами |
-| — | [create_issues.py](create_issues.py) | Один або багато багів чи задач з Markdown-файлу, одразу на борді з полями Status, Work type, Area, Blocked by |
+| 1 | [create_board.py](create_board.py) | A board: six statuses in order with colours, plus the Work type, Area and Blocked by fields |
+| 2 | [import_issues.py](import_issues.py) `--labels-only` | The `priority:`, `area:` and `source:` labels in the repository |
+| 3 | [import_issues.py](import_issues.py) | One issue for each item of the document; the board picks them up by itself |
+| 4 | [board_report.py](board_report.py) | A Markdown snapshot of the board, grouped by status |
+| — | [create_issues.py](create_issues.py) | One or many bugs or tasks from a Markdown file, straight onto the board with the Status, Work type, Area and Blocked by fields |
 
-Кроки 1–3 — одноразове налаштування на репозиторій.
-Крок 4 запускають щоразу, коли потрібен звіт.
-`create_issues.py` — для щоденної роботи QA і розробників (див. [Завести задачі з файлу](#завести-задачі-з-файлу)).
+Steps 1–3 are a one-time setup per repository.
+Step 4 is run whenever a report is needed.
+`create_issues.py` is for the daily work of QA and developers (see [Create issues from a file](#create-issues-from-a-file)).
 
-## Що потрібно
+## What you need
 
-Усе запускається у звичайному терміналі: Python 3 і GitHub CLI, без жодних IDE чи AI-інструментів.
+Everything runs in an ordinary terminal: Python 3 and the GitHub CLI, without any IDE or AI tools.
 
-- `python3` 3.8 або новіший; на macOS він ставиться разом з Xcode command line tools (`xcode-select --install`).
-- `gh` — GitHub CLI, з виконаним входом.
-- `git`, який уже пушить у репозиторій, бо `import_issues.py` бере той самий токен.
-- **Право запису в репозиторій** (щоб створювати issues і лейбли) і **право створювати проєкти в організації** (щоб створити борду).
-  Звичайний учасник організації зазвичай має перше, але не завжди друге: якщо `create_board.py` падає з помилкою доступу, зверніться до власника організації.
+- `python3` 3.8 or newer; on macOS it comes with the Xcode command line tools (`xcode-select --install`).
+- `gh`, the GitHub CLI, signed in.
+- `git` that already pushes to the repository, because `import_issues.py` takes the same token.
+- **Write access to the repository** (to create issues and labels) and **permission to create projects in the organisation** (to create the board).
+  An ordinary organisation member usually has the first, but not always the second: if `create_board.py` fails with an access error, ask the organisation owner.
 
 ```bash
 brew install gh
@@ -41,87 +43,87 @@ gh auth login
 gh auth refresh -s project
 ```
 
-Три речі потребують доступу, і в кожної свій шлях:
+Three things need access, and each has its own path:
 
-- `create_board.py` і `board_report.py` працюють через `gh`, тому їм потрібен scope `project`, який і додає `gh auth refresh -s project`.
-- `import_issues.py` **не** використовує `gh`.
-  Він бере токен із системного сховища через `git credential fill` і працює з REST API напряму, тож потрібен токен зі scope `repo`, той самий, яким уже користується `git push`.
-  Скрипт нічого не просить вставити і нічого не зберігає.
-- Організаційні поля й workflows борди налаштовує **адмін організації в браузері**, бо API для них немає (див. [Що лишається вручну](#що-лишається-вручну)).
+- `create_board.py` and `board_report.py` work through `gh`, so they need the `project` scope, which `gh auth refresh -s project` adds.
+- `import_issues.py` does **not** use `gh`.
+  It takes the token from the system credential store through `git credential fill` and talks to the REST API directly, so it needs a token with the `repo` scope, the same one `git push` already uses.
+  The script asks you to paste nothing and stores nothing.
+- The organisation fields and the board's workflows are set up by **an organisation admin in the browser**, because there is no API for them (see [What stays manual](#what-stays-manual)).
 
-## Формат документа з задачами
+## Task document format
 
-Беклог не вбивають у борду руками, а розбирають з Markdown-документа: рев'ю коду, аудиту чи будь-якого списку задач.
-Формат заголовків суворий:
+The backlog is not typed into the board by hand but parsed from a Markdown document: a code review, an audit or any list of tasks.
+The heading format is strict:
 
 ```markdown
 ## 1. Security
 
 ### 🔴 S-1. Checkout screen visible in the app switcher snapshot
 
-Усе під заголовком до наступного заголовка
-стає описом issue.
+Everything under the heading up to the next heading
+becomes the issue description.
 ```
 
-- `###` + емодзі серйозності + `<ЛІТЕРА>-<НОМЕР>.` + назва → одна issue з назвою `[S-1] Checkout screen visible in the app switcher snapshot`.
-- `##` — назва розділу, яка потрапляє в підпис issue; з неї issue не створюється.
-- `###` без емодзі та ID пропускається, тому `### Severity legend` не стане задачею.
-- Емодзі задає пріоритет: 🔴 urgent · 🟠 high · 🟡 medium · 🔵 low.
-  Назви збігаються з організаційним полем `Priority`, тому лейбли мають вигляд `priority: urgent`, а не `priority: critical`.
-- Літера задає область: `S` security · `B` bug · `A` architecture · `Q` code-quality · `T` build-release · `P` product · `G` repository · `I` process.
-  Свої префікси додають у словник `AREA` на початку `import_issues.py`.
+- `###` + a severity emoji + `<LETTER>-<NUMBER>.` + a title → one issue titled `[S-1] Checkout screen visible in the app switcher snapshot`.
+- `##` is a section name that goes into the issue's caption; no issue is created from it.
+- A `###` without an emoji and an ID is skipped, so `### Severity legend` does not become a task.
+- The emoji sets the priority: 🔴 urgent · 🟠 high · 🟡 medium · 🔵 low.
+  The names match the organisation's `Priority` field, so the labels look like `priority: urgent`, not `priority: critical`.
+- The letter sets the area: `S` security · `B` bug · `A` architecture · `Q` code-quality · `T` build-release · `P` product · `G` repository · `I` process.
+  Your own prefixes go into the `AREA` dictionary at the top of `import_issues.py`.
 
-Якщо після імпорту змінити назву пункту в документі, скрипт створить **другу** issue: він шукає вже створені задачі за повною назвою.
+If an item's title in the document changes after the import, the script creates a **second** issue: it finds already created tasks by their full title.
 
-## Запуск
+## Running
 
-### 1. Створити борду
+### 1. Create the board
 
-Спершу подивитися план:
+First look at the plan:
 
 ```bash
 python3 create_board.py --owner <org> --title "Android" --test-status "Internal testing" --dry-run
 ```
 
-Потім створити борду:
+Then create the board:
 
 ```bash
 python3 create_board.py --owner <org> --title "Android" --test-status "Internal testing" --repo <repo>
 ```
 
-- `--test-status` — назва п'ятого статусу: `In TestFlight` для iOS (за замовчуванням), `Internal testing` для Android, `In Staging` для вебу, `Deployed to staging` для бекенду.
-- `--areas "Auth,Catalog,Profile"` замінює загальний список областей на папки фіч вашого застосунку.
-- `--repo` лише підставляється в список ручних кроків наприкінці; увімкнути workflow скрипт не може.
+- `--test-status` is the name of the fifth status: `In TestFlight` for iOS (the default), `Internal testing` for Android, `In Staging` for the web, `Deployed to staging` for the backend.
+- `--areas "Auth,Catalog,Profile"` replaces the generic list of areas with your app's feature folders.
+- `--repo` is only filled into the list of manual steps at the end; the script cannot switch a workflow on.
 
-Скрипт переписує вбудоване поле `Status` на `Backlog → Ready → In Progress → In Review → <тест> → Done` з кольорами від сірого до зеленого й додає поля `Work type`, `Area` і `Blocked by`.
-Для `Backlog` він бере id першого наявного варіанта статусу, тож прапорець `Default` і прив'язка workflow `Item added to project` зберігаються.
-Це важливо: якщо варіант видалити й створити заново, обидва зникнуть, і кожна імпортована issue потрапить на борду без статусу.
+The script rewrites the built-in `Status` field to `Backlog → Ready → In Progress → In Review → <test> → Done` with colours from grey to green, and adds the `Work type`, `Area` and `Blocked by` fields.
+For `Backlog` it takes the id of the first existing status option, so the `Default` flag and the `Item added to project` workflow binding are kept.
+This matters: if the option is deleted and created again, both disappear, and every imported issue lands on the board without a status.
 
-### 2. Створити лейбли
+### 2. Create the labels
 
 ```bash
 python3 import_issues.py --file REVIEW.md --repo <org>/<repo> --labels-only
 ```
 
-Скрипт створює `priority: urgent/high/medium/low`, `area: …` для кожного префікса і лейбл джерела.
-Для `REVIEW.md` це `source: code-review`, для `IMPROVEMENTS.md` — `source: improvements`, для інших файлів — значення `--source-label`.
-Наявні лейбли пропускаються, тож команду можна повторювати.
+The script creates `priority: urgent/high/medium/low`, an `area: …` for every prefix, and a source label.
+For `REVIEW.md` that is `source: code-review`, for `IMPROVEMENTS.md` it is `source: improvements`, and for other files it is the value of `--source-label`.
+Existing labels are skipped, so the command can be repeated.
 
-### 3. Імпортувати задачі
+### 3. Import the tasks
 
-Спершу подивитися, що буде створено (нічого не змінює):
+First look at what will be created (changes nothing):
 
 ```bash
 python3 import_issues.py --file example-backlog.md --repo <org>/<repo> --dry-run
 ```
 
-Подивитися повний опис однієї issue саме в тому вигляді, в якому його буде опубліковано:
+See the full description of one issue exactly as it will be published:
 
 ```bash
 python3 import_issues.py --file example-backlog.md --repo <org>/<repo> --dry-run --show-body --limit 1
 ```
 
-Спершу імпортувати найтерміновіші, перевірити їх на борді, а потім решту:
+Import the most urgent ones first, check them on the board, and then the rest:
 
 ```bash
 python3 import_issues.py --file REVIEW.md --repo <org>/<repo> --severity urgent
@@ -131,58 +133,58 @@ python3 import_issues.py --file REVIEW.md --repo <org>/<repo> --severity urgent
 python3 import_issues.py --file REVIEW.md --repo <org>/<repo>
 ```
 
-Скрипт спершу читає назви всіх наявних issues і пропускає ті, що вже є, тож після часткового імпорту повторний запуск продовжує, а не дублює.
-Між створеннями він чекає 2 секунди (`--sleep`), щоб не впертися в ліміт запитів GitHub.
+The script first reads the titles of all existing issues and skips the ones that already exist, so after a partial import a rerun continues instead of duplicating.
+It waits 2 seconds between creations (`--sleep`), so as not to hit GitHub's rate limit.
 
-**Issues потрапляють на борду самі.** Скрипт не має доступу до Projects і не потребує його: workflow борди `Auto-add to project` стежить за `is:issue is:open` у репозиторії й додає їх.
-Якщо цей workflow вимкнено, issues створяться, а борда лишиться порожньою — це найчастіша причина, чому «нічого не працює».
+**Issues land on the board by themselves.** The script has no access to Projects and does not need it: the board's `Auto-add to project` workflow watches `is:issue is:open` in the repository and adds them.
+If this workflow is off, the issues are created and the board stays empty — the most common reason why "nothing works".
 
-### 4. Подивитися борду
+### 4. Look at the board
 
 ```bash
-python3 board_report.py --owner <org> <номер>
+python3 board_report.py --owner <org> <number>
 ```
 
 ```bash
-python3 board_report.py --owner <org> <номер> <номер> > board.md
+python3 board_report.py --owner <org> <number> <number> > board.md
 ```
 
-Номер борди — це число в її адресі: `github.com/orgs/<org>/projects/<номер>`.
-У звіті задачі згруповано за статусами, з пріоритетом, effort, типом роботи, областю й виконавцями.
+The board number is the number in its address: `github.com/orgs/<org>/projects/<number>`.
+In the report the tasks are grouped by status, with priority, effort, work type, area and assignees.
 
-## Завести задачі з файлу
+## Create issues from a file
 
-`import_issues.py` — для одноразового імпорту рев'ю.
-Для щоденної роботи є [create_issues.py](create_issues.py): він заводить один баг або десять з одного Markdown-файлу й одразу ставить їх на борду з полями Status, Work type, Area і Blocked by.
+`import_issues.py` is for a one-time import of a review.
+For daily work there is [create_issues.py](create_issues.py): it files one bug or ten from one Markdown file and puts them straight on the board with the Status, Work type, Area and Blocked by fields.
 
-- Баги перевіряються за формою репозиторію (`bug.yml`): обов'язкові поля, значення списків, і опис збирається так само, як GitHub збирає надіслану форму.
-- Спершу перевіряється весь файл; якщо хоч щось не так, не створюється нічого.
-- Вже створені задачі пропускаються, тож повторний запуск безпечний.
-- Фічі й технічні задачі без форми публікуються як є.
+- Bugs are validated against the repository's form (`bug.yml`): required fields, dropdown values, and the description is assembled the same way GitHub assembles a submitted form.
+- The whole file is checked first; if anything is wrong, nothing is created.
+- Tasks created earlier are skipped, so a rerun is safe.
+- Features and technical tasks without a form are published as is.
 
 ```bash
-python3 create_issues.py --file example-bugs.md --repo <org>/<repo> --project <номер> --dry-run
+python3 create_issues.py --file example-bugs.md --repo <org>/<repo> --project <number> --dry-run
 ```
 
-Повний посібник — формат файлу, усі ключі, скриншоти, помилки й чекліст — у [process/qa-bug-reports.md](../../process/qa-bug-reports.md).
-Приклад файлу — [example-bugs.md](example-bugs.md), порожній шаблон — [templates/bug-report.md](../../templates/bug-report.md).
-Скрипту потрібен `gh` зі scope `project` (`gh auth refresh -s project`).
+The full guide — the file format, every key, screenshots, errors and a checklist — is in [process/qa-bug-reports.md](../../process/qa-bug-reports.md).
+The example file is [example-bugs.md](example-bugs.md), and the blank template is [templates/bug-report.md](../../templates/bug-report.md).
+The script needs `gh` with the `project` scope (`gh auth refresh -s project`).
 
-## Як перевірити, що спрацювало
+## How to check that it worked
 
-Після кроку 1 — шість статусів по порядку і поля з варіантами (текстове поле `Blocked by` тут не показується, так і має бути):
+After step 1, six statuses in order and the fields with options (the `Blocked by` text field is not shown here, as it should be):
 
 ```bash
-gh project field-list <номер> --owner <org> --format json --jq '.fields[] | select(.options) | {name, options: [.options[].name]}'
+gh project field-list <number> --owner <org> --format json --jq '.fields[] | select(.options) | {name, options: [.options[].name]}'
 ```
 
-Після кроку 2 — лейбли на місці:
+After step 2, the labels are in place:
 
 ```bash
 gh label list --repo <org>/<repo> --limit 100 | grep -cE "priority:|area:|source:"
 ```
 
-Після кроку 3 — кожен пункт документа став issue, тож ці два числа мають збігтися:
+After step 3, every item of the document became an issue, so these two numbers must match:
 
 ```bash
 python3 import_issues.py --file REVIEW.md --repo <org>/<repo> --dry-run | tail -1
@@ -192,79 +194,79 @@ python3 import_issues.py --file REVIEW.md --repo <org>/<repo> --dry-run | tail -
 gh issue list --repo <org>/<repo> --state all --limit 500 --json title --jq '[.[] | select(.title|test("^\\[[A-Z]-[0-9]+\\]"))] | length'
 ```
 
-І задачі справді потрапили на борду:
+And the tasks really got onto the board:
 
 ```bash
-python3 board_report.py --owner <org> <номер>
+python3 board_report.py --owner <org> <number>
 ```
 
-Якщо задачі видно в `Backlog`, увесь ланцюжок працює.
-Якщо issues є, а борда порожня, вимкнено workflow `Auto-add to project`.
+If the tasks are visible in `Backlog`, the whole chain works.
+If the issues exist but the board is empty, the `Auto-add to project` workflow is off.
 
-## Якщо щось пішло не так
+## If something went wrong
 
-| Що бачите | Що це означає |
+| What you see | What it means |
 |---|---|
-| `Cannot find REVIEW.md (looked in …)` | Ви не в тій папці: перейдіть туди, де лежить документ, або передайте повний шлях у `--file` |
-| `Unknown prefix X-` | Літери немає в словнику `AREA`: додайте її на початку `import_issues.py` |
-| `No GitHub token in the credential store` | Зробіть будь-який `git fetch` у репозиторії: скрипт бере токен, яким користується `git push` |
-| `HTTP 403` від issues API | У токена немає scope `repo` або у вас немає права запису в репозиторій |
-| `HTTP 404` на `POST /repos/.../issues` | Неправильний `--repo` або issues вимкнено в налаштуваннях репозиторію |
-| `gh project … failed: … insufficient scopes` | Виконайте `gh auth refresh -s project` |
-| Issues створено, борда порожня | `Auto-add to project` вимкнено або він дивиться на інший репозиторій |
-| Усе змерджене потрапляє в `Done`, а не в п'ятий статус | У workflow `Pull request merged` лишилося значення за замовчуванням |
-| Дублікати після повторного запуску | Назву пункту в документі змінили після першого імпорту |
-| `Nothing to import.` | `--severity` нічого не знайшов або `--limit 0` |
+| `Cannot find REVIEW.md (looked in …)` | You are in the wrong folder: go where the document is, or pass the full path in `--file` |
+| `Unknown prefix X-` | The letter is not in the `AREA` dictionary: add it at the top of `import_issues.py` |
+| `No GitHub token in the credential store` | Run any `git fetch` in the repository: the script takes the token `git push` uses |
+| `HTTP 403` from the issues API | The token has no `repo` scope, or you have no write access to the repository |
+| `HTTP 404` on `POST /repos/.../issues` | A wrong `--repo`, or issues are turned off in the repository settings |
+| `gh project … failed: … insufficient scopes` | Run `gh auth refresh -s project` |
+| Issues created, the board is empty | `Auto-add to project` is off or watches another repository |
+| Everything merged goes to `Done` instead of the fifth status | The `Pull request merged` workflow still has its default value |
+| Duplicates after a rerun | An item's title in the document changed after the first import |
+| `Nothing to import.` | `--severity` found nothing, or `--limit 0` |
 
-## Що лишається вручну
+## What stays manual
 
-Для цього GitHub не має API, тому скриптами це не зробити.
-Усе робиться в браузері на сторінці `https://github.com/orgs/<org>/projects/<номер>/settings`.
+GitHub has no API for these, so scripts cannot do them.
+Everything is done in the browser on the `https://github.com/orgs/<org>/projects/<number>/settings` page.
 
-| Де | Що | Чому це важливо |
+| Where | What | Why it matters |
 |---|---|---|
-| Settings → Fields → `+` | Додати організаційні поля `Priority` і `Effort` | Якщо створити власні поля з тими самими назвами, вийдуть два різні `Priority`, які виглядають однаково, але ніколи не збігаються |
-| Workflows | `Auto-add to project` → ваш репозиторій, фільтр `is:issue is:open` | Без нього імпорт створює issues, які ніколи не з'являються на борді |
-| Workflows | `Pull request merged` → п'ятий статус | За замовчуванням він ставить `Done`, і тоді колонка тестування втрачає сенс |
-| Workflows | `Item added to project` → `Backlog` | Має бути правильно одразу, бо `Backlog` успадковує прапорець `Default` |
+| Settings → Fields → `+` | Add the organisation fields `Priority` and `Effort` | If you create your own fields with the same names, you get two different `Priority` fields that look the same but never match |
+| Workflows | `Auto-add to project` → your repository, filter `is:issue is:open` | Without it, the import creates issues that never appear on the board |
+| Workflows | `Pull request merged` → the fifth status | By default it sets `Done`, and then the testing column loses its meaning |
+| Workflows | `Item added to project` → `Backlog` | Must be right from the start, because `Backlog` inherits the `Default` flag |
 | Workflows | `Item closed` → `Done` | — |
-| Workflows | `Code changes requested` і `Item reopened` → `In Progress` | Обидва вимкнено за замовчуванням, їх треба увімкнути |
-| Settings → README | Вставити опис борди | Саме його відкриває новий учасник команди, щоб зрозуміти, що означає кожна колонка |
-| Settings → Short description | Короткий опис борди | Показується в списку проєктів організації |
+| Workflows | `Code changes requested` and `Item reopened` → `In Progress` | Both are off by default and have to be switched on |
+| Settings → README | Paste the board description | This is what a new team member opens to understand what each column means |
+| Settings → Short description | A short board description | Shown in the organisation's project list |
 
-Після кроку 1 скрипт сам друкує цей список.
+The script prints this list itself after step 1.
 
-## Чи потрібен AI-асистент
+## Is an AI assistant needed
 
-Для всього на цій сторінці — ні.
-Скрипти використовують лише стандартну бібліотеку Python, `gh` і GitHub REST API.
+For everything on this page, no.
+The scripts use only the Python standard library, `gh` and the GitHub REST API.
 
-Не автоматизовано одне: **написання самого документа з задачами**.
-Рев'ю коду чи аудит пише людина, яка читає код, сама або разом з асистентом, а потім перевіряє результат.
+One thing is not automated: **writing the task document itself**.
+A code review or an audit is written by a person who reads the code, alone or together with an assistant, and then checks the result.
 
-| Що | Як |
+| What | How |
 |---|---|
-| Вирішити, які є задачі, і написати документ | Людина, за бажанням з AI-асистентом |
-| Усе після цього: борда, лейбли, issues, звіти | Ці скрипти з терміналу |
+| Decide which tasks there are and write the document | A person, optionally with an AI assistant |
+| Everything after that: board, labels, issues, reports | These scripts from the terminal |
 
-Якщо беклог уже є в іншому вигляді, рев'ю не потрібне: досить переписати його в [формат заголовків](#формат-документа-з-задачами), і імпорт спрацює так само.
+If the backlog already exists in another form, no review is needed: it is enough to rewrite it in the [heading format](#task-document-format), and the import works the same way.
 
-## Як налаштувати для іншої команди
+## How to set it up for another team
 
-1. Записати задачі в Markdown-документ у форматі заголовків вище; без емодзі та ID `X-N.` нічого не розбереться.
-2. `create_board.py --owner <org> --title "<назва>" --test-status "<п'ятий статус>"`.
-3. Пройти список ручних кроків, особливо `Auto-add to project` для нового репозиторію.
-4. `import_issues.py --file <документ> --repo <org>/<repo> --labels-only`, потім те саме без `--labels-only`.
-5. Вставити README борди, адаптований з [process/board-and-workflow.md](../../process/board-and-workflow.md).
+1. Write the tasks into a Markdown document in the heading format above; without the emoji and the `X-N.` ID nothing gets parsed.
+2. `create_board.py --owner <org> --title "<name>" --test-status "<fifth status>"`.
+3. Go through the list of manual steps, especially `Auto-add to project` for the new repository.
+4. `import_issues.py --file <document> --repo <org>/<repo> --labels-only`, then the same without `--labels-only`.
+5. Paste a board README adapted from [process/board-and-workflow.md](../../process/board-and-workflow.md).
 
-Підлаштувати під свій застосунок варто дві речі: список областей (`--areas` або `DEFAULT_AREAS` у `create_board.py`) і словник префіксів `AREA` в `import_issues.py`.
+Two things are worth adjusting for your app: the list of areas (`--areas` or `DEFAULT_AREAS` in `create_board.py`) and the `AREA` prefix dictionary in `import_issues.py`.
 
-## Чому зроблено саме так
+## Why it is built this way
 
-**Поле називається `Work type`, а не `Type`.** GitHub резервує `Type` для вбудованих типів issues, тож поле проєкту з такою назвою мовчки не створюється.
+**The field is called `Work type`, not `Type`.** GitHub reserves `Type` for the built-in issue types, so a project field with that name is silently not created.
 
-**`Status` переписується, а не створюється заново.** Скрипт бере id першого наявного варіанта для `Backlog`.
-Саме на цьому варіанті стоїть прапорець `Default`, і на нього вказує workflow `Item added to project`; якщо його видалити, обидва зв'язки зникнуть, і кожна імпортована issue прийде без статусу.
+**`Status` is rewritten, not created anew.** The script takes the id of the first existing option for `Backlog`.
+That option carries the `Default` flag, and the `Item added to project` workflow points at it; if it is deleted, both links disappear, and every imported issue arrives without a status.
 
-**Імпорт не торкається Projects API.** Він створює issues і зупиняється, а борда забирає їх через власний workflow `Auto-add to project`.
-Тому скрипту досить звичайного токена зі scope `repo`, але workflow має бути увімкнений, інакше issues ніде не з'являться.
+**The import does not touch the Projects API.** It creates issues and stops, and the board picks them up through its own `Auto-add to project` workflow.
+So the script needs only an ordinary token with the `repo` scope, but the workflow has to be on, otherwise the issues show up nowhere.

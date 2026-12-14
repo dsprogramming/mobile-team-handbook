@@ -46,6 +46,8 @@ python_scripts() {
 # The checks of the checkers come first: a link checker that misses broken links proves nothing.
 step "Link checker self-test" python3 -I ci/check_links.py --self-test
 step "Links and anchors" python3 -I ci/check_links.py
+step "Translation check self-test" python3 -I ci/check_translations.py --self-test
+step "English and Ukrainian pairs" python3 -I ci/check_translations.py
 step "Sentence check self-test" python3 -I ci/check_sentences.py --self-test
 step "One sentence per line" python3 -I ci/check_sentences.py
 

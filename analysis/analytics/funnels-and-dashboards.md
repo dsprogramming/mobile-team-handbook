@@ -1,23 +1,25 @@
-# Воронки, когорти й дашборд після релізу
+# Funnels, cohorts and the dashboard after the release
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Числа, версії й висновки вигадані й лише показують підхід.
+**English** · [Українська](funnels-and-dashboards.uk.md)
 
-Метрика відповідає на питання «скільки», воронка — «де губляться люди», когорта — «чи повертаються вони».
-Дашборд збирає це на одному екрані, щоб після релізу за кілька хвилин зрозуміти, чи все гаразд.
+> **This is general advice, not the document of a particular project.**
+> The figures, versions and conclusions are invented and only show the approach.
 
-Приклади побудовано з подій [плану подій](tracking-plan.md) для [промокоду в кошику](../requirements/feature-spec.md).
+A metric answers the question "how many", a funnel answers "where do people drop off", and a cohort answers "do they come back".
+A dashboard gathers all of this on one screen, so that after a release you can tell within minutes whether everything is fine.
 
-## Коротко
+The examples are built from the events of the [tracking plan](tracking-plan.md) for the [promo code in the cart](../requirements/feature-spec.md).
 
-- Воронка — послідовність кроків, де кожен наступний крок робить частина тих, хто зробив попередній.
-- Найцінніше у воронці — не загальна конверсія, а крок, де вона падає найбільше.
-- Когорти групують людей за моментом початку й показують, як змінюється їхня поведінка з часом.
-- Дашборд функції будують до релізу, а не після першої скарги.
-- На графіках позначають дати релізів і акцій, інакше стрибок неможливо пояснити.
-- Кожне число дашборда ріжеться за платформою і версією застосунку.
+## In short
 
-## Воронка покупки
+- A funnel is a sequence of steps where each next step is taken by part of those who took the previous one.
+- The most valuable thing in a funnel is not the overall conversion but the step where it drops the most.
+- Cohorts group people by the moment they started and show how their behaviour changes over time.
+- A feature dashboard is built before the release, not after the first complaint.
+- Release and promotion dates are marked on the charts, otherwise a jump cannot be explained.
+- Every number on the dashboard is sliced by platform and app version.
+
+## The purchase funnel
 
 ```
 cart_viewed            100%   ██████████████████████████████
@@ -25,111 +27,111 @@ checkout_started        46%   ██████████████
 order_created           31%   █████████
 ```
 
-Загальна конверсія з кошика в замовлення — 31%.
-Але корисніше питання: де губиться найбільше?
-Тут між кошиком і оформленням зникає більше половини покупців, тож поліпшення саме цього кроку дасть найбільше.
+The overall conversion from cart to order is 31%.
+But the more useful question is: where is the biggest loss?
+Here more than half of the buyers disappear between the cart and checkout, so improving exactly this step gives the most.
 
-## Воронка промокоду
+## The promo code funnel
 
 ```
-cart_viewed                    100%
-promo_code_submitted             4%
-  ├─ promo_code_applied          3%     (75% від спроб)
-  ├─ promo_code_rejected         0,8%
-  └─ promo_code_failed           0,2%
-order_created з has_promo_code   2,5%
+cart_viewed                      100%
+promo_code_submitted               4%
+  ├─ promo_code_applied            3%     (75% of attempts)
+  ├─ promo_code_rejected           0.8%
+  └─ promo_code_failed             0.2%
+order_created with has_promo_code  2.5%
 ```
 
-| Що читаємо | Висновок |
+| What we read | Conclusion |
 |---|---|
-| 4% покупців пробують код | Інформація про акцію доходить до невеликої частини аудиторії |
-| 75% спроб успішні | Вище за ціль 70% у [метриках](metrics.md#метрики-функції-приклад-для-промокоду) |
-| 1 з 6 покупців із застосованим кодом не замовив | Знижки замало, щоб купити, або код шукали «про всяк випадок» |
-| 2,5% із 31% замовлень — це близько 8% замовлень із кодом | Головна метрика на межі цілі |
-| 5% спроб закінчуються технічною помилкою | Варто подивитися, чи вони не на одній версії чи платформі |
+| 4% of buyers try a code | Information about the promotion reaches a small part of the audience |
+| 75% of attempts succeed | Above the 70% target in the [metrics](metrics.md#feature-metrics-the-promo-code-example) |
+| 1 in 6 buyers with an applied code did not order | The discount is too small to buy, or the code was looked up "just in case" |
+| 2.5% out of 31% orders is about 8% of orders with a code | The main metric is right at the target |
+| 5% of attempts end in a technical error | Worth checking whether they are on one version or platform |
 
-### Причини відмов
+### Rejection reasons
 
-| `reason` | Частка відмов | Що з цим робити |
+| `reason` | Share of rejections | What to do about it |
 |---|---|---|
-| `not_found` | 58% | Перевірити, чи код у рекламі збігається з кодом в адмінці; подивитися частку `input_method=typed` |
-| `not_applicable` | 30% | Покупці не розуміють, на які товари діє акція: показати це в банері |
-| `expired` | 12% | Код живе в соцмережах після акції; нормально, якщо не росте |
+| `not_found` | 58% | Check whether the code in the ad matches the code in the admin panel; look at the share of `input_method=typed` |
+| `not_applicable` | 30% | Buyers do not understand which products the promotion applies to: show it in the banner |
+| `expired` | 12% | The code lives on in social media after the promotion; fine as long as it does not grow |
 
-Розподіл причин — найкорисніша частина воронки промокоду: кожен рядок підказує конкретну дію для маркетингу, дизайну або розробки.
+The breakdown of reasons is the most useful part of the promo code funnel: every row suggests a concrete action for marketing, design or development.
 
-## Як не помилитися з воронкою
+## How not to get a funnel wrong
 
-| Питання | Чому важливо |
+| Question | Why it matters |
 |---|---|
-| У межах сесії чи за період? | Покупець може покласти товар у кошик сьогодні, а купити завтра |
-| Строгий порядок кроків чи будь-який? | Повернення в кошик після оформлення не має ламати воронку |
-| Хто в знаменнику: події чи люди? | Один покупець відкриває кошик п'ять разів; рахують людей |
-| Яке вікно на завершення? | 30 хвилин і 7 днів дають різні числа; вікно обирають за поведінкою |
+| Within a session or over a period? | A buyer can put an item in the cart today and buy tomorrow |
+| Strict order of steps or any order? | Going back to the cart after checkout should not break the funnel |
+| Who is in the denominator: events or people? | One buyer opens the cart five times; count people |
+| What is the window for completion? | 30 minutes and 7 days give different numbers; the window is chosen from the behaviour |
 
-## Когорти
+## Cohorts
 
-Когорта — група людей, які почали в один період: встановили застосунок, зробили перше замовлення, вперше застосували код.
+A cohort is a group of people who started in the same period: installed the app, placed a first order, applied a code for the first time.
 
-| Когорта першого замовлення | Тиждень 1 | Тиждень 2 | Тиждень 4 | Тиждень 8 |
+| First order cohort | Week 1 | Week 2 | Week 4 | Week 8 |
 |---|---|---|---|---|
-| Перше замовлення з промокодом | 100% | 18% | 11% | 7% |
-| Перше замовлення без коду | 100% | 24% | 16% | 12% |
+| First order with a promo code | 100% | 18% | 11% | 7% |
+| First order without a code | 100% | 24% | 16% | 12% |
 
-Покупці, які прийшли на знижку, повертаються рідше.
-Це не означає, що акція погана: вона приводить людей, яких інакше не було б.
-Але це питання до маркетингу: чи окупають ці покупці знижку, і що зробити, щоб вони повернулися без коду.
+Buyers who came for a discount come back less often.
+This does not mean the promotion is bad: it brings people who would not have come otherwise.
+But it is a question for marketing: do these buyers pay back the discount, and what can make them come back without a code.
 
-Когорти також показують, чи нова версія застосунку не зіпсувала утримання: порівнюють користувачів, які встановили версію 5.3, з тими, хто встановив 5.2.
+Cohorts also show whether a new app version spoiled retention: compare the users who installed version 5.3 with those who installed 5.2.
 
-## Дашборд функції після релізу
+## Feature dashboard after the release
 
-Дашборд промокоду готують до релізу, щоб у перший день лише відкрити його, а не будувати графіки під тиском.
+The promo code dashboard is prepared before the release, so that on the first day you only open it instead of building charts under pressure.
 
-| Блок | Що на ньому | Як часто дивитися |
+| Block | What is on it | How often to look |
 |---|---|---|
-| Головна метрика | Частка замовлень із кодом за днями, iOS · Android · веб | Щодня під час акції |
-| Воронка промокоду | Спроби → застосовано → замовлення | Щодня |
-| Причини відмов | Розподіл `reason` за днями | Щодня перший тиждень |
-| Guardrails | Конверсія кошик → замовлення, crash-free кошика | Щодня; негайно, якщо є сповіщення |
-| Технічні помилки | `promo_code_failed` за `error_type` і версією | Щодня перший тиждень |
-| Розподіл версій | Яка частка покупців уже на версії з промокодом | Перші два тижні |
+| Main metric | Share of orders with a code by day, iOS · Android · web | Daily during the promotion |
+| Promo code funnel | Attempts → applied → orders | Daily |
+| Rejection reasons | The breakdown of `reason` by day | Daily in the first week |
+| Guardrails | Cart → order conversion, cart crash-free | Daily; immediately if there is an alert |
+| Technical errors | `promo_code_failed` by `error_type` and version | Daily in the first week |
+| Version distribution | Which share of buyers is already on the version with the promo code | The first two weeks |
 
-**Позначки на графіках:** дата релізу кожної платформи, початок і кінець акції, розсилки й push.
-Без них стрибок у вівторок неможливо відрізнити від ефекту розсилки.
+**Markers on the charts:** the release date of each platform, the start and end of the promotion, newsletters and pushes.
+Without them, a jump on Tuesday cannot be told apart from the effect of a newsletter.
 
-**Сповіщення:** guardrail, який впав нижче порога, має надсилати сповіщення, а не чекати, поки хтось відкриє дашборд.
+**Alerts:** a guardrail that falls below its threshold should send an alert, not wait until someone opens the dashboard.
 
-## Приклад: як читати дашборд
+## Example: how to read the dashboard
 
-Третій день акції, ранок.
+The third day of the promotion, morning.
 
-1. **Головна метрика:** 8,4% на iOS, 8,1% на вебі, **4,9% на Android**.
-2. **Розрізаємо Android за версією:** на 5.2 — 8,2%, на 5.3 — 3,1%.
-   Версія 5.3 вийшла вчора, на ній уже 40% користувачів Android.
-3. **Причини відмов на Android 5.3:** частка `not_applicable` зросла з 30% до 71%.
-4. **Гіпотеза:** застосунок надсилає код до того, як кошик оновився після додавання товару, і сервер перевіряє код на старому кошику.
-5. **Дії:** QA відтворює сценарій і заводить [баг-репорт](../../process/qa-bug-reports.md) із номером версії; команда Android вимикає поле промокоду для 5.3 через feature flag, поки не вийде виправлення.
+1. **Main metric:** 8.4% on iOS, 8.1% on the web, **4.9% on Android**.
+2. **Slice Android by version:** 8.2% on 5.2, 3.1% on 5.3.
+   Version 5.3 came out yesterday, and 40% of Android users are already on it.
+3. **Rejection reasons on Android 5.3:** the share of `not_applicable` grew from 30% to 71%.
+4. **Hypothesis:** the app sends the code before the cart has been updated after adding a product, and the server checks the code against the old cart.
+5. **Actions:** QA reproduces the scenario and files a [bug report](../../process/qa-bug-reports.md) with the version number; the Android team switches off the promo code field for 5.3 with a feature flag until the fix is out.
 
-Середнє по Android (4,9%) показало, що щось не так.
-Лише розріз за версією показав, що саме і де.
-Feature flag, закладений у [критерій готовності](../requirements/feature-spec.md#8-критерій-готовності), дозволив зупинити шкоду за хвилини, а не за дні рев'ю в сторі.
+The Android average (4.9%) showed that something was wrong.
+Only the slice by version showed what exactly and where.
+The feature flag built into the [Definition of Done](../requirements/feature-spec.md#8-definition-of-done) made it possible to stop the damage in minutes, not in days of store review.
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Дивитися лише на загальну конверсію | Шукати крок із найбільшим падінням |
-| Рахувати події замість людей | Унікальні покупці на кожному кроці |
-| Дашборд будують після першої проблеми | Дашборд — частина критерію готовності |
-| Графік без позначок релізів і акцій | Позначки на всіх графіках дашборда |
-| Середнє по всіх версіях застосунку | Розріз за версією, особливо в перший тиждень після релізу |
-| Висновок за одним днем | Порівнювати ті самі дні тижня й чекати накопичення даних |
+| Looking only at the overall conversion | Look for the step with the biggest drop |
+| Counting events instead of people | Unique buyers at every step |
+| The dashboard is built after the first problem | The dashboard is part of the Definition of Done |
+| A chart without release and promotion markers | Markers on every chart of the dashboard |
+| The average across all app versions | A slice by version, especially in the first week after a release |
+| A conclusion from one day | Compare the same days of the week and wait for the data to accumulate |
 
-## Перевірка дашборда
+## Checking the dashboard
 
-- [ ] Є головна метрика, воронка, причини відмов і guardrails
-- [ ] Кожен графік ріжеться за платформою і версією
-- [ ] Позначено релізи, акції, розсилки
-- [ ] Для guardrails налаштовано сповіщення
-- [ ] Дашборд перевірено на тестових даних до релізу
+- [ ] There is a main metric, a funnel, rejection reasons and guardrails
+- [ ] Every chart is sliced by platform and version
+- [ ] Releases, promotions and newsletters are marked
+- [ ] Alerts are set up for the guardrails
+- [ ] The dashboard was checked on test data before the release

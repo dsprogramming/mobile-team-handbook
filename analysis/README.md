@@ -1,91 +1,93 @@
-# Аналіз вимог і продуктова аналітика
+# Requirements analysis and product analytics
 
-> **Це загальні поради, а не документація конкретного проєкту.**
-> Магазин, функції, числа й тексти вигадані й лише показують підхід.
+**English** · [Українська](README.uk.md)
 
-Розділ про дві половини однієї роботи.
-**Аналіз вимог** відповідає на питання «що саме будуємо і як зрозуміти, що воно готове».
-**Продуктова аналітика** відповідає на питання «чи дало це те, заради чого будували».
-У мобільній команді їх часто веде одна людина, і навіть коли людей двоє, результат одного є вхідними даними іншого: критерій приймання стає подією, подія стає метрикою, метрика стає рішенням.
+> **This is general advice, not the documentation of a particular project.**
+> The shop, the features, the figures and the texts are invented and only show the approach.
 
-## Коротко
+This section is about two halves of one job.
+**Requirements analysis** answers the question "what exactly are we building, and how do we know it is done".
+**Product analytics** answers the question "did it deliver what we built it for".
+In a mobile team one person often does both, and even when there are two people, the output of one is the input of the other: an acceptance criterion becomes an event, an event becomes a metric, a metric becomes a decision.
 
-- Вимоги починаються з питань, а не з відповідей: запит замовника ще не вимога.
-- Кожне правило має номер, на нього посилаються критерії, код, тести й події аналітики.
-- Контракт API узгоджують до коду, тоді клієнти пишуть на моках, не чекаючи бекенду.
-- Мобільний застосунок має власні вимоги, яких немає на вебі: дозволи, офлайн, версії в сторах, push.
-- Метрику успіху визначають до релізу, інакше після релізу будь-яке число здаватиметься успіхом.
-- Аналітику перевіряють так само, як функцію: подія без перевірки — це дані, яким не можна вірити.
+## In short
 
-## Хто що робить
+- Requirements start with questions, not answers: a customer's request is not a requirement yet.
+- Every rule has a number, and criteria, code, tests and analytics events refer to it.
+- The API contract is agreed before the code, so the clients write against mocks without waiting for the backend.
+- A mobile app has requirements of its own that the web does not: permissions, offline, versions in the stores, push.
+- The success metric is defined before the release, otherwise after the release any number will look like success.
+- Analytics is tested like a feature: an event nobody verified is data you cannot trust.
 
-| | Бізнес-аналітик (BA) | Продуктовий аналітик |
+## Who does what
+
+| | Business analyst (BA) | Product analyst |
 |---|---|---|
-| Головне питання | Що будуємо і за якими правилами | Чи працює те, що збудували |
-| На вході | Запит замовника, процеси, обмеження | Події, метрики, гіпотези |
-| На виході | Специфікація, user stories, критерії, контракт API | План подій, дашборди, висновки A/B-тестів |
-| Коли найважливіший | До розробки й під час неї | До релізу (план подій) і після нього |
-| З ким працює найбільше | PO, бекенд, дизайн, QA | PO, маркетинг, розробка, QA |
-| Типова помилка | Описати лише успішний сценарій | Дивитися на число без контексту й версії застосунку |
+| Main question | What we build and by which rules | Does what we built work |
+| Input | Customer request, processes, constraints | Events, metrics, hypotheses |
+| Output | Specification, user stories, criteria, API contract | Tracking plan, dashboards, A/B test conclusions |
+| When most important | Before and during development | Before the release (tracking plan) and after it |
+| Works most with | PO, backend, design, QA | PO, marketing, development, QA |
+| Typical mistake | Describing only the happy path | Looking at a number without context and app version |
 
-## Шлях однієї функції
+## The path of one feature
 
-Увесь розділ іде за однією функцією — **промокодом у кошику**, тим самим прикладом, що й [epic на борді](../process/board-and-workflow.md#3-приклад-epic-промокод-у-кошику).
-Читати можна з будь-якого кроку: кожен документ посилається на сусідні.
+The whole section follows one feature — **a promo code in the cart**, the same example as the [epic on the board](../process/board-and-workflow.md#3-example-epic-a-promo-code-in-the-cart).
+You can start reading at any step: every document links to its neighbours.
 
 ```
-Запит маркетингу «хочемо промокоди»
+Marketing request "we want promo codes"
   │
-  ├─ питання до замовника й бекенду        → журнал відкритих питань (PO-n, BE-n)
-  ├─ мета, межі, правила, критерій успіху  → специфікація функції
-  ├─ історії, критерії приймання, use case → User Story і Use Case (BR-n, AC-n, UC-n)
-  ├─ запит, відповідь, причини відмови     → контракт API
-  ├─ дозволи, офлайн, версії, сторі        → мобільні вимоги
+  ├─ questions to the customer and backend → open questions log (PO-n, BE-n)
+  ├─ goal, scope, rules, success criterion → feature specification
+  ├─ stories, acceptance criteria, use case → User Story and Use Case (BR-n, AC-n, UC-n)
+  ├─ request, response, rejection reasons  → API contract
+  ├─ permissions, offline, versions, stores → mobile requirements
   │
-  ├─ розробка й тести на борді             → процес і борда, тести
+  ├─ development and tests on the board    → process and board, tests
   │
-  ├─ які події надсилає застосунок         → план подій
-  ├─ за якими числами судимо про успіх     → метрики
-  ├─ де губляться покупці                  → воронки й дашборди
-  └─ чи варто міняти поведінку             → A/B-тест і рішення
+  ├─ which events the app sends            → tracking plan
+  ├─ which numbers tell success            → metrics
+  ├─ where buyers drop off                 → funnels and dashboards
+  └─ whether to change the behaviour       → A/B test and decision
 ```
 
-## Зміст
+## Contents
 
-### Аналіз вимог
+### Requirements analysis
 
-| Документ | Про що |
+| Document | What it covers |
 |---|---|
-| [Специфікація функції](requirements/feature-spec.md) | Один документ на функцію: мета, терміни, межі, правила, критерій успіху, критерій готовності |
-| [User Story і Use Case](requirements/user-story-and-use-case.md) | Історія, бізнес-правила, критерії приймання, use case і трасування на прикладі промокоду |
-| [Журнал відкритих питань](requirements/open-questions.md) | Як ставити питання бекенду й продукту, вести їх до відповіді і не будувати код на здогадках |
-| [Контракт API з погляду аналітика](requirements/api-contract.md) | Які поля, причини відмов і граничні випадки має узгодити аналітик, а не лише розробник |
-| [Мобільні вимоги](requirements/mobile-requirements.md) | Чек-лист того, що відрізняє мобільний застосунок від сайту |
+| [Feature specification](requirements/feature-spec.md) | One document per feature: goal, terms, scope, rules, success criterion, Definition of Done |
+| [User Story and Use Case](requirements/user-story-and-use-case.md) | Story, business rules, acceptance criteria, use case and traceability on the promo code example |
+| [Open questions log](requirements/open-questions.md) | How to ask backend and product, follow a question to its answer and not build code on guesses |
+| [The API contract from an analyst's point of view](requirements/api-contract.md) | Which fields, rejection reasons and edge cases the analyst has to agree, not only the developer |
+| [Mobile requirements](requirements/mobile-requirements.md) | A checklist of what sets a mobile app apart from a website |
 
-### Продуктова аналітика
+### Product analytics
 
-| Документ | Про що |
+| Document | What it covers |
 |---|---|
-| [Метрики](analytics/metrics.md) | Дерево метрик, North Star, мобільні метрики, guardrails, точне визначення метрики, пастки |
-| [План подій](analytics/tracking-plan.md) | Назви подій, параметри, клієнтські й серверні події, приватність, офлайн, перевірка подій QA |
-| [Воронки, когорти й дашборд](analytics/funnels-and-dashboards.md) | Де губляться користувачі, чи вони повертаються, і як читати дашборд після релізу |
-| [A/B-тести](analytics/ab-testing.md) | Картка тесту, розмір вибірки, мобільна специфіка, пастки, результат і рішення |
+| [Metrics](analytics/metrics.md) | Metric tree, North Star, mobile metrics, guardrails, a precise metric definition, traps |
+| [Tracking plan](analytics/tracking-plan.md) | Event names, parameters, client and server events, privacy, offline, event verification by QA |
+| [Funnels, cohorts and the dashboard](analytics/funnels-and-dashboards.md) | Where users drop off, whether they come back, and how to read the dashboard after a release |
+| [A/B tests](analytics/ab-testing.md) | Test card, sample size, mobile specifics, traps, result and decision |
 
-### Шаблони
+### Templates
 
-Порожні специфікація, журнал питань, план подій і картка A/B-тесту лежать у [templates/analysis/](../templates/README.md).
+Blank specification, questions log, tracking plan and A/B test card are in [templates/analysis/](../templates/README.md).
 
-### Від специфікації до проєкту
+### From specification to project
 
-Специфікація може бути не лише документом для людей.
-У [spec-to-project](https://github.com/dsprogramming/spec-to-project) опис проєкту в Markdown складається з двох половин: службового блоку, який читає скрипт (назва, платформа, мінімальна версія ОС, тести), і вільного тексту з метою й обмеженнями для AI-агента.
-Одна команда перетворює такий файл на зібраний Xcode- або Android-проєкт з тестами й документацією.
-Це крайній випадок того самого принципу, що й у специфікації функції: чим точніше записано вимоги, тим менше рішень доводиться вгадувати далі.
+A specification does not have to be only a document for people.
+In [spec-to-project](https://github.com/dsprogramming/spec-to-project) a project description in Markdown has two halves: a header block the script reads (name, platform, minimum OS version, tests) and free text with the goal and constraints for an AI agent.
+One command turns such a file into a built Xcode or Android project with tests and documentation.
+It is the extreme case of the same principle as the feature specification: the more precisely the requirements are written down, the fewer decisions have to be guessed later.
 
-## З чого почати
+## Where to start
 
-- **Аналітик:** [специфікація](requirements/feature-spec.md), далі [User Story і Use Case](requirements/user-story-and-use-case.md) і [журнал питань](requirements/open-questions.md).
-- **Продуктовий аналітик:** [метрики](analytics/metrics.md), [план подій](analytics/tracking-plan.md), далі [дашборд](analytics/funnels-and-dashboards.md) і [A/B-тести](analytics/ab-testing.md).
-- **PO:** розділи «Мета» і «Критерій успіху» [специфікації](requirements/feature-spec.md), далі [приклад читання дашборда](analytics/funnels-and-dashboards.md#приклад-як-читати-дашборд).
-- **Розробник:** [контракт API](requirements/api-contract.md) і [мобільні вимоги](requirements/mobile-requirements.md).
-- **QA:** критерії приймання в [User Story і Use Case](requirements/user-story-and-use-case.md#4-критерії-приймання), [перевірка подій](analytics/tracking-plan.md#перевірка-подій-qa), далі [баг-репорти](../process/qa-bug-reports.md).
+- **Analyst:** [the specification](requirements/feature-spec.md), then [User Story and Use Case](requirements/user-story-and-use-case.md) and [the questions log](requirements/open-questions.md).
+- **Product analyst:** [metrics](analytics/metrics.md), [the tracking plan](analytics/tracking-plan.md), then [the dashboard](analytics/funnels-and-dashboards.md) and [A/B tests](analytics/ab-testing.md).
+- **PO:** the "Goal" and "Success criterion" sections of [the specification](requirements/feature-spec.md), then [the dashboard reading example](analytics/funnels-and-dashboards.md#example-how-to-read-the-dashboard).
+- **Developer:** [the API contract](requirements/api-contract.md) and [mobile requirements](requirements/mobile-requirements.md).
+- **QA:** the acceptance criteria in [User Story and Use Case](requirements/user-story-and-use-case.md#4-acceptance-criteria), [event verification](analytics/tracking-plan.md#event-verification-by-qa), then [bug reports](../process/qa-bug-reports.md).

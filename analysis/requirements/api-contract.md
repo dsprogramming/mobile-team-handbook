@@ -1,38 +1,40 @@
-# Контракт API з погляду аналітика
+# The API contract from the analyst's point of view
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Ендпойнт, поля й значення вигадані й лише показують підхід.
+**English** · [Українська](api-contract.uk.md)
 
-Контракт API — домовленість між бекендом і клієнтами про запит і відповідь.
-Його часто вважають справою розробників, але половина контракту — це бізнес: які причини відмови бувають, як рахуються гроші, що бачить покупець старої версії застосунку.
-Якщо аналітик у цьому не бере участі, бізнес-правила вирішують ті, хто пише JSON.
+> **This is general advice, not the document of a particular project.**
+> The endpoint, the fields and the values are invented and only show the approach.
 
-Тут контракт розібрано на ендпойнті перевірки промокоду з [epic на борді](../../process/board-and-workflow.md#3-приклад-epic-промокод-у-кошику).
+An API contract is an agreement between the backend and the clients about the request and the response.
+It is often seen as the developers' business, but half of the contract is business: which rejection reasons exist, how money is calculated, what a buyer with an old app version sees.
+If the analyst takes no part in it, the business rules are decided by whoever writes the JSON.
 
-## Коротко
+Here the contract is taken apart on the promo code validation endpoint from the [epic on the board](../../process/board-and-workflow.md#3-example-epic-a-promo-code-in-the-cart).
 
-- Контракт узгоджують до коду: тоді веб, iOS і Android пишуть на моках, не чекаючи бекенду.
-- Кожне поле відповіді має пояснення бізнес-мовою і посилання на правило.
-- Відмова бізнесу («код прострочений») і технічна помилка («сервер не відповів») — різні речі, і клієнт поводиться з ними по-різному.
-- Гроші — цілим числом у мінімальних одиницях, час — з часовою зоною.
-- Мобільні клієнти живуть роками: нове значення у відповіді не має ламати стару версію застосунку.
-- Список мок-відповідей — це водночас список кейсів для QA.
+## In short
 
-## Що узгоджує аналітик, а що розробник
+- The contract is agreed before the code: then web, iOS and Android write against mocks without waiting for the backend.
+- Every response field has an explanation in business language and a link to a rule.
+- A business rejection ("the code has expired") and a technical error ("the server did not respond") are different things, and the client handles them differently.
+- Money is an integer in minor units, time comes with a time zone.
+- Mobile clients live for years: a new value in the response must not break an old version of the app.
+- The list of mock responses is also the list of cases for QA.
 
-| Тема | Аналітик | Розробник |
+## What the analyst agrees on and what the developer does
+
+| Topic | Analyst | Developer |
 |---|---|---|
-| Які дані потрібні екрану і навіщо | ✅ | |
-| Причини відмови і тексти для кожної | ✅ | |
-| Граничні випадки: нуль, максимум, порожній кошик | ✅ | ✅ |
-| Формат грошей, дат, часових зон | ✅ | ✅ |
-| Назви полів, HTTP-методи, коди відповідей | | ✅ |
-| Авторизація, ліміти, кешування | | ✅ |
-| Поведінка старих версій застосунку | ✅ | ✅ |
+| Which data the screen needs and why | ✅ | |
+| Rejection reasons and a text for each | ✅ | |
+| Edge cases: zero, maximum, empty cart | ✅ | ✅ |
+| The format of money, dates, time zones | ✅ | ✅ |
+| Field names, HTTP methods, response codes | | ✅ |
+| Authorisation, limits, caching | | ✅ |
+| The behaviour of old app versions | ✅ | ✅ |
 
-## Приклад: перевірка промокоду
+## Example: validating a promo code
 
-### Запит
+### Request
 
 ```http
 POST /v1/cart/promo-code
@@ -43,10 +45,10 @@ Content-Type: application/json
 }
 ```
 
-Застосунок надсилає код так, як його ввів покупець.
-Обрізати пробіли й ігнорувати регістр — справа сервера (BR-8, BE-1), інакше на трьох клієнтах буде три різні реалізації.
+The app sends the code exactly as the buyer entered it.
+Trimming spaces and ignoring case is the server's job (BR-8, BE-1), otherwise three clients get three different implementations.
 
-### Відповідь: код застосовано
+### Response: the code is applied
 
 ```json
 {
@@ -60,18 +62,18 @@ Content-Type: application/json
 }
 ```
 
-| Поле | Значення для бізнесу | Правило |
+| Field | Meaning for the business | Rule |
 |---|---|---|
-| `code` | Код у тому вигляді, який показуємо покупцю | BR-8 |
-| `discount` | Сума знижки в копійках | BR-4, BR-5 |
-| `total` | Сума товарів після знижки, без доставки | BR-1, BR-4 |
-| `discounted_item_ids` | Товари, на які діє знижка: їх позначають у кошику | BR-4 |
-| `valid_until` | Кінець акції з часовою зоною, щоб застосунок не перераховував його сам | BR-3 |
+| `code` | The code in the form we show to the buyer | BR-8 |
+| `discount` | The discount amount in kopecks | BR-4, BR-5 |
+| `total` | The products total after the discount, without delivery | BR-1, BR-4 |
+| `discounted_item_ids` | The products the discount applies to: they are marked in the cart | BR-4 |
+| `valid_until` | The end of the promotion with a time zone, so the app does not recalculate it itself | BR-3 |
 
-Сума, яку бачить покупець, приходить із сервера: застосунок нічого не рахує сам (BR-1).
-Тоді iOS, Android і сайт не можуть розійтися в копійках через різне округлення.
+The total the buyer sees comes from the server: the app calculates nothing itself (BR-1).
+Then iOS, Android and the website cannot differ by a kopeck because of different rounding.
 
-### Відповідь: код не застосовано
+### Response: the code is not applied
 
 ```json
 {
@@ -81,69 +83,69 @@ Content-Type: application/json
 }
 ```
 
-| `reason` | Текст для покупця | Критерій |
+| `reason` | Text for the buyer | Criterion |
 |---|---|---|
-| `not_found` | Такого промокоду немає | AC-4 |
-| `expired` | Термін дії промокоду минув | AC-5 |
-| `not_applicable` | Промокод не діє на товари в кошику | AC-6 |
-| будь-яке інше | Не вдалося застосувати промокод | Див. «Нові значення» |
+| `not_found` | This promo code does not exist | AC-4 |
+| `expired` | This promo code has expired | AC-5 |
+| `not_applicable` | This promo code does not apply to the items in your cart | AC-6 |
+| anything else | Could not apply the promo code | See "New values" |
 
-Відмова приходить з кодом `200` або `422`, але завжди з полем `reason`.
-Тексти для покупця лишаються на клієнтах: їх перекладають разом з інтерфейсом, а сервер повертає лише причину (відповідь на питання [BE-2](open-questions.md#приклад-журналу-для-промокоду)).
+A rejection comes with code `200` or `422`, but always with the `reason` field.
+The texts for the buyer stay on the clients: they are translated together with the interface, and the server returns only the reason (the answer to question [BE-2](open-questions.md#example-log-for-the-promo-code)).
 
-### Технічна помилка
+### Technical error
 
-Немає відповіді, тайм-аут, `5xx` — це не відмова: код може бути дійсним.
-Застосунок не міняє суму, залишає введений код у полі й пропонує повторити (AC-12).
-Якщо сплутати технічну помилку з відмовою, покупець побачить «Такого промокоду немає» для робочого коду і піде до конкурента.
+No response, a timeout, a `5xx` is not a rejection: the code may be valid.
+The app does not change the total, keeps the entered code in the field and offers a retry (AC-12).
+If a technical error is mistaken for a rejection, the buyer sees "This promo code does not exist" for a working code and goes to a competitor.
 
-## Нові значення й старі версії застосунку
+## New values and old app versions
 
-Сайт оновлюється для всіх одразу, а мобільний застосунок — коли кожен покупець натисне «Оновити».
-Тому частина покупців ще місяцями користуватиметься версією, яка не знає нових значень.
+The website updates for everyone at once, while a mobile app updates when each buyer taps "Update".
+So some buyers will use a version that does not know the new values for months.
 
-| Що змінюється | Що станеться зі старою версією | Правило контракту |
+| What changes | What happens to an old version | Contract rule |
 |---|---|---|
-| Нова причина `not_started` (питання PO-3) | Стара версія не знає цього значення | Клієнт показує загальний текст для невідомого `reason`, а не падає |
-| Нове необов'язкове поле у відповіді | Стара версія його ігнорує | Нові поля лише додають, ніколи не перейменовують |
-| Обов'язкове поле зникає | Стара версія може впасти або показати порожнечу | Не робити без нової версії API (`/v2`) |
-| Змінився зміст поля (`total` тепер з доставкою) | Стара версія покаже неправильну суму без помилки | Нове поле з новою назвою, старе лишається |
+| A new reason `not_started` (question PO-3) | The old version does not know this value | The client shows a generic text for an unknown `reason` instead of crashing |
+| A new optional field in the response | The old version ignores it | New fields are only added, never renamed |
+| A required field disappears | The old version may crash or show an empty screen | Do not do it without a new API version (`/v2`) |
+| The meaning of a field changed (`total` now includes delivery) | The old version shows a wrong total without any error | A new field with a new name, the old one stays |
 
-Останній рядок найнебезпечніший: нічого не падає, і помилку помічають лише за скаргами або в метриках.
-Про те, як версії застосунку впливають на вимоги, — у [мобільних вимогах](mobile-requirements.md#версії-й-оновлення).
+The last row is the most dangerous: nothing crashes, and the bug is noticed only through complaints or in the metrics.
+How app versions affect the requirements is described in the [mobile requirements](mobile-requirements.md#versions-and-updates).
 
-## Моки й кейси для QA
+## Mocks and cases for QA
 
-Список мок-відповідей, на яких клієнти пишуть код, — це водночас список кейсів для QA і для автотестів.
+The list of mock responses the clients write code against is also the list of cases for QA and for automated tests.
 
-| Кейс | Мок | Критерій |
+| Case | Mock | Criterion |
 |---|---|---|
-| Код застосовано | `status: applied` | AC-1, AC-2, AC-3 |
-| Код не існує | `reason: not_found` | AC-4 |
-| Код прострочений | `reason: expired` | AC-5 |
-| Код не підходить до кошика | `reason: not_applicable` | AC-6 |
-| Невідома причина | `reason: something_new` | Загальний текст |
-| Знижка більша за товари акції | `discount` = вартості товарів, `total: 0` | AC-13 |
-| Сервер не відповідає | Тайм-аут або `503` | AC-12 |
+| The code is applied | `status: applied` | AC-1, AC-2, AC-3 |
+| The code does not exist | `reason: not_found` | AC-4 |
+| The code has expired | `reason: expired` | AC-5 |
+| The code does not fit the cart | `reason: not_applicable` | AC-6 |
+| An unknown reason | `reason: something_new` | The generic text |
+| The discount is larger than the promotion products | `discount` = the cost of the products, `total: 0` | AC-13 |
+| The server does not respond | A timeout or `503` | AC-12 |
 
-Як підставляти такі моки в UI-тестах, описано в [розділі про тести](../../testing/README.md).
+How to substitute such mocks in UI tests is described in the [testing section](../../testing/README.md).
 
-## Перевірка контракту
+## Checking the contract
 
-- [ ] Кожне поле відповіді має пояснення бізнес-мовою і правило
-- [ ] Для кожної причини відмови є текст і критерій приймання
-- [ ] Технічна помилка відрізняється від відмови
-- [ ] Гроші — ціле число в мінімальних одиницях і валюта; час — з часовою зоною
-- [ ] Описано поведінку клієнта для невідомого значення
-- [ ] Є мок для кожного кейсу, включно з помилками
+- [ ] Every response field has an explanation in business language and a rule
+- [ ] Every rejection reason has a text and an acceptance criterion
+- [ ] A technical error is distinguished from a rejection
+- [ ] Money is an integer in minor units plus a currency; time comes with a time zone
+- [ ] The client's behaviour for an unknown value is described
+- [ ] There is a mock for every case, errors included
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Відмова повертає лише «Bad request» | Поле `reason` з переліком причин |
-| Сума як дробове число `899.99` | Ціле число в копійках і валюта |
-| «До кінця дня» без часової зони | Дата й час із зоною, яку рахує сервер |
-| Кожен клієнт рахує знижку сам | Сума приходить із сервера |
-| Нове значення ламає старі версії застосунку | Загальна поведінка для невідомих значень, поля лише додаються |
-| Контракт описано після реалізації | Контракт — перша підзадача epic, клієнти пишуть на моках |
+| A rejection returns only "Bad request" | A `reason` field with a list of reasons |
+| The amount as a decimal `899.99` | An integer in kopecks and a currency |
+| "Until the end of the day" without a time zone | A date and time with a zone, calculated by the server |
+| Each client calculates the discount itself | The total comes from the server |
+| A new value breaks old app versions | A generic behaviour for unknown values, fields are only added |
+| The contract is described after the implementation | The contract is the epic's first sub-issue, the clients write against mocks |

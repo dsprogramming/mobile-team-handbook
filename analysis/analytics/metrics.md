@@ -1,120 +1,122 @@
-# Метрики мобільного застосунку: від North Star до guardrail
+# Mobile app metrics: from North Star to guardrail
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Магазин, числа й цілі вигадані й лише показують підхід.
+**English** · [Українська](metrics.uk.md)
 
-Метрика — число, за яким команда вирішує, що робити далі.
-Якщо число не може змінити рішення, це не метрика, а цікавий факт.
+> **This is general advice, not the document of a particular project.**
+> The shop, the figures and the targets are invented and only show the approach.
 
-Тут метрики розібрано на тому самому магазині й тій самій функції — [промокоді в кошику](../requirements/feature-spec.md#7-критерій-успіху).
+A metric is a number by which the team decides what to do next.
+If a number cannot change a decision, it is not a metric but an interesting fact.
 
-## Коротко
+Here the metrics are taken apart on the same shop and the same feature, the [promo code in the cart](../requirements/feature-spec.md#7-success-criterion).
 
-- Метрики будують деревом: одна головна (North Star) і кілька рівнів чисел, які на неї впливають.
-- Для кожної функції потрібні три види чисел: головна метрика, допоміжні й guardrails.
-- Guardrail — число, яке не має погіршитися, навіть якщо головна метрика росте.
-- Мобільні метрики завжди ріжуть за платформою і версією застосунку: середнє по всіх версіях приховує проблему однієї.
-- Ціль записують до релізу разом із тим, яке число буде невдачею.
-- Кожна метрика має точне визначення: що в чисельнику, що в знаменнику, за який період.
+## In short
 
-## Дерево метрик
+- Metrics are built as a tree: one main metric (North Star) and several levels of numbers that influence it.
+- Every feature needs three kinds of numbers: a main metric, supporting ones and guardrails.
+- A guardrail is a number that must not get worse, even if the main metric grows.
+- Mobile metrics are always sliced by platform and app version: the average across all versions hides a problem in one of them.
+- The target is written down before the release, together with which number would be a failure.
+- Every metric has an exact definition: what is in the numerator, what is in the denominator, over which period.
+
+## The metrics tree
 
 ```
-North Star: покупці, які зробили замовлення за тиждень
+North Star: buyers who placed an order during the week
   │
-  ├─ Залучення      нові встановлення, частка тих, хто дійшов до каталогу
-  ├─ Активація      частка нових, які зробили перше замовлення за 7 днів
-  ├─ Утримання      D1, D7, D30: частка тих, хто повернувся
-  ├─ Конверсія      кошик → оформлення → замовлення
-  ├─ Гроші          середній чек, виручка на користувача
-  └─ Якість         crash-free сесії, швидкість запуску, рейтинг у сторі
+  ├─ Acquisition    new installs, share of those who reached the catalogue
+  ├─ Activation     share of new users who placed a first order within 7 days
+  ├─ Retention      D1, D7, D30: share of those who came back
+  ├─ Conversion     cart → checkout → order
+  ├─ Money          average order value, revenue per user
+  └─ Quality        crash-free sessions, launch time, store rating
 ```
 
-North Star обирають так, щоб вона росла, лише коли користувач отримує цінність.
-«Кількість встановлень» погана North Star: її можна підняти рекламою, нічого не давши користувачу.
-«Покупці, які зробили замовлення за тиждень» росте лише тоді, коли люди справді купують і повертаються.
+The North Star is chosen so that it grows only when the user gets value.
+"Number of installs" is a bad North Star: it can be pushed up with advertising without giving the user anything.
+"Buyers who placed an order during the week" grows only when people really buy and come back.
 
-Функція рідко рухає North Star напряму.
-Промокод впливає на конверсію й середній чек, а через них — на кількість покупців.
-Тому для функції обирають метрику з нижнього рівня дерева, на яку вона може вплинути помітно.
+A feature rarely moves the North Star directly.
+The promo code affects conversion and the average order value, and through them the number of buyers.
+So for a feature you pick a metric from a lower level of the tree that it can visibly move.
 
-## Мобільні метрики, яких немає на вебі
+## Mobile metrics the web does not have
 
-| Метрика | Що показує | Типова ціль |
+| Metric | What it shows | Typical target |
 |---|---|---|
-| **Crash-free сесії** | Частка сесій без падіння застосунку | 99,5–99,9% залежно від продукту |
-| **Crash-free користувачі** | Частка людей, у яких застосунок жодного разу не впав за період | Нижча за сесії: одна людина має багато сесій |
-| **ANR** (Android) | Частка сесій, де застосунок «завис» і система запропонувала закрити його | Google Play знижує видимість застосунку з високим ANR |
-| **Час запуску** | Від натискання іконки до першого екрана | Порівнювати з минулими версіями, а не з абстрактною нормою |
-| **Розподіл версій** | Яка частка користувачів на кожній версії | Скільки людей ще не отримали виправлення |
-| **Рейтинг і відгуки** | Оцінка в сторі за останню версію | Падіння після релізу — сигнал раніше за метрики |
-| **Дозволи** | Частка тих, хто дозволив сповіщення, трекінг, геолокацію | Впливає на те, скільки людей можна досягти |
+| **Crash-free sessions** | Share of sessions without an app crash | 99.5–99.9% depending on the product |
+| **Crash-free users** | Share of people whose app never crashed during the period | Lower than for sessions: one person has many sessions |
+| **ANR** (Android) | Share of sessions where the app "froze" and the system offered to close it | Google Play lowers the visibility of an app with a high ANR |
+| **Launch time** | From tapping the icon to the first screen | Compare with past versions, not with an abstract norm |
+| **Version distribution** | Which share of users is on each version | How many people have not received the fix yet |
+| **Rating and reviews** | The store rating for the latest version | A drop after a release is a signal earlier than the metrics |
+| **Permissions** | Share of those who allowed notifications, tracking, location | Affects how many people can be reached |
 
-## Метрики функції: приклад для промокоду
+## Feature metrics: the promo code example
 
-| Вид | Метрика | Визначення | Ціль |
+| Kind | Metric | Definition | Target |
 |---|---|---|---|
-| Головна | Частка замовлень із промокодом | Замовлення з кодом / усі замовлення за дні акції | ≥ 8% на кожній платформі |
-| Допоміжна | Успішність застосування | `promo_code_applied` / `promo_code_submitted` | ≥ 70% |
-| Допоміжна | Причини відмов | Розподіл `reason` серед `promo_code_rejected` | `not_found` < 15% відмов |
-| Допоміжна | Середній чек із кодом і без | Сума замовлень / кількість замовлень, окремо для двох груп | Для інформації |
-| Guardrail | Конверсія з кошика в замовлення | Покупці із замовленням / покупці, які відкрили кошик | Падіння не більше 1 відсоткового пункту |
-| Guardrail | Crash-free на екрані кошика | Сесії з кошиком без крашу / усі сесії з кошиком | ≥ 99,8% |
-| Guardrail | Маржа акції | Виручка мінус знижки мінус собівартість | Рахує фінансова команда |
+| Main | Share of orders with a promo code | Orders with a code / all orders during the promotion days | ≥ 8% on each platform |
+| Supporting | Application success rate | `promo_code_applied` / `promo_code_submitted` | ≥ 70% |
+| Supporting | Rejection reasons | The distribution of `reason` among `promo_code_rejected` | `not_found` < 15% of rejections |
+| Supporting | Average order value with and without a code | Order total / number of orders, separately for the two groups | For information |
+| Guardrail | Conversion from cart to order | Buyers with an order / buyers who opened the cart | A drop of no more than 1 percentage point |
+| Guardrail | Crash-free on the cart screen | Sessions with the cart without a crash / all sessions with the cart | ≥ 99.8% |
+| Guardrail | Promotion margin | Revenue minus discounts minus cost of goods | Calculated by the finance team |
 
-Назви подій у таблиці — з [плану подій](tracking-plan.md).
+The event names in the table come from the [tracking plan](tracking-plan.md).
 
-**Чому guardrails саме такі:**
+**Why the guardrails are exactly these:**
 
-- Поле промокоду може відволікати: покупець без коду йде шукати його в інтернеті й не повертається.
-  Тоді частка замовлень із кодом росте, а конверсія падає.
-- Новий екран може падати на старих телефонах, і середній crash-free цього не покаже, якщо екран кошика відкриває мала частка сесій.
-- Акція може дати багато замовлень і збитки: знижка з'їдає маржу.
-  Ця метрика не мобільна, але аналітик має знати, хто її рахує.
+- The promo code field can distract: a buyer without a code goes to look for one on the internet and does not come back.
+  Then the share of orders with a code grows while conversion drops.
+- A new screen can crash on old phones, and the average crash-free will not show it if only a small share of sessions opens the cart screen.
+- A promotion can bring many orders and losses: the discount eats the margin.
+  This metric is not a mobile one, but the analyst has to know who calculates it.
 
-## Як визначати метрику
+## How to define a metric
 
-Метрика без точного визначення дає два різні числа у двох людей.
+A metric without an exact definition gives two different numbers for two people.
 
-| Питання | Приклад для «частки замовлень із промокодом» |
+| Question | Example for "share of orders with a promo code" |
 |---|---|
-| Що в чисельнику? | Замовлення, створені з кодом, за даними сервера |
-| Що в знаменнику? | Усі створені замовлення за той самий період і платформу |
-| Який період? | Дні акції за київським часом |
-| Що виключаємо? | Тестові замовлення, скасовані протягом 10 хвилин |
-| Джерело даних | Сервер для замовлень, клієнтські події лише для кроків до замовлення |
-| Як ріжемо? | Платформа, версія застосунку, нові й постійні покупці |
+| What is in the numerator? | Orders created with a code, according to the server |
+| What is in the denominator? | All orders created in the same period and on the same platform |
+| Which period? | The promotion days, Kyiv time |
+| What do we exclude? | Test orders, orders cancelled within 10 minutes |
+| Data source | The server for orders, client events only for the steps before the order |
+| How do we slice it? | Platform, app version, new and returning buyers |
 
-Рядок «Джерело даних» важливіший, ніж здається.
-Подія з телефону може загубитися: немає мережі, користувач вимкнув трекінг, застосунок закрили до відправки.
-Тому факти про гроші й замовлення беруть із сервера, а клієнтські події використовують для поведінки до замовлення.
+The "Data source" row matters more than it seems.
+An event from a phone can get lost: no network, the user turned off tracking, the app was closed before sending.
+So facts about money and orders are taken from the server, and client events are used for the behaviour before the order.
 
-## Як ріжуть метрики
+## How metrics are sliced
 
-| Розріз | Чому важливий |
+| Slice | Why it matters |
 |---|---|
-| Платформа | iOS і Android мають різну аудиторію й різні баги |
-| Версія застосунку | Проблема нової версії ховається в середньому, поки більшість на старій |
-| Нові й постійні | Функція може допомагати одним і заважати іншим |
-| Країна й мова | Тексти, валюта, акції відрізняються |
-| Джерело трафіку | Покупці з реклами з кодом поводяться інакше, ніж органічні |
+| Platform | iOS and Android have different audiences and different bugs |
+| App version | A new version's problem hides in the average while most users are on the old one |
+| New and returning | A feature can help some and get in the way of others |
+| Country and language | Texts, currency and promotions differ |
+| Traffic source | Buyers from an ad with a code behave differently from organic ones |
 
-## Типові пастки
+## Common traps
 
-| Пастка | Що відбувається | Як краще |
+| Trap | What happens | Better |
 |---|---|---|
-| Середнє замість медіани | Кілька великих замовлень роблять «середній чек» нереальним | Дивитися медіану й розподіл |
-| Сезонність | Акція у вихідні порівнюється з буднями | Порівнювати ті самі дні тижня або цілі тижні |
-| Сума відношень | Середнє з конверсій платформ не дорівнює загальній конверсії | Рахувати відношення сум |
-| Парадокс Сімпсона | Конверсія виросла на кожній платформі, а загальна впала, бо змінилася частка платформ | Завжди дивитися розрізи |
-| Метрика марнославства | «10 000 застосувань коду» без порівняння | Частка, а не абсолютне число, і порівняння з базою |
-| Ціль після релізу | Будь-яке число можна назвати успіхом | Ціль і guardrail до розробки |
+| Mean instead of median | A few large orders make the "average order value" unrealistic | Look at the median and the distribution |
+| Seasonality | A weekend promotion is compared with weekdays | Compare the same days of the week or whole weeks |
+| Average of ratios | The average of the platforms' conversions is not the overall conversion | Calculate the ratio of sums |
+| Simpson's paradox | Conversion grew on every platform, but the overall one fell because the platform mix changed | Always look at the slices |
+| Vanity metric | "10,000 code applications" with no comparison | A share, not an absolute number, and a comparison with the baseline |
+| Target after the release | Any number can be called a success | The target and the guardrail before development |
 
-## Перевірка метрик функції
+## Checking a feature's metrics
 
-- [ ] Є одна головна метрика, і функція може помітно на неї вплинути
-- [ ] Є хоча б один guardrail для конверсії і один для якості
-- [ ] Для кожної метрики записано чисельник, знаменник, період і джерело
-- [ ] Відомо, які розрізи потрібні: платформа, версія, нові й постійні
-- [ ] Ціль і рівень невдачі погоджено до релізу
-- [ ] Події для всіх метрик є в [плані подій](tracking-plan.md)
+- [ ] There is one main metric, and the feature can visibly move it
+- [ ] There is at least one guardrail for conversion and one for quality
+- [ ] Every metric has a numerator, a denominator, a period and a source written down
+- [ ] It is known which slices are needed: platform, version, new and returning
+- [ ] The target and the failure level are agreed before the release
+- [ ] The events for every metric are in the [tracking plan](tracking-plan.md)

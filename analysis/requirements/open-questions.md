@@ -1,113 +1,115 @@
-# Журнал відкритих питань до бекенду й продукту
+# Log of open questions for the backend and product
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Питання, відповіді й команди вигадані й лише показують підхід.
+**English** · [Українська](open-questions.uk.md)
 
-Будь-яка функція впирається в питання, на які не може відповісти ні аналітик, ні розробник: «що показати, якщо акція ще не почалася?», «чому сервер приймає пароль без цифри, а застосунок ні?».
-Якщо таке питання загубилося в чаті, хтось відповідає на нього сам — здогадкою прямо в коді.
-Здогадка не залишає сліду, тому через пів року її неможливо ні знайти, ні оскаржити.
+> **This is general advice, not the document of a particular project.**
+> The questions, answers and teams are invented and only show the approach.
 
-Журнал — одне місце, де кожне таке питання має номер, власника, статус і відповідь.
+Every feature runs into questions that neither the analyst nor the developer can answer: "what do we show if the promotion has not started yet?", "why does the server accept a password without a digit while the app does not?".
+If such a question gets lost in a chat, someone answers it alone, with a guess right in the code.
+A guess leaves no trace, so half a year later it can be neither found nor challenged.
 
-## Коротко
+The log is one place where every such question has a number, an owner, a status and an answer.
 
-- Питання, на яке може відповісти лише бекенд або продукт, — це стоп, а не привід вигадати поведінку.
-- Кожне питання має ID: `BE-n` для бекенду, `PO-n` для продукту.
-- Перед питанням до бекенду аналітик сам дивиться, як поводиться сервер, і цитує знайдене.
-- Добре питання пропонує варіанти й рекомендацію, тоді на нього можна відповісти одним словом.
-- Відповідь змінює документи: специфікацію, критерії, задачу на борді.
-- Закриті питання не видаляють, а переносять в архів: відповідь потрібна, коли хтось знову спитає «чому так».
+## In short
 
-## Формат питання
+- A question only the backend or product can answer is a stop, not a reason to invent the behaviour.
+- Every question has an ID: `BE-n` for the backend, `PO-n` for product.
+- Before asking the backend, the analyst looks at how the server behaves and quotes what they found.
+- A good question offers options and a recommendation, so it can be answered in one word.
+- An answer changes the documents: the specification, the criteria, the task on the board.
+- Closed questions are not deleted but moved to an archive: the answer is needed when someone asks "why is it like this" again.
 
-Порожній журнал із цим форматом — у [templates/analysis/open-questions.md](../../templates/analysis/open-questions.md).
+## Question format
+
+An empty log in this format is in [templates/analysis/open-questions.md](../../templates/analysis/open-questions.md).
 
 ```markdown
-### BE-2. Чи повертає сервер причину відмови для промокоду?
+### BE-2. Does the server return the rejection reason for a promo code?
 
-**Статус:** відкрите · **Кому:** бекенд · **Блокує:** AC-4…AC-6 на iOS і Android
+**Status:** open · **To:** backend · **Blocks:** AC-4…AC-6 on iOS and Android
 
-**Що бачимо зараз:** на неіснуючий код сервер відповідає `400` з текстом «Bad request», на прострочений — так само.
-Перевірено на staging, запит і відповідь — на скриншоті.
+**What we see now:** for a code that does not exist the server answers `400` with the text "Bad request", and the same for an expired one.
+Checked on staging, the request and the response are in the screenshot.
 
-**Чому це важливо:** покупець має бачити різні тексти для різних причин (AC-4, AC-5, AC-6).
-Із загальної помилки застосунок не може зрозуміти, що саме показати.
+**Why it matters:** the buyer must see different texts for different reasons (AC-4, AC-5, AC-6).
+From a generic error the app cannot tell what exactly to show.
 
-**Варіанти:**
-1. Поле `reason` у відповіді: `not_found`, `expired`, `not_applicable` (рекомендуємо).
-2. Різні HTTP-коди для кожної причини.
-3. Готовий текст для покупця у відповіді.
+**Options:**
+1. A `reason` field in the response: `not_found`, `expired`, `not_applicable` (recommended).
+2. A different HTTP code for each reason.
+3. A ready text for the buyer in the response.
 
-**Рекомендація:** варіант 1.
-Тексти лишаються на клієнтах і перекладаються разом з інтерфейсом, а HTTP-коди не змішують помилки бізнесу з технічними.
+**Recommendation:** option 1.
+The texts stay on the clients and are translated together with the interface, and HTTP codes do not mix business errors with technical ones.
 
-**Відповідь:** —
+**Answer:** —
 ```
 
-| Частина | Навіщо |
+| Part | Why |
 |---|---|
-| **Що бачимо зараз** | Факти, а не припущення: запит, відповідь, код або скриншот. Без них бекенд спершу витратить час, щоб відтворити ситуацію |
-| **Чому це важливо** | Пов'язує питання з правилом чи критерієм, тому зрозуміло, що зламається без відповіді |
-| **Варіанти** | Перетворюють відкрите питання на вибір |
-| **Рекомендація** | Показує, що аналітик подумав; найчастіше відповідь — «так, варіант 1» |
-| **Блокує** | Пояснює пріоритет: питання, яке блокує реліз, відповідають першим |
+| **What we see now** | Facts, not assumptions: a request, a response, code or a screenshot. Without them the backend first spends time reproducing the situation |
+| **Why it matters** | Connects the question to a rule or a criterion, so it is clear what breaks without an answer |
+| **Options** | Turn an open question into a choice |
+| **Recommendation** | Shows that the analyst has thought it through; most often the answer is "yes, option 1" |
+| **Blocks** | Explains the priority: a question that blocks the release is answered first |
 
-## Статуси
+## Statuses
 
-| Статус | Що означає | Хто міняє |
+| Status | What it means | Who changes it |
 |---|---|---|
-| Чернетка | Питання ще уточнюють усередині команди | Аналітик |
-| Відкрите | Надіслано тому, хто відповідає | Аналітик |
-| Є відповідь | Відповідь отримано, документи ще не оновлено | Аналітик |
-| Закрите | Документи й задачі оновлено, питання в архіві | Аналітик |
-| Знято | Питання більше не актуальне, з причиною | Аналітик |
+| Draft | The question is still being refined inside the team | Analyst |
+| Open | Sent to whoever answers | Analyst |
+| Answered | The answer is received, the documents are not updated yet | Analyst |
+| Closed | Documents and tasks are updated, the question is in the archive | Analyst |
+| Withdrawn | The question is no longer relevant, with a reason | Analyst |
 
-Статус «Є відповідь» існує навмисно.
-Відповідь, яку записали в журнал, але не перенесли в специфікацію і критерії, — найчастіша причина, чому розробник робить по-старому.
+The "Answered" status exists on purpose.
+An answer that went into the log but not into the specification and the criteria is the most common reason a developer does it the old way.
 
-## Приклад журналу для промокоду
+## Example log for the promo code
 
-| ID | Питання | Кому | Статус | Відповідь | Що змінилося |
+| ID | Question | To | Status | Answer | What changed |
 |---|---|---|---|---|---|
-| PO-1 | Чи діє знижка на доставку? | Маркетинг | Закрите | Ні | BR-4, [історія змін специфікації](feature-spec.md#10-історія-змін) |
-| PO-2 | Що робити, якщо код закінчився до оформлення? | Маркетинг | Закрите | Показати нову суму й попросити підтвердження | BR-7, AC-11 |
-| PO-3 | Що бачить покупець, якщо акція ще не почалася? | Маркетинг | Відкрите | — | Блокує текст відмови |
-| PO-4 | Чи можна використати один код кілька разів? | Маркетинг | Відкрите | — | Блокує правило на бекенді |
-| BE-1 | Чи враховує сервер регістр літер у коді? | Бекенд | Закрите | Ні, порівнює без регістру й обрізає пробіли | BR-8, AC-3 |
-| BE-2 | Чи повертає сервер причину відмови? | Бекенд | Є відповідь | Додадуть поле `reason` | Оновити [контракт API](api-contract.md) |
+| PO-1 | Does the discount apply to delivery? | Marketing | Closed | No | BR-4, [the specification's change history](feature-spec.md#10-change-history) |
+| PO-2 | What if the code expires before checkout? | Marketing | Closed | Show the new total and ask for confirmation | BR-7, AC-11 |
+| PO-3 | What does the buyer see if the promotion has not started yet? | Marketing | Open | — | Blocks the rejection text |
+| PO-4 | Can one code be used several times? | Marketing | Open | — | Blocks the rule on the backend |
+| BE-1 | Is the server case-sensitive about the code? | Backend | Closed | No, it compares case-insensitively and trims spaces | BR-8, AC-3 |
+| BE-2 | Does the server return the rejection reason? | Backend | Answered | A `reason` field will be added | Update the [API contract](api-contract.md) |
 
-## Як шукати відповідь самому, перш ніж питати
+## How to look for the answer yourself before asking
 
-Частину питань до бекенду можна закрити без бекенду.
-Це економить день очікування і робить питання точнішим, якщо його все ж треба поставити.
+Some questions to the backend can be closed without the backend.
+This saves a day of waiting and makes the question more precise if it still has to be asked.
 
-1. **Документація API:** Swagger або OpenAPI, якщо вона актуальна.
-2. **Сам запит:** надіслати його на тестове оточення й подивитися відповідь (Postman, Proxyman, Charles).
-3. **Код бекенду**, якщо є доступ: валідація полів зазвичай лежить в одному файлі схем, і її можна процитувати.
-4. **Історія задач і PR:** можливо, це питання вже ставили.
+1. **API documentation:** Swagger or OpenAPI, if it is up to date.
+2. **The request itself:** send it to the test environment and look at the response (Postman, Proxyman, Charles).
+3. **The backend code**, if there is access: field validation usually lives in one schema file, and it can be quoted.
+4. **The history of tasks and PRs:** maybe this question has been asked before.
 
-Якщо відповідь знайдено в коді, питання все одно записують, але одразу зі статусом «Є відповідь» і з посиланням на рядок коду.
-Наприклад: «Сервер приймає пароль без цифри, а застосунок вимагає цифру: чи це навмисно?»
-Так розбіжність між клієнтом і сервером стає видимою, а не живе тихо у двох місцях.
+If the answer is found in the code, the question is still recorded, but straight away with the "Answered" status and a link to the line of code.
+For example: "The server accepts a password without a digit, while the app requires one: is this on purpose?"
+This way the mismatch between the client and the server becomes visible instead of living quietly in two places.
 
-## Де вести журнал
+## Where to keep the log
 
-| Варіант | Коли підходить | Ризик |
+| Option | When it fits | Risk |
 |---|---|---|
-| Markdown-файл у репозиторії | Команда працює в Git, питання потрібні поруч із кодом | Продукт і замовник можуть не мати доступу |
-| Спільний документ (Google Docs, Confluence) | Відповідають люди поза розробкою | Історія змін гірша, документ розростається |
-| Issues з лейблом `question` | Питання прив'язані до задач на борді | Питання розсипаються серед задач |
+| A Markdown file in the repository | The team works in Git, the questions are needed next to the code | Product and the customer may have no access |
+| A shared document (Google Docs, Confluence) | People outside development answer | Change history is worse, the document grows |
+| Issues with a `question` label | The questions are tied to tasks on the board | The questions get scattered among the tasks |
 
-Робочий варіант для змішаної команди: **джерело правди — файл у репозиторії**, а спільний документ лише показує відкриті питання для тих, хто відповідає.
-Тоді правило просте: спершу змінюють файл, потім синхронізують документ, і ніколи навпаки.
-У спільному документі тримають лише відкриті питання, без закритих, дат і технічних деталей на кшталт назв гілок: його читають люди, яким вони не потрібні.
+A working option for a mixed team: **the source of truth is a file in the repository**, and the shared document only shows the open questions to those who answer.
+Then the rule is simple: first change the file, then sync the document, never the other way round.
+The shared document holds only open questions, without closed ones, dates or technical details such as branch names: it is read by people who do not need them.
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| Питання в особистому повідомленні | Записати в журнал, у повідомленні дати посилання |
-| «Як має працювати промокод?» | Одне конкретне питання, варіанти й рекомендація |
-| Питання без фактів | Додати запит, відповідь, рядок коду або скриншот |
-| Відповідь записано, але документи не оновлено | Статус «Є відповідь» до оновлення специфікації й критеріїв |
-| Розробник вирішив сам, «бо відповіді довго немає» | Задача чекає в Blocked з посиланням на питання, або рішення записують як тимчасове з номером питання в коді |
+| A question in a private message | Record it in the log, and give a link in the message |
+| "How should the promo code work?" | One concrete question, options and a recommendation |
+| A question without facts | Add a request, a response, a line of code or a screenshot |
+| The answer is recorded, but the documents are not updated | The "Answered" status until the specification and the criteria are updated |
+| The developer decided alone "because the answer is taking too long" | The task waits as Blocked with a link to the question, or the decision is recorded as temporary with the question number in the code |

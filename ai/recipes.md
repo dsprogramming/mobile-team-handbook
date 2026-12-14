@@ -1,43 +1,45 @@
-# Рецепти: готові файли для Claude Code і Codex
+# Recipes: ready files for Claude Code and Codex
 
-> **Це загальні шаблони, а не конфігурація конкретного проєкту.**
-> Назви скриптів, шляхи й правила — приклади; замініть їх своїми.
+**English** · [Українська](recipes.uk.md)
 
-Тут зібрано файли, які можна скопіювати в репозиторій і адаптувати.
-Навіщо кожен із них і як вони працюють разом, пояснено в [статті](README.md).
-Код і коментарі англійською, щоб їх можна було без змін перенести в будь-який проєкт.
+> **These are generic templates, not the configuration of a particular project.**
+> The script names, paths and rules are examples; replace them with your own.
 
-## Зміст
+Here are files you can copy into a repository and adapt.
+Why each of them exists and how they work together is explained in the [article](README.md).
+Code and comments are in English, so they can be moved into any project unchanged.
 
-- [Структура репозиторію](#структура-репозиторію)
+## Contents
+
+- [Repository structure](#repository-structure)
 - [CLAUDE.md](#claudemd)
-- [settings.json: дозволи й хуки](#settingsjson-дозволи-й-хуки)
-- [Хук PreToolUse: охоронець bash-команд](#хук-pretooluse-охоронець-bash-команд)
-- [Хук PostToolUse: lint зміненого файла](#хук-posttooluse-lint-зміненого-файла)
-- [Хук Stop: перевірка з лічильником спроб](#хук-stop-перевірка-з-лічильником-спроб)
-- [Хук SessionStart: стан репозиторію](#хук-sessionstart-стан-репозиторію)
-- [Команда /next-step](#команда-next-step)
-- [Команда /verify](#команда-verify)
-- [Команди /status і /commit-message](#команди-status-і-commit-message)
-- [Субагент-рев'юер](#субагент-ревюер)
-- [Skill: журнал рішень](#skill-журнал-рішень)
-- [Codex: ті самі механізми](#codex-ті-самі-механізми)
-- [Тести для хука](#тести-для-хука)
+- [settings.json: permissions and hooks](#settingsjson-permissions-and-hooks)
+- [PreToolUse hook: a guard for bash commands](#pretooluse-hook-a-guard-for-bash-commands)
+- [PostToolUse hook: lint the changed file](#posttooluse-hook-lint-the-changed-file)
+- [Stop hook: a check with an attempt counter](#stop-hook-a-check-with-an-attempt-counter)
+- [SessionStart hook: the repository state](#sessionstart-hook-the-repository-state)
+- [The /next-step command](#the-next-step-command)
+- [The /verify command](#the-verify-command)
+- [The /status and /commit-message commands](#the-status-and-commit-message-commands)
+- [Reviewer subagent](#reviewer-subagent)
+- [Skill: the decision log](#skill-the-decision-log)
+- [Codex: the same mechanisms](#codex-the-same-mechanisms)
+- [Tests for the hook](#tests-for-the-hook)
 
-## Структура репозиторію
+## Repository structure
 
 ```
 .
-├── CLAUDE.md                     ← правила проєкту, завантажуються щосесії
+├── CLAUDE.md                     ← project rules, loaded every session
 ├── docs/
-│   ├── PLAN.md                   ← кроки з чекбоксами
-│   ├── DECISIONS.md              ← рішення (D-n) і свідомі спрощення (TD-n)
+│   ├── PLAN.md                   ← steps with checkboxes
+│   ├── DECISIONS.md              ← decisions (D-n) and deliberate shortcuts (TD-n)
 │   └── DEFINITION-OF-DONE.md
 ├── scripts/
 │   ├── build.sh  test.sh  check-diff.sh  verify.sh
 └── .claude/
-    ├── settings.json             ← дозволи й хуки, у Git
-    ├── settings.local.json       ← особисті дозволи, НЕ в Git
+    ├── settings.json             ← permissions and hooks, in Git
+    ├── settings.local.json       ← personal permissions, NOT in Git
     ├── hooks/
     │   ├── guard_bash.py  lint_changed_file.sh  check_on_stop.sh  session_context.sh
     ├── commands/
@@ -48,7 +50,7 @@
         └── decision-log/SKILL.md
 ```
 
-Скрипти лежать у `scripts/`, а не в `.claude/`: їх запускають і люди, і CI, і агент.
+The scripts live in `scripts/`, not in `.claude/`: people, CI and the agent all run them.
 
 ## CLAUDE.md
 
@@ -89,10 +91,10 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 - Do one step of the plan, then stop.
 ```
 
-Сам файл англійською, бо його читає модель і люди з будь-якої команди.
-Якщо пояснення займає більше абзацу, воно йде в `docs/`, а в `CLAUDE.md` лишається посилання.
+The file itself is in English, because the model and people from any team read it.
+If an explanation takes more than a paragraph, it goes to `docs/`, and `CLAUDE.md` keeps a link.
 
-## settings.json: дозволи й хуки
+## settings.json: permissions and hooks
 
 `.claude/settings.json`:
 
@@ -171,14 +173,14 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 }
 ```
 
-| Рядок | Навіщо |
+| Line | Why |
 |---|---|
-| `git commit` у deny | Агент друкує команду коміту, а не виконує її |
-| `xcodebuild` в ask, `scripts/test.sh` в allow | Прогони йдуть через скрипт з фіксованим симулятором і логом |
-| `git push` в ask, а не в deny | Іноді людина просить запушити; тоді вона бачить і підтверджує команду |
-| `disableBypassPermissionsMode` | Режим «виконувати все без питань» вимкнено для проєкту |
+| `git commit` in deny | The agent prints the commit command instead of running it |
+| `xcodebuild` in ask, `scripts/test.sh` in allow | Runs go through the script with a fixed simulator and a log |
+| `git push` in ask, not in deny | Sometimes a person asks to push; then they see and confirm the command |
+| `disableBypassPermissionsMode` | The "run everything without asking" mode is turned off for the project |
 
-Для Android-проєкту в deny додають ключі підпису (`*.jks`, `keystore.properties`), а замість `xcodebuild` в ask ставлять `./gradlew`.
+For an Android project, the signing keys (`*.jks`, `keystore.properties`) are added to deny, and `./gradlew` goes into ask instead of `xcodebuild`.
 
 `.gitignore`:
 
@@ -187,10 +189,10 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 .claude/settings.local.json
 ```
 
-## Хук PreToolUse: охоронець bash-команд
+## PreToolUse hook: a guard for bash commands
 
-Дозволи перевіряють початок команди, тому `git status && git commit -m …` або `bash -c 'git commit …'` можуть пройти повз них.
-Хук розбирає всю команду і блокує заборонене в будь-якому місці ланцюжка.
+Permissions check the start of a command, so `git status && git commit -m …` or `bash -c 'git commit …'` can slip past them.
+The hook parses the whole command and blocks what is forbidden anywhere in the chain.
 
 `.claude/hooks/guard_bash.py`:
 
@@ -275,9 +277,9 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
-Відповідь із `permissionDecision: "deny"` блокує команду ще до виконання, а причина повертається агенту, і він може пояснити людині, що зробити замість цього.
+A response with `permissionDecision: "deny"` blocks the command before it runs, and the reason goes back to the agent, so it can tell the person what to do instead.
 
-## Хук PostToolUse: lint зміненого файла
+## PostToolUse hook: lint the changed file
 
 `.claude/hooks/lint_changed_file.sh`:
 
@@ -303,14 +305,14 @@ fi
 exit 0
 ```
 
-Хук не містить власних правил: вони живуть у `.swiftlint.yml`, один набір для людей, агента й CI.
-Для Kotlin той самий хук запускає `ktlint --format` і `ktlint` для файлів `*.kt`.
+The hook has no rules of its own: they live in `.swiftlint.yml`, one set for people, the agent and CI.
+For Kotlin, the same hook runs `ktlint --format` and `ktlint` on `*.kt` files.
 
-## Хук Stop: перевірка з лічильником спроб
+## Stop hook: a check with an attempt counter
 
-Хук на `Stop` запускає перевірку всього проєкту, коли агент вважає роботу завершеною.
-Щоб він не зациклив сесію, хук рахує спроби: після двох невдалих він перестає блокувати й передає проблему людині.
-Простіший варіант — не блокувати вдруге, якщо у вході `stop_hook_active` дорівнює `true`, але тоді агент має лише одну спробу виправити.
+The `Stop` hook runs a check of the whole project when the agent considers the work done.
+So that it does not put the session into a loop, the hook counts attempts: after two failed ones it stops blocking and hands the problem to a person.
+A simpler option is not to block a second time if `stop_hook_active` is `true` in the input, but then the agent has only one attempt to fix things.
 
 `.claude/hooks/check_on_stop.sh`:
 
@@ -356,10 +358,10 @@ fi
 exit 2
 ```
 
-Дорогі перевірки (збирання, усі тести) сюди не ставлять: хук на `Stop` спрацьовує в кінці кожного ходу.
-Їх запускає `/verify`, коли крок справді завершено.
+Expensive checks (the build, all the tests) do not go here: the `Stop` hook fires at the end of every turn.
+`/verify` runs them when a step is really finished.
 
-## Хук SessionStart: стан репозиторію
+## SessionStart hook: the repository state
 
 `.claude/hooks/session_context.sh`:
 
@@ -378,7 +380,7 @@ git log --oneline -5 2>/dev/null | sed 's/^/    /'
 echo "- next work: /next-step takes the first unchecked item of docs/PLAN.md"
 ```
 
-## Команда /next-step
+## The /next-step command
 
 `.claude/commands/next-step.md`:
 
@@ -406,7 +408,7 @@ Follow the steps in order and skip none, even when the item looks trivial.
 10. **Stop.** Do not start the next item in the same run.
 ```
 
-## Команда /verify
+## The /verify command
 
 `.claude/commands/verify.md`:
 
@@ -430,9 +432,9 @@ Run in order and stop at the first hard failure, fixing it before going on:
 Report as a short table: step, result, numbers, and what was not checked and why.
 ```
 
-Обмеження `allowed-tools` у команді означає, що `/verify` не може випадково щось закомітити чи запушити, навіть якщо модель вирішить «заодно».
+The `allowed-tools` limit in the command means `/verify` cannot accidentally commit or push anything, even if the model decides to do it "while it is at it".
 
-## Команди /status і /commit-message
+## The /status and /commit-message commands
 
 `.claude/commands/status.md`:
 
@@ -464,12 +466,12 @@ One `-m` with an ANSI-C quoted string; escape `'` as `\'`.
 No heredoc, no `-F <file>`, no Co-Authored-By or AI attribution lines.
 ```
 
-**Чому `-m $'…'`, а не heredoc.**
-Термінал, у який людина вставляє команду, часто додає відступи до кожного рядка.
-Тоді завершальний рядок heredoc уже не стоїть на початку рядка, і shell мовчки чекає продовження: це виглядає як завислий термінал, а не як помилка.
-Рядок у `$'…'` з `\n` вставляється як одна команда і завжди працює.
+**Why `-m $'…'` and not a heredoc.**
+The terminal a person pastes the command into often adds indentation to every line.
+Then the heredoc's closing line no longer stands at the start of a line, and the shell silently waits for more input: it looks like a frozen terminal, not like an error.
+A string in `$'…'` with `\n` is pasted as one command and always works.
 
-## Субагент-рев'юер
+## Reviewer subagent
 
 `.claude/agents/reviewer.md`:
 
@@ -500,10 +502,10 @@ Report:
 Then list what you did not check and why.
 ```
 
-`tools` без `Edit` і `Write` — технічна заборона, а не прохання.
-`Bash` лишається, щоб рев'юер міг запускати перевірки; заборону на коміт тримають дозволи й хук.
+`tools` without `Edit` and `Write` is a technical prohibition, not a request.
+`Bash` stays so the reviewer can run checks; the ban on committing is held by the permissions and the hook.
 
-## Skill: журнал рішень
+## Skill: the decision log
 
 `.claude/skills/decision-log/SKILL.md`:
 
@@ -543,9 +545,9 @@ So this skill runs before the code.
 3. Reference the number in the code comment or the PR where the decision shows.
 ````
 
-## Codex: ті самі механізми
+## Codex: the same mechanisms
 
-`AGENTS.md` у корені — те саме, що `CLAUDE.md`, і будується за тим самим [шаблоном](#claudemd).
+`AGENTS.md` in the root is the same as `CLAUDE.md` and is built from the same [template](#claudemd).
 
 `.codex/config.toml`:
 
@@ -588,7 +590,7 @@ prefix_rule(
 )
 ```
 
-Перевірити правило без виконання команди:
+Check a rule without running the command:
 
 ```bash
 codex execpolicy check --rules .codex/rules/project.rules git commit -m "test"
@@ -608,13 +610,13 @@ If no material issue is found, say so and list what you reviewed.
 """
 ```
 
-Тут заборону на запис тримає `sandbox_mode = "read-only"`, а не перелік інструментів.
-Синтаксис файлів Codex змінюється швидше, ніж принципи; перед копіюванням звірте його з актуальною документацією Codex.
+Here the ban on writing is held by `sandbox_mode = "read-only"`, not by a list of tools.
+The syntax of Codex files changes faster than the principles; before copying, check it against the current Codex documentation.
 
-## Тести для хука
+## Tests for the hook
 
-Хук, який ніхто не перевіряв, може мовчки пропускати саме те, що мав блокувати.
-Мінімальний тест запускає хук із підготовленим входом і перевіряє рішення.
+A hook nobody has checked can silently let through exactly what it was meant to block.
+A minimal test runs the hook with a prepared input and checks the decision.
 
 `tests/test_guard_bash.py`:
 
@@ -672,4 +674,4 @@ if __name__ == "__main__":
 python3 -m unittest tests/test_guard_bash.py
 ```
 
-Третій тест так само важливий, як перші два: хук, який блокує `grep "git commit"`, заважає працювати, і його швидко вимикають.
+The third test matters as much as the first two: a hook that blocks `grep "git commit"` gets in the way of work, and it is quickly turned off.

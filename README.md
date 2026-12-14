@@ -1,14 +1,18 @@
 <div align="center">
 
+[![🇺🇦 Читати українською](https://img.shields.io/badge/%F0%9F%87%BA%F0%9F%87%A6%20%D0%A7%D0%B8%D1%82%D0%B0%D1%82%D0%B8-%D1%83%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%BE%D1%8E-FFD500?style=for-the-badge&labelColor=0057B7)](README.uk.md)
+
+### 🇬🇧 **English** · [🇺🇦 Українська](README.uk.md)
+
 # 📚 Mobile Team Handbook
 
-### Процес, вимоги, аналітика, QA, автотести й AI-агенти для мобільної команди — з прикладами, шаблонами й скриптами, які перевіряють себе
+### Process, requirements, analytics, QA, automated tests and AI agents for a mobile team — with examples, templates and scripts that check themselves
 
 [![Checks](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml/badge.svg)](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%20%2B%20Android-1575F9)](#-що-охоплює)
-[![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-що-охоплює)
-[![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-що-охоплює)
-[![Documents](https://img.shields.io/badge/documents-21-informational)](#-документи)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%2B%20Android-1575F9)](#-what-it-covers)
+[![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-what-it-covers)
+[![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-what-it-covers)
+[![Documents](https://img.shields.io/badge/documents-21-informational)](#-documents)
 [![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](testing/README.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](testing/README.md)
 [![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](testing/README.md)
@@ -16,126 +20,133 @@
 [![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](process/board-and-workflow.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](ai/README.md)
 [![Codex](https://img.shields.io/badge/Codex%20CLI-rules%20%C2%B7%20agents-412991)](ai/README.md)
-[![Language](https://img.shields.io/badge/language-Ukrainian%20%28English%20soon%29-FFD500)](#-документи)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-стек-і-версії)
+[![Language](https://img.shields.io/badge/language-English%20%C2%B7%20%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0-FFD500)](#-documents)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-stack-and-versions)
 [![License](https://img.shields.io/badge/license-noncommercial-black)](LICENSE)
 
 </div>
 
-Довідник мобільної команди: як вести борди й задачі, писати вимоги й рахувати метрики, заводити баги, писати автотести для iOS і Android і працювати з AI-агентами так, щоб правила трималися не на пам'яті, а на перевірках.
+A handbook for a mobile team: how to run boards and tasks, write requirements and measure metrics, file bugs, write automated tests for iOS and Android, and work with AI agents so that the rules rest on checks rather than on memory.
 
 > [!NOTE]
-> **📱 Створено для мобільних команд iOS і Android — 🌐 але підходить для будь-якої платформи.**
-> Процес, борди, вимоги, аналітика, баг-репорти й робота з AI-агентами однаково працюють для вебу, бекенду й десктопу.
-> Суто мобільні тут лише автотести, скрипти для iOS і розділ про мобільні вимоги; де платформи відрізняються, це сказано окремо.
+> **📱 Built for iOS and Android teams — 🌐 but fits any platform.**
+> Process, boards, requirements, analytics, bug reports and work with AI agents apply equally to web, backend and desktop.
+> Only the automated tests, the iOS scripts and the chapter on mobile requirements are mobile-specific; where platforms differ, the text says so.
+
+> [!TIP]
+> **🌱 A living handbook: it is constantly being extended and improved.**
+> New chapters, examples and scripts are added as they prove themselves in real projects, and existing ones are refined.
+> Watch or star the repository to follow the changes.
 
 ---
 
-## 📑 Зміст
+## 📑 Contents
 
-- [🧭 Що охоплює](#-що-охоплює)
-- [⚠️ Що це і чим це не є](#-що-це-і-чим-це-не-є)
-- [📚 Документи](#-документи)
-- [🚦 З чого почати](#-з-чого-почати)
-- [🔗 Пов'язані проєкти](#-повязані-проєкти)
-- [🗂️ Структура](#-структура)
-- [✅ Перевірки](#-перевірки)
-- [📦 Стек і версії](#-стек-і-версії)
-- [📄 Ліцензія](#-ліцензія)
+- [🧭 What it covers](#-what-it-covers)
+- [⚠️ What this is and what it is not](#-what-this-is-and-what-it-is-not)
+- [📚 Documents](#-documents)
+- [🚦 Where to start](#-where-to-start)
+- [🔗 Related projects](#-related-projects)
+- [🗂️ Structure](#-structure)
+- [✅ Checks](#-checks)
+- [📦 Stack and versions](#-stack-and-versions)
+- [📄 License](#-license)
 
 ---
 
-## 🧭 Що охоплює
+## 🧭 What it covers
 
-| | Сфера | Що всередині |
+| | Area | What is inside |
 |---|---|---|
-| 🗂️ | **Процес** | Борди й статуси для кількох команд, перехід з Trello, ланцюжки PR |
-| 📋 | **Аналіз вимог** | Специфікація, User Story і Use Case, журнал відкритих питань, контракт API, мобільні вимоги |
-| 📊 | **Продуктова аналітика** | Метрики, план подій, воронки й дашборди, A/B-тести |
-| 🐞 | **QA** | Баг-репорти і заведення багів з одного файлу однією командою |
-| 🧪 | **Автотести** | UI- та E2E-тести для iOS і Android, моки, CI |
-| 🤖 | **AI-асистована розробка** | Claude Code і Codex: правила, хуки, рев'юери й готові рецепти |
-| 🛠️ | **Інструменти й шаблони** | Скрипти для борди, iOS і Git; шаблони issue, PR і документів аналізу |
+| 🗂️ | **Process** | Boards and statuses for several teams, moving from Trello, stacked pull requests |
+| 📋 | **Requirements analysis** | Feature specification, User Story and Use Case, open questions log, API contract, mobile requirements |
+| 📊 | **Product analytics** | Metrics, tracking plan, funnels and dashboards, A/B tests |
+| 🐞 | **QA** | Bug reports, and filing every bug from one file with one command |
+| 🧪 | **Automated tests** | UI and E2E tests for iOS and Android, mocks, CI |
+| 🤖 | **AI-assisted development** | Claude Code and Codex: rules, hooks, reviewers and ready-made recipes |
+| 🛠️ | **Tools and templates** | Scripts for the board, iOS and Git; templates for issues, PRs and analysis documents |
 
 ---
 
-## ⚠️ Що це і чим це не є
+## ⚠️ What this is and what it is not
 
-**Це загальні поради, а не документація конкретного проєкту.**
-Тут немає назв компаній, репозиторіїв, людей чи коду з закритих проєктів: усі приклади вигадані й лише показують підхід.
+**It is general advice, not the documentation of a particular project.**
+There are no names of companies, repositories, people or code from closed projects: every example is invented and only shows the approach.
 
-**Це не набір теорії.**
-Кожна порада має приклад, шаблон або скрипт, який можна скопіювати, а скрипти й рецепти для AI-агентів перевіряються в CI.
+**It is not a collection of theory.**
+Every piece of advice comes with an example, a template or a script you can copy, and the scripts and the recipes for AI agents are tested in CI.
 
-**Одна функція через увесь довідник.**
-Більшість розділів ідуть за однією вигаданою функцією — промокодом у кошику.
-Її можна простежити від epic на борді через вимоги, контракт API й критерії для QA до баг-репорту, дашборда й A/B-тесту, і кожен документ посилається на сусідні кроки.
+**One feature runs through the whole handbook.**
+Most chapters follow one invented feature — a promo code in the cart.
+You can trace it from the epic on the board through the requirements, the API contract and the acceptance criteria for QA to the bug report, the dashboard and the A/B test, and every document links to the neighbouring steps.
 
 ---
 
-## 📚 Документи
+## 📚 Documents
 
-| Розділ | Документ | Для кого |
+| Area | Document | For whom |
 |---|---|---|
-| Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Команди на Trello, тімліди |
-| Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
-| Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](process/stacked-prs.md) | Розробники, тімліди |
-| QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](process/qa-bug-reports.md) | QA, тімліди |
-| Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](analysis/README.md) | Аналітики, PO, тімліди |
-| Аналіз | [Специфікація функції: приклад на промокоді](analysis/requirements/feature-spec.md) | Аналітики, PO |
-| Аналіз | [User Story і Use Case: приклад на промокоді](analysis/requirements/user-story-and-use-case.md) | Аналітики, PO, тімліди, QA |
-| Аналіз | [Журнал відкритих питань до бекенду й продукту](analysis/requirements/open-questions.md) | Аналітики, PO, розробники |
-| Аналіз | [Контракт API з погляду аналітика](analysis/requirements/api-contract.md) | Аналітики, розробники, Backend |
-| Аналіз | [Мобільні вимоги: що відрізняє застосунок від сайту](analysis/requirements/mobile-requirements.md) | Аналітики, розробники, QA |
-| Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](analysis/analytics/metrics.md) | Аналітики, PO, тімліди |
-| Аналітика | [План подій: що надсилає застосунок і як це перевірити](analysis/analytics/tracking-plan.md) | Аналітики, розробники, QA |
-| Аналітика | [Воронки, когорти й дашборд після релізу](analysis/analytics/funnels-and-dashboards.md) | Аналітики, PO, тімліди |
-| Аналітика | [A/B-тести в мобільному застосунку](analysis/analytics/ab-testing.md) | Аналітики, PO, розробники |
-| Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
-| Тести | [Рецепти: готові конфігурації та скрипти для тестів](testing/recipes.md) | Розробники, QA |
-| AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](ai/README.md) | Розробники, тімліди |
-| AI | [Рецепти: готові файли для Claude Code і Codex](ai/recipes.md) | Розробники, хто налаштовує репозиторій |
-| Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
-| Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.md) | iOS-розробники, тімліди, хто налаштовує CI |
-| Шаблони | [Шаблони issue, PR і документів аналізу](templates/README.md) | Усі, хто налаштовує репозиторій; аналітики |
+| Process | [Moving a team from Trello to GitHub Projects](process/trello-to-github.md) | Teams on Trello, team leads |
+| Process | [Running boards for several teams: the full process](process/board-and-workflow.md) | Developers, team leads, QA |
+| Process | [Stacked pull requests: building on changes that are still in review](process/stacked-prs.md) | Developers, team leads |
+| QA | [Bug reports: how to write them and how to file a whole regression run with one command](process/qa-bug-reports.md) | QA, team leads |
+| Requirements & analytics | [Requirements analysis and product analytics: overview](analysis/README.md) | Analysts, PO, team leads |
+| Requirements | [Feature specification: the promo code example](analysis/requirements/feature-spec.md) | Analysts, PO |
+| Requirements | [User Story and Use Case: the promo code example](analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
+| Requirements | [Log of open questions for the backend and product](analysis/requirements/open-questions.md) | Analysts, PO, developers |
+| Requirements | [The API contract from the analyst's point of view](analysis/requirements/api-contract.md) | Analysts, developers, backend |
+| Requirements | [Mobile requirements: what sets an app apart from a website](analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
+| Product analytics | [Mobile app metrics: from North Star to guardrail](analysis/analytics/metrics.md) | Analysts, PO, team leads |
+| Product analytics | [Tracking plan: what the app sends and how to verify it](analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
+| Product analytics | [Funnels, cohorts and the dashboard after the release](analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
+| Product analytics | [A/B tests in a mobile app](analysis/analytics/ab-testing.md) | Analysts, PO, developers |
+| Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](testing/README.md) | Developers, QA, backend |
+| Tests | [Recipes: ready-made test configurations and scripts](testing/recipes.md) | Developers, QA |
+| AI | [AI-assisted development: Claude Code and Codex in a mobile project](ai/README.md) | Developers, team leads |
+| AI | [Recipes: ready-made files for Claude Code and Codex](ai/recipes.md) | Developers who set up the repository |
+| Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
+| Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
+| Templates | [Templates for issues, PRs and analysis documents](templates/README.md) | Everyone who sets up a repository; analysts |
 
 ---
 
-## 🚦 З чого почати
+## 🚦 Where to start
 
-- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md), [ланцюжки PR](process/stacked-prs.md), [контракт API](analysis/requirements/api-contract.md), [тести](testing/README.md) і [AI-асистована розробка](ai/README.md).
-- **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
-- **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
-- **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
+- **Developer:** the section "Working on tasks" in [trello-to-github.md](process/trello-to-github.md), then the naming rules in [board-and-workflow.md](process/board-and-workflow.md), [stacked pull requests](process/stacked-prs.md), [the API contract](analysis/requirements/api-contract.md), [tests](testing/README.md) and [AI-assisted development](ai/README.md).
+- **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](process/board-and-workflow.md).
+- **Analyst or PO:** the overview [analysis/README.md](analysis/README.md), then [the specification](analysis/requirements/feature-spec.md), [User Story and Use Case](analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](process/board-and-workflow.md).
+- **Team lead:** all of [board-and-workflow.md](process/board-and-workflow.md), especially roles, rituals, WIP limits and the recommendation on Jira, GitLab or GitHub; then [AI-assisted development](ai/README.md) if the team works with AI agents.
 
 ---
 
-## 🔗 Пов'язані проєкти
+## 🔗 Related projects
 
-Публічні проєкти автора, де підходи з довідника працюють у реальному коді:
+The author's public projects, where the approaches from the handbook work in real code:
 
-| Проєкт | Що показує |
+| Project | What it shows |
 |---|---|
-| [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом однією командою |
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
-| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Специфікація, доменна модель, журнал рішень і перевірка Definition of Done субагентом |
-| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
-| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди |
+| [spec-to-project](https://github.com/dsprogramming/spec-to-project) | A Markdown specification becomes a built Xcode or Android project with one command |
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code with hooks, reviewers and an architecture guard with `--self-test` |
+| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | A specification, a domain model, a decision log and a Definition of Done check by a subagent |
+| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | The same setup for Codex CLI, with tests for its hooks and rules |
+| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Bugs from one Markdown file are filed on GitHub with one command, with board fields |
 
 ---
 
-## 🗂️ Структура
+## 🗂️ Structure
 
 ```
 mobile-team-handbook/
-├── README.md
+├── README.md              ← in English; every document has a Ukrainian pair foo.uk.md next to it
+├── README.uk.md
+├── TERMINOLOGY.md         ← translation rules and a glossary of terms in English and Ukrainian
 ├── process/
 │   ├── trello-to-github.md
 │   ├── board-and-workflow.md
-│   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
-│   └── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
+│   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
+│   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
 ├── analysis/
-│   ├── README.md          ← огляд: аналіз вимог і продуктова аналітика, шлях однієї функції
+│   ├── README.md          ← overview: requirements analysis and product analytics, the path of one feature
 │   ├── requirements/
 │   │   ├── feature-spec.md
 │   │   ├── user-story-and-use-case.md
@@ -148,11 +159,11 @@ mobile-team-handbook/
 │       ├── funnels-and-dashboards.md
 │       └── ab-testing.md
 ├── ai/
-│   ├── README.md          ← стаття: Claude Code і Codex, шість механізмів, робочий цикл, перевірки
-│   └── recipes.md         ← готові файли: CLAUDE.md, settings.json, хуки, команди, рев'юер, Codex
+│   ├── README.md          ← article: Claude Code and Codex, six mechanisms, the work loop, checks
+│   └── recipes.md         ← ready-made files: CLAUDE.md, settings.json, hooks, commands, reviewer, Codex
 ├── testing/
-│   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
-│   └── recipes.md         ← готові конфігурації та скрипти
+│   ├── README.md          ← article: tools, mocks, CI, recommendation
+│   └── recipes.md         ← ready-made configurations and scripts
 ├── tools/
 │   ├── board/
 │   │   ├── README.md
@@ -163,8 +174,8 @@ mobile-team-handbook/
 │   │   ├── example-backlog.md
 │   │   └── example-bugs.md
 │   ├── git/
-│   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, порядок злиття
-│   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
+│   │   └── chain.py       ← the chain of open PRs, its tip, the merge order
+│   └── ios/               ← build, tests, rules on added lines, layer boundaries, verify
 │       ├── README.md
 │       ├── config.example.sh  common.sh  simulator.sh
 │       ├── build.sh  classify-warnings.sh  test.sh
@@ -179,47 +190,50 @@ mobile-team-handbook/
 │   │   ├── bug.yml
 │   │   ├── feature.yml
 │   │   └── config.yml
-│   └── analysis/          ← специфікація, журнал питань, план подій, картка A/B-тесту
+│   └── analysis/          ← specification, questions log, tracking plan, A/B test card
 │       ├── feature-spec.md
 │       ├── open-questions.md
 │       ├── tracking-plan.md
 │       └── ab-test.md
-├── ci/                    ← перевірки самого довідника: посилання, самотести скриптів, рецепти
+├── ci/                    ← checks of the handbook itself: links, script self-tests, recipes
 │   ├── README.md
 │   ├── run-all.sh
 │   ├── check_links.py
-│   └── check_recipes.py
+│   ├── check_recipes.py
+│   ├── check_sentences.py
+│   └── check_translations.py
 └── .github/workflows/checks.yml
 ```
 
 ---
 
-## ✅ Перевірки
+## ✅ Checks
 
-Довідник перевіряє себе так само, як радить командам: `ci/run-all.sh` локально і в CI на кожен PR.
-Посилання й якорі, синтаксис і самотести всіх скриптів, а також файли з [рецептів для AI-агентів](ai/recipes.md), які збираються в тимчасовий проєкт і запускаються.
-Деталі — у [ci/README.md](ci/README.md).
+The handbook checks itself the way it advises teams to: `ci/run-all.sh` locally and in CI on every PR.
+Links and anchors, one sentence per line, English and Ukrainian document pairs, syntax and self-tests of every script, and the files from the [recipes for AI agents](ai/recipes.md), which are assembled into a temporary project and run.
+Details are in [ci/README.md](ci/README.md).
 
 ---
 
-## 📦 Стек і версії
+## 📦 Stack and versions
 
-| Що | Вибір |
+| Item | Choice |
 |---|---|
-| Борди | GitHub Projects; є порівняння з Jira, GitLab і Trello |
-| iOS-тести | XCUITest для UI, Swift Testing і XCTest для юніт-тестів |
-| Android-тести | Compose UI Test і Espresso |
-| Крос-платформні E2E | Maestro як рекомендований вибір, Appium як альтернатива; WireMock для моків мережі |
-| Xcode | 27.2, на ньому перевірено [скрипти для iOS](tools/ios/README.md) на реальному проєкті |
-| Shell | bash 3.2, який є в macOS; `shellcheck` без попереджень |
-| Python | 3.11+, **лише стандартна бібліотека** — жодного стороннього пакета |
-| GitHub | `gh` CLI для скриптів борди й ланцюжка PR |
-| AI-агенти | Claude Code (CLAUDE.md, хуки, навички, субагенти) і Codex CLI (AGENTS.md, правила, агенти) |
-| CI | GitHub Actions на Ubuntu, [один скрипт](ci/run-all.sh) локально і в CI |
-| Залежності | немає |
+| Boards | GitHub Projects, with a comparison to Jira, GitLab and Trello |
+| iOS tests | XCUITest for UI, Swift Testing and XCTest for unit tests |
+| Android tests | Compose UI Test and Espresso |
+| Cross-platform E2E | Maestro as the recommended choice, Appium as the alternative; WireMock for network mocks |
+| Xcode | 27.2, on which the [iOS scripts](tools/ios/README.md) were verified on a real project |
+| Shell | bash 3.2 as shipped with macOS; `shellcheck` with no warnings |
+| Python | 3.11+, **standard library only** — no third-party package |
+| GitHub | `gh` CLI for the board scripts and the PR chain |
+| AI agents | Claude Code (CLAUDE.md, hooks, skills, subagents) and Codex CLI (AGENTS.md, rules, agents) |
+| CI | GitHub Actions on Ubuntu, [one script](ci/run-all.sh) locally and in CI |
+| Languages | English and Ukrainian, with a language switcher in every document and a [glossary of terms](TERMINOLOGY.md) |
+| Dependencies | none |
 
 ---
 
-## 📄 Ліцензія
+## 📄 License
 
-[Некомерційна ліцензія](LICENSE) © 2026 Oleksandr Abakumov
+[Noncommercial license](LICENSE) © 2026 Oleksandr Abakumov

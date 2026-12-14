@@ -1,147 +1,149 @@
-# Мобільні вимоги: що відрізняє застосунок від сайту
+# Mobile requirements: what sets an app apart from a website
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Приклади вигадані й лише показують підхід.
+**English** · [Українська](mobile-requirements.uk.md)
 
-Вимоги, написані для сайту, в мобільному застосунку майже завжди неповні.
-Застосунок працює без мережі, його згортають посеред оплати, він просить дозволи, проходить рев'ю в сторі й місяцями живе в старих версіях на телефонах покупців.
-Ніхто з цього не потрапить у вимоги, якщо аналітик не спитає.
+> **This is general advice, not the document of a particular project.**
+> The examples are invented and only show the approach.
 
-Документ — чек-лист питань, які варто поставити до кожної мобільної функції.
-Приклад відповідей — для промокоду з [User Story і Use Case](user-story-and-use-case.md).
+Requirements written for a website are almost always incomplete for a mobile app.
+An app works without a network, gets sent to the background in the middle of a payment, asks for permissions, goes through store review and lives for months in old versions on buyers' phones.
+None of this gets into the requirements unless the analyst asks.
 
-## Коротко
+This document is a checklist of questions worth asking about every mobile feature.
+The example answers are for the promo code from [User Story and Use Case](user-story-and-use-case.md).
 
-- Мережа в застосунку — не норма, а один зі станів: її може не бути, вона може бути повільною або зникнути посеред запиту.
-- Покупець може згорнути застосунок на будь-якому кроці, і система може закрити його у фоні.
-- Реліз застосунку не миттєвий: рев'ю в сторі, поступове розгортання, а старі версії живуть місяцями.
-- Тому все, що треба вмикати й вимикати швидко, робиться через feature flag або налаштування з сервера.
-- Стори мають власні правила, і порушення означає відмову в публікації, а не баг.
-- Приватність і згода на аналітику — вимога, а не технічна деталь.
+## In short
 
-## Мережа й офлайн
+- In an app, the network is not the norm but one of the states: it can be missing, slow, or disappear in the middle of a request.
+- The buyer can send the app to the background at any step, and the system can close it there.
+- An app release is not instant: store review, a staged rollout, and old versions that live for months.
+- So everything that has to be switched on and off quickly goes through a feature flag or a setting from the server.
+- The stores have their own rules, and breaking them means a rejected submission, not a bug.
+- Privacy and consent to analytics are a requirement, not a technical detail.
 
-| Питання | Приклад для промокоду |
+## Network and offline
+
+| Question | Example for the promo code |
 |---|---|
-| Що бачить користувач без мережі? | Поле активне, після натискання — «Немає з'єднання», код лишається в полі |
-| Що з повільною мережею? | Індикатор завантаження, кнопка неактивна, повторне натискання не надсилає другий запит |
-| Що, якщо мережа зникла посеред запиту? | Як технічна помилка (AC-12): сума не змінюється, можна повторити |
-| Чи треба щось зберігати локально? | Ні: код перевіряє сервер, кешувати знижку не можна (BR-1) |
-| Що, якщо дані на сервері змінилися, поки застосунок був офлайн? | Повторна перевірка при оформленні (BR-7) |
+| What does the user see without a network? | The field is active; after tapping, "No connection", and the code stays in the field |
+| What about a slow network? | A loading indicator, the button is disabled, tapping again does not send a second request |
+| What if the network disappears in the middle of a request? | Like a technical error (AC-12): the total does not change, it can be retried |
+| Does anything have to be stored locally? | No: the server checks the code, and the discount must not be cached (BR-1) |
+| What if the data on the server changed while the app was offline? | A recheck at checkout (BR-7) |
 
-## Життєвий цикл застосунку
+## App lifecycle
 
-| Питання | Приклад для промокоду |
+| Question | Example for the promo code |
 |---|---|
-| Що буде, якщо користувач згорне застосунок посеред дії? | Після повернення код і знижка на місці, якщо акція ще діє |
-| Що, якщо система закрила застосунок у фоні? | Кошик відновлюється з сервера разом із застосованим кодом |
-| Що, якщо користувач повернувся через добу? | Кошик перевіряється заново; прострочений код знімається з поясненням |
-| Що з дзвінком або сповіщенням посеред оплати? | Оплата не дублюється; стан оформлення відновлюється |
+| What happens if the user sends the app to the background in the middle of an action? | After coming back, the code and the discount are in place if the promotion is still on |
+| What if the system closed the app in the background? | The cart is restored from the server together with the applied code |
+| What if the user comes back a day later? | The cart is checked again; an expired code is removed with an explanation |
+| What about a call or a notification in the middle of a payment? | The payment is not duplicated; the checkout state is restored |
 
-## Дозволи операційної системи
+## Operating system permissions
 
-| Питання | Що вирішити |
+| Question | What to decide |
 |---|---|
-| Які дозволи потрібні: камера, геолокація, сповіщення, контакти, трекінг? | Для кожного — навіщо він функції |
-| Коли саме просити? | У момент, коли користувач розуміє навіщо, а не на першому екрані |
-| Що, якщо користувач відмовив? | Функція працює без дозволу або пояснює, як увімкнути в налаштуваннях |
-| Який текст у системному запиті? | Пояснення користі; на iOS без нього застосунок не пройде рев'ю |
+| Which permissions are needed: camera, location, notifications, contacts, tracking? | For each one, why the feature needs it |
+| When exactly to ask? | At the moment the user understands why, not on the first screen |
+| What if the user refused? | The feature works without the permission or explains how to enable it in the settings |
+| What text goes into the system prompt? | An explanation of the benefit; on iOS the app will not pass review without it |
 
-Промокоду дозволи не потрібні.
-Якби код можна було сканувати камерою з листівки, з'явився б дозвіл на камеру і сценарій «доступ заборонено → ввести код вручну».
+The promo code needs no permissions.
+If the code could be scanned from a postcard with the camera, a camera permission would appear, together with the scenario "access denied → enter the code by hand".
 
-## Push-сповіщення
+## Push notifications
 
-| Питання | Що вирішити |
+| Question | What to decide |
 |---|---|
-| Хто, кому і коли надсилає? | Тригер, сегмент, частота, тихі години |
-| Куди веде натискання? | Конкретний екран, а не головна сторінка |
-| Що, якщо екран вимагає входу, а користувач вийшов? | Вхід, потім той самий екран |
-| Що, якщо сповіщення застаріло? | «Акцію завершено» замість порожнього або зламаного екрана |
-| Чи є згода на маркетингові сповіщення? | Окремо від сервісних, з можливістю відписатися |
+| Who sends what to whom and when? | Trigger, segment, frequency, quiet hours |
+| Where does tapping lead? | A specific screen, not the home page |
+| What if the screen requires signing in and the user has signed out? | Sign in, then the same screen |
+| What if the notification is out of date? | "The promotion has ended" instead of an empty or broken screen |
+| Is there consent to marketing notifications? | Separate from service ones, with a way to unsubscribe |
 
 ## Deep links
 
-| Питання | Що вирішити |
+| Question | What to decide |
 |---|---|
-| Які посилання відкривають застосунок, а не сайт? | Список шляхів і екранів |
-| Що, якщо застосунок не встановлено? | Сайт або сторінка в сторі |
-| Що, якщо посилання веде на неіснуючий або недоступний об'єкт? | Зрозуміле повідомлення, не порожній екран |
-| Які параметри передаються, і чи можна їм довіряти? | Будь-який параметр з посилання перевіряє сервер |
+| Which links open the app instead of the website? | A list of paths and screens |
+| What if the app is not installed? | The website or the store page |
+| What if the link leads to an object that does not exist or is unavailable? | A clear message, not an empty screen |
+| Which parameters are passed, and can they be trusted? | The server checks every parameter from a link |
 
-Код із посилання для промокоду [винесено за межі першої версії](feature-spec.md#4-межі) саме через ці питання.
+A code from a link was [kept out of the first version](feature-spec.md#4-scope) of the promo code precisely because of these questions.
 
-## Версії й оновлення
+## Versions and updates
 
-| Питання | Що вирішити |
+| Question | What to decide |
 |---|---|
-| З якої версії доступна функція? | Мінімальна версія застосунку й ОС |
-| Що бачать старі версії? | Нічого, загальний текст або прохання оновитися |
-| Чи треба примусово оновити застосунок? | Лише якщо стара версія шкодить: неправильні гроші, безпека, зламаний контракт API |
-| Чи можна вимкнути функцію без релізу? | Feature flag або налаштування з сервера |
-| Як розгортати? | Поступово: частина користувачів, моніторинг крашів і метрик, потім усі |
-| Скільки часу займає реліз? | Рев'ю в сторі триває від кількох годин до кількох днів; закладайте це в план |
+| From which version is the feature available? | The minimum app and OS version |
+| What do old versions see? | Nothing, a generic text, or a request to update |
+| Does the app have to be force-updated? | Only if the old version does harm: wrong money, security, a broken API contract |
+| Can the feature be switched off without a release? | A feature flag or a setting from the server |
+| How to roll it out? | Gradually: part of the users, watching crashes and metrics, then everyone |
+| How long does a release take? | Store review takes from a few hours to a few days; plan for it |
 
-**Примусове оновлення** — найдорожчий інструмент: користувач не може користуватися застосунком, поки не оновиться, і частина просто його видаляє.
-Для промокоду воно не потрібне: старі версії не показують поля, але й нічого не ламають, тому [ризик у специфікації](feature-spec.md#6-залежності-й-ризики) закрито без нього.
+**A forced update** is the most expensive tool: the user cannot use the app until they update, and some simply delete it.
+The promo code does not need one: old versions do not show the field, but they break nothing either, so the [risk in the specification](feature-spec.md#6-dependencies-and-risks) is covered without it.
 
-**Feature flag** — обов'язкова вимога для будь-якої функції з грошима.
-Якщо після релізу знайдеться помилка в знижці, вимкнути поле з сервера можна за хвилини, а новий реліз застосунку займе дні.
+**A feature flag** is a mandatory requirement for any feature that involves money.
+If a discount bug is found after the release, the field can be switched off from the server in minutes, while a new app release takes days.
 
-## Вимоги сторів
+## Store requirements
 
-| Тема | Що перевірити |
+| Topic | What to check |
 |---|---|
-| Цифрові товари й підписки | В App Store і Google Play їх зазвичай треба продавати через вбудовані покупки стору, а не через власну оплату |
-| Фізичні товари й послуги | Можна платити своїм способом; промокод на іграшки — саме такий випадок |
-| Вхід через сторонні сервіси | Якщо є вхід через Google чи Facebook, на iOS зазвичай потрібен і вхід через Apple |
-| Видалення акаунта | Якщо застосунок дає створити акаунт, він має давати його й видалити |
-| Опис збору даних | Анкети приватності в App Store і Google Play мають відповідати тому, що збирає застосунок |
-| Тестовий акаунт для рев'ю | Рев'юер стору має змогу пройти функцію, інакше реліз відхилять |
+| Digital goods and subscriptions | In the App Store and Google Play they usually have to be sold through the store's in-app purchases, not through your own payment |
+| Physical goods and services | Your own payment method is allowed; a promo code for toys is exactly this case |
+| Sign-in through third-party services | If there is sign-in with Google or Facebook, iOS usually requires Sign in with Apple too |
+| Account deletion | If the app lets you create an account, it must let you delete it too |
+| Data collection disclosure | The privacy questionnaires in the App Store and Google Play must match what the app collects |
+| A test account for review | The store reviewer must be able to go through the feature, otherwise the release is rejected |
 
-Правила сторів змінюються, тому перед функцією з оплатою, підпискою чи акаунтом варто перечитати актуальні App Store Review Guidelines і Google Play Developer Policy.
+Store rules change, so before a feature with payments, a subscription or an account it is worth rereading the current App Store Review Guidelines and Google Play Developer Policy.
 
-## Приватність і згода
+## Privacy and consent
 
-| Питання | Що вирішити |
+| Question | What to decide |
 |---|---|
-| Які дані збирає функція і навіщо? | Мінімум, потрібний для мети |
-| Чи потрібна згода до збору? | Аналітика й реклама — часто так; на iOS трекінг між застосунками вимагає окремого дозволу |
-| Чи потрапляють особисті дані в аналітику? | Ні: ні email, ні телефону, ні введеного тексту користувача |
-| Скільки зберігаються дані? | Термін і спосіб видалення |
+| Which data does the feature collect and why? | The minimum needed for the purpose |
+| Is consent needed before collecting? | For analytics and advertising, often yes; on iOS, tracking across apps needs a separate permission |
+| Does personal data get into analytics? | No: no email, no phone, no text typed by the user |
+| How long is the data kept? | The period and the way it is deleted |
 
-Для промокоду це означає: в аналітику йде причина відмови, але не сам введений текст.
-Покупець може вставити в поле що завгодно, навіть номер телефону.
-Детально — у [плані подій](../analytics/tracking-plan.md#приватність).
+For the promo code this means: the rejection reason goes into analytics, but not the entered text itself.
+The buyer can paste anything into the field, even a phone number.
+The details are in the [tracking plan](../analytics/tracking-plan.md#privacy).
 
-## Екрани, доступність і локалізація
+## Screens, accessibility and localisation
 
-| Питання | Що перевірити |
+| Question | What to check |
 |---|---|
-| Найменший і найбільший екран | Текст відмови не обрізається на маленькому телефоні |
-| Збільшений системний шрифт | Сума й кнопка видимі, нічого не накладається |
-| VoiceOver і TalkBack | Результат застосування озвучується |
-| Темна тема | Колір знижки читається на темному фоні |
-| Клавіатура | Для коду — без автокорекції й автозаголовних літер |
-| Мови | Тексти відмов перекладено; довгі переклади вміщуються |
-| Валюта й числа | Формат суми відповідає мові й регіону |
+| The smallest and the largest screen | The rejection text is not cut off on a small phone |
+| A larger system font | The total and the button are visible, nothing overlaps |
+| VoiceOver and TalkBack | The result of applying is read aloud |
+| Dark mode | The discount colour is readable on a dark background |
+| Keyboard | For the code, no autocorrection and no automatic capitals |
+| Languages | The rejection texts are translated; long translations fit |
+| Currency and numbers | The amount format matches the language and the region |
 
-## Продуктивність і стабільність
+## Performance and stability
 
-| Питання | Приклад для промокоду |
+| Question | Example for the promo code |
 |---|---|
-| Скільки може тривати дія? | 95% перевірок — до 2 секунд |
-| Яка частка сесій без крашу допустима? | Crash-free на екрані кошика не нижче 99,8% |
-| Чи впливає функція на батарею або трафік? | Ні: один запит на натискання |
+| How long can the action take? | 95% of checks within 2 seconds |
+| Which share of crash-free sessions is acceptable? | Crash-free on the cart screen not below 99.8% |
+| Does the feature affect battery or data usage? | No: one request per tap |
 
-Числа зі стабільності стають guardrails у [критерії успіху специфікації](feature-spec.md#7-критерій-успіху).
+The stability numbers become guardrails in the [specification's success criterion](feature-spec.md#7-success-criterion).
 
-## Перевірка мобільних вимог
+## Checking the mobile requirements
 
-- [ ] Описано поведінку без мережі, з повільною мережею й обривом посеред запиту
-- [ ] Описано, що буде після згортання й повернення
-- [ ] Для кожного дозволу є момент запиту і сценарій відмови
-- [ ] Відомо, з якої версії доступна функція і що бачать старі версії
-- [ ] Функцію з грошима можна вимкнути без релізу
-- [ ] Перевірено правила сторів для оплати, акаунтів і збору даних
-- [ ] Особисті дані не потрапляють в аналітику
+- [ ] The behaviour without a network, with a slow network and with a drop in the middle of a request is described
+- [ ] What happens after going to the background and coming back is described
+- [ ] Every permission has a moment to ask and a refusal scenario
+- [ ] It is known from which version the feature is available and what old versions see
+- [ ] A feature with money can be switched off without a release
+- [ ] The store rules for payments, accounts and data collection are checked
+- [ ] Personal data does not get into analytics

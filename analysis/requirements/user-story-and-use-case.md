@@ -1,210 +1,212 @@
-# User Story і Use Case: приклад на промокоді
+# User Story and Use Case: the promo code example
 
-> **Це загальна порада, а не документ конкретного проєкту.**
-> Магазин, промокоди, суми й тексти вигадані й лише показують підхід.
+**English** · [Українська](user-story-and-use-case.uk.md)
 
-Тут одну функцію описано від запиту замовника до критеріїв, за якими її перевіряє QA.
-Це та сама функція, що й в [прикладі epic «Промокод у кошику»](../../process/board-and-workflow.md#3-приклад-epic-промокод-у-кошику): там показано, як поділити роботу між командами, а тут — як описати самі вимоги.
-Ціль і межі всієї функції зібрано в [специфікації](feature-spec.md), а цей документ розписує одну її історію.
+> **This is general advice, not the document of a particular project.**
+> The shop, the promo codes, the amounts and the texts are invented and only show the approach.
 
-## Коротко
+Here one feature is described from the customer's request to the criteria QA tests it against.
+It is the same feature as in the [example epic "A promo code in the cart"](../../process/board-and-workflow.md#3-example-epic-a-promo-code-in-the-cart): that one shows how to split the work between teams, and this one shows how to describe the requirements themselves.
+The goal and the scope of the whole feature are gathered in the [specification](feature-spec.md), and this document details one of its stories.
 
-- **User Story** пояснює, кому і навіщо потрібна функція.
-- **Критерії приймання** визначають, коли вона готова.
-- **Use Case** описує взаємодію крок за кроком, разом з відхиленнями й помилками.
-- **Бізнес-правила** записують окремо й дають їм номери, щоб на них посилалися критерії, код і тести.
+## In short
 
-| Ситуація | Що писати |
+- **A User Story** explains who needs the feature and why.
+- **Acceptance criteria** define when it is done.
+- **A Use Case** describes the interaction step by step, together with deviations and errors.
+- **Business rules** are written separately and given numbers, so the criteria, the code and the tests can refer to them.
+
+| Situation | What to write |
 |---|---|
-| Проста зміна на одному екрані | User Story + критерії приймання |
-| Кілька відхилень, помилок або систем | Те саме + Use Case |
-| Правило діє в кількох функціях | Окреме бізнес-правило з номером |
+| A simple change on one screen | User Story + acceptance criteria |
+| Several deviations, errors or systems | The same + a Use Case |
+| A rule applies in several features | A separate business rule with a number |
 
-## 1. Запит і питання до замовника
+## 1. The request and questions for the customer
 
-**Запит маркетингу:** «Хочемо запустити промокоди одночасно на сайті й у застосунках».
+**Marketing's request:** "We want to launch promo codes on the website and in the apps at the same time."
 
-Це ще не вимога: із запиту незрозуміло, як функція має працювати.
-Спершу ставлять питання й записують відповіді.
+This is not a requirement yet: the request does not say how the feature should work.
+First you ask questions and write down the answers.
 
-| Питання | Відповідь замовника | Куди потрапило |
+| Question | The customer's answer | Where it went |
 |---|---|---|
-| Скільки кодів можна застосувати одночасно? | Один | BR-2 |
-| До якого моменту діє код? | До кінця останнього дня акції за київським часом | BR-3 |
-| Знижка діє на весь кошик? | Лише на товари акції, на доставку не діє | BR-4 |
-| Що робити, якщо покупець змінив кошик? | Перерахувати знижку | BR-6 |
-| Що робити, якщо код закінчився до оформлення замовлення? | Показати нову суму й попросити підтвердження | BR-7 |
+| How many codes can be applied at once? | One | BR-2 |
+| Until when is a code valid? | Until the end of the promotion's last day, Kyiv time | BR-3 |
+| Does the discount apply to the whole cart? | Only to the promotion products, not to delivery | BR-4 |
+| What if the buyer changes the cart? | Recalculate the discount | BR-6 |
+| What if the code expires before the order is placed? | Show the new total and ask for confirmation | BR-7 |
 
-**Ще відкриті питання:**
+**Questions still open:**
 
-| Питання | Хто відповідає |
+| Question | Who answers |
 |---|---|
-| Що бачить покупець, якщо акція ще не почалася? | Маркетинг |
-| Чи можна використати один код кілька разів? | Маркетинг |
+| What does the buyer see if the promotion has not started yet? | Marketing |
+| Can one code be used several times? | Marketing |
 
-Поки відкриті питання впливають на поведінку функції, задача лишається в Backlog.
-Як вести такі питання, щоб вони не губилися в чатах, описано в [журналі відкритих питань](open-questions.md).
+While open questions affect how the feature behaves, the task stays in Backlog.
+How to keep such questions from getting lost in chats is described in the [open questions log](open-questions.md).
 
 ## 2. User Story
 
-> **Як** покупець,
-> **я хочу** застосувати промокод у кошику,
-> **щоб** побачити ціну зі знижкою ще до оплати.
+> **As** a buyer,
+> **I want** to apply a promo code in the cart,
+> **so that** I see the discounted price before paying.
 
-**Цінність для бізнесу:** маркетинг запускає одну акцію на всіх платформах і бачить, скільки замовлень вона дала.
+**Business value:** marketing launches one promotion on every platform and sees how many orders it brought.
 
-**Поза межами першої версії:** кілька кодів одночасно, персональні коди, автоматичне застосування коду з посилання.
+**Out of scope for the first version:** several codes at once, personal codes, applying a code automatically from a link.
 
-## 3. Бізнес-правила
+## 3. Business rules
 
-| ID | Правило |
+| ID | Rule |
 |---|---|
-| **BR-1** | Код перевіряє і знижку рахує сервер; застосунок і сайт лише показують результат. |
-| **BR-2** | На кошик діє один промокод. Новий дійсний код замінює попередній. |
-| **BR-3** | Код діє до кінця останнього дня акції за київським часом. |
-| **BR-4** | Знижка діє лише на товари акції та не діє на доставку. |
-| **BR-5** | Знижка не може перевищувати вартість товарів акції в кошику. |
-| **BR-6** | Після зміни кошика знижку перераховують. Якщо товарів акції не лишилося, код знімають. |
-| **BR-7** | Під час оформлення замовлення код перевіряють ще раз. |
-| **BR-8** | Регістр літер і пробіли на початку та в кінці коду не мають значення. |
+| **BR-1** | The server checks the code and calculates the discount; the app and the website only show the result. |
+| **BR-2** | One promo code applies to a cart. A new valid code replaces the previous one. |
+| **BR-3** | A code is valid until the end of the promotion's last day, Kyiv time. |
+| **BR-4** | The discount applies only to the promotion products and not to delivery. |
+| **BR-5** | The discount cannot exceed the cost of the promotion products in the cart. |
+| **BR-6** | After the cart changes, the discount is recalculated. If no promotion products are left, the code is removed. |
+| **BR-7** | When the order is placed, the code is checked again. |
+| **BR-8** | Letter case and spaces at the start and end of the code do not matter. |
 
-## 4. Критерії приймання
+## 4. Acceptance criteria
 
-У прикладах код `TOYS10` дає 10% на іграшки, а `TOYS50` — 50 грн на іграшки.
-Суми вказано без доставки.
+In the examples, the code `TOYS10` gives 10% off toys, and `TOYS50` gives 50 UAH off toys.
+The totals are given without delivery.
 
-| ID | Дано | Коли | Тоді |
+| ID | Given | When | Then |
 |---|---|---|---|
-| **AC-1** | У кошику іграшки на 1000 грн | Покупець застосовує `TOYS10` | Видно код, знижку 100 грн і суму 900 грн |
-| **AC-2** | Іграшки на 600 грн і книжки на 400 грн | Застосовує `TOYS10` | Знижка 60 грн, сума 940 грн |
-| **AC-3** | У кошику іграшки на 1000 грн | Вводить ` toys10 ` з пробілами й малими літерами | Результат такий самий, як в AC-1 |
-| **AC-4** | Коду `ABC` не існує | Застосовує `ABC` | Сума не змінюється, видно «Такого промокоду немає» |
-| **AC-5** | Акція закінчилася вчора | Застосовує її код | Сума не змінюється, видно «Термін дії промокоду минув» |
-| **AC-6** | У кошику лише книжки | Застосовує `TOYS10` | Сума не змінюється, видно «Промокод не діє на товари в кошику» |
-| **AC-7** | Іграшки на 1000 грн, діє `TOYS10` | Застосовує `TOYS50` | Діє лише `TOYS50`, сума 950 грн |
-| **AC-8** | Іграшки на 1000 грн, діє `TOYS10` | Застосовує неіснуючий код | Видно причину відмови, `TOYS10` далі діє, сума 900 грн |
-| **AC-9** | Діє `TOYS10` | Прибирає код | Знижка зникає, сума повертається до початкової |
-| **AC-10** | Іграшки на 600 грн і книжки на 400 грн, діє `TOYS10` | Видаляє всі іграшки | Код знято, видно пояснення, сума 400 грн |
-| **AC-11** | Діє `TOYS10`, але акція закінчилася до оформлення | Оформлює замовлення | Видно нову суму; замовлення створюється лише після підтвердження |
-| **AC-12** | Сервер не відповідає | Застосовує код | Сума не змінюється, введений код лишається в полі, можна повторити |
+| **AC-1** | The cart has toys for 1000 UAH | The buyer applies `TOYS10` | The code, a 100 UAH discount and a total of 900 UAH are shown |
+| **AC-2** | Toys for 600 UAH and books for 400 UAH | Applies `TOYS10` | Discount 60 UAH, total 940 UAH |
+| **AC-3** | The cart has toys for 1000 UAH | Enters ` toys10 ` with spaces and in lower case | The result is the same as in AC-1 |
+| **AC-4** | The code `ABC` does not exist | Applies `ABC` | The total does not change, "This promo code does not exist" is shown |
+| **AC-5** | The promotion ended yesterday | Applies its code | The total does not change, "This promo code has expired" is shown |
+| **AC-6** | The cart has only books | Applies `TOYS10` | The total does not change, "This promo code does not apply to the items in your cart" is shown |
+| **AC-7** | Toys for 1000 UAH, `TOYS10` applied | Applies `TOYS50` | Only `TOYS50` applies, total 950 UAH |
+| **AC-8** | Toys for 1000 UAH, `TOYS10` applied | Applies a code that does not exist | The rejection reason is shown, `TOYS10` still applies, total 900 UAH |
+| **AC-9** | `TOYS10` applied | Removes the code | The discount disappears, the total returns to the original |
+| **AC-10** | Toys for 600 UAH and books for 400 UAH, `TOYS10` applied | Removes all the toys | The code is removed, an explanation is shown, total 400 UAH |
+| **AC-11** | `TOYS10` applied, but the promotion ended before checkout | Places the order | The new total is shown; the order is created only after confirmation |
+| **AC-12** | The server does not respond | Applies a code | The total does not change, the entered code stays in the field, it can be retried |
 
-Критерії однакові для iOS, Android і вебу, тому QA перевіряє всі платформи за одним списком.
+The criteria are the same for iOS, Android and the web, so QA tests every platform against one list.
 
 ## 5. Use Case
 
-**UC-1. Застосувати промокод**
+**UC-1. Apply a promo code**
 
 | | |
 |---|---|
-| **Основний актор** | Покупець |
-| **Система** | Магазин: сайт або застосунок разом із сервером |
-| **Передумова** | У кошику є хоча б один товар |
-| **Тригер** | Покупець вводить промокод у кошику |
-| **Результат при успіху** | Замовлення створено із сумою, яку покупець бачив перед підтвердженням |
-| **Гарантія при невдачі** | Кошик збережено; покупець не платить суму, якої не бачив |
+| **Primary actor** | Buyer |
+| **System** | The shop: the website or the app together with the server |
+| **Precondition** | The cart has at least one product |
+| **Trigger** | The buyer enters a promo code in the cart |
+| **Success outcome** | The order is created with the total the buyer saw before confirming |
+| **Failure guarantee** | The cart is kept; the buyer does not pay a total they have not seen |
 
-**Основний потік**
+**Main flow**
 
-1. Покупець вводить промокод і підтверджує.
-2. Система перевіряє, що код існує, діє і підходить до товарів у кошику.
-3. Система розраховує знижку.
-4. Система показує код, розмір знижки й нову суму.
-5. Покупець оформлює замовлення.
-6. Система ще раз перевіряє код і створює замовлення з показаною сумою.
+1. The buyer enters a promo code and confirms.
+2. The system checks that the code exists, is valid and fits the products in the cart.
+3. The system calculates the discount.
+4. The system shows the code, the discount and the new total.
+5. The buyer places the order.
+6. The system checks the code again and creates the order with the total shown.
 
-**Альтернативні потоки**
+**Alternative flows**
 
-| Крок | Умова | Що відбувається |
+| Step | Condition | What happens |
 |---|---|---|
-| **3а** | У кошику вже діє інший код | Система замінює його новим і переходить до кроку 4 |
-| **4а** | Покупець прибирає код | Система повертає початкову суму; покупець може ввести інший код або оформити замовлення без знижки |
-| **4б** | Покупець змінює кошик, товари акції лишилися | Система перераховує знижку й повертається до кроку 4 |
-| **4в** | Покупець змінює кошик, товарів акції не лишилося | Система знімає код, пояснює причину й показує суму без знижки |
+| **3a** | Another code already applies to the cart | The system replaces it with the new one and goes to step 4 |
+| **4a** | The buyer removes the code | The system restores the original total; the buyer can enter another code or place the order without a discount |
+| **4b** | The buyer changes the cart, promotion products remain | The system recalculates the discount and returns to step 4 |
+| **4c** | The buyer changes the cart, no promotion products remain | The system removes the code, explains why and shows the total without a discount |
 
-**Винятки**
+**Exceptions**
 
-| Крок | Умова | Що відбувається |
+| Step | Condition | What happens |
 |---|---|---|
-| **2а** | Код не існує, прострочений або не підходить до кошика | Система показує причину, суму й попередній код не змінює; повернення до кроку 1 |
-| **2б** | Сервер не відповідає | Система зберігає введений код і пропонує повторити; повернення до кроку 1 |
-| **6а** | Код перестав діяти | Система показує нову суму; замовлення створюється лише після підтвердження покупця |
+| **2a** | The code does not exist, has expired or does not fit the cart | The system shows the reason and changes neither the total nor the previous code; back to step 1 |
+| **2b** | The server does not respond | The system keeps the entered code and offers to retry; back to step 1 |
+| **6a** | The code stopped being valid | The system shows the new total; the order is created only after the buyer confirms |
 
-Номер потоку вказує на крок, від якого він відходить: 2а і 2б — це два різні відхилення на кроці 2.
+The flow number points to the step it branches off: 2a and 2b are two different deviations at step 2.
 
-## 6. Нефункціональні вимоги
+## 6. Non-functional requirements
 
-| Тема | Вимога |
+| Topic | Requirement |
 |---|---|
-| Швидкість | 95% перевірок коду тривають не довше 2 секунд |
-| Безпека | Не більше 10 спроб за хвилину від одного покупця, щоб коди не підбирали |
-| Доступність | Зі збільшеним системним шрифтом текст не обрізається; результат озвучує VoiceOver або TalkBack |
-| Аналітика | Подія на кожне застосування і кожну відмову з її причиною, без особистих даних ([план подій](../analytics/tracking-plan.md#події-промокоду)) |
+| Speed | 95% of code checks take no longer than 2 seconds |
+| Security | No more than 10 attempts per minute from one buyer, so codes cannot be guessed |
+| Accessibility | With a larger system font the text is not cut off; VoiceOver or TalkBack reads the result aloud |
+| Analytics | An event for every application and every rejection with its reason, without personal data ([tracking plan](../analytics/tracking-plan.md#promo-code-events)) |
 
-Числа теж узгоджують із замовником і командою, бо «має працювати швидко» перевірити неможливо.
-Що ще перевірити саме в мобільному застосунку, зібрано в [мобільних вимогах](mobile-requirements.md).
+The numbers are also agreed with the customer and the team, because "it should be fast" cannot be checked.
+What else to check specifically in a mobile app is gathered in the [mobile requirements](mobile-requirements.md).
 
-## 7. Що узгодити з бекендом
+## 7. What to agree on with the backend
 
-Клієнти показують різні тексти, тому сервер має повертати причину відмови, а не просто «помилка».
-Повний запит, відповідь і граничні випадки описано в [контракті API](api-contract.md).
+The clients show different texts, so the server has to return the rejection reason, not just "error".
+The full request, the response and the edge cases are described in the [API contract](api-contract.md).
 
-| Причина у відповіді | Текст для покупця | Критерій |
+| Reason in the response | Text for the buyer | Criterion |
 |---|---|---|
-| `not_found` | Такого промокоду немає | AC-4 |
-| `expired` | Термін дії промокоду минув | AC-5 |
-| `not_applicable` | Промокод не діє на товари в кошику | AC-6 |
+| `not_found` | This promo code does not exist | AC-4 |
+| `expired` | This promo code has expired | AC-5 |
+| `not_applicable` | This promo code does not apply to the items in your cart | AC-6 |
 
-Відсутність відповіді — це технічна помилка, а не відмова (AC-12): код може бути дійсним, тому покупцеві пропонують повторити.
+No response is a technical error, not a rejection (AC-12): the code may be valid, so the buyer is offered a retry.
 
-## 8. Трасування
+## 8. Traceability
 
-Таблиця показує, чи кожне правило хтось перевіряє.
-Якщо змінюється правило, одразу видно, які критерії та кроки треба переглянути.
+The table shows whether someone checks each rule.
+When a rule changes, it is immediately visible which criteria and steps have to be reviewed.
 
-| Правило | Критерії | Потік у UC-1 |
+| Rule | Criteria | Flow in UC-1 |
 |---|---|---|
-| BR-1 | AC-1, AC-12 | Кроки 2–3, 2б |
-| BR-2 | AC-7, AC-8 | 3а, 2а |
-| BR-3 | AC-5 | 2а |
-| BR-4 | AC-2, AC-6 | Крок 3, 2а |
-| BR-5 | **Немає** | Крок 3 |
-| BR-6 | AC-10 | 4б, 4в |
-| BR-7 | AC-11 | Крок 6, 6а |
-| BR-8 | AC-3 | Крок 2 |
+| BR-1 | AC-1, AC-12 | Steps 2–3, 2b |
+| BR-2 | AC-7, AC-8 | 3a, 2a |
+| BR-3 | AC-5 | 2a |
+| BR-4 | AC-2, AC-6 | Step 3, 2a |
+| BR-5 | **None** | Step 3 |
+| BR-6 | AC-10 | 4b, 4c |
+| BR-7 | AC-11 | Step 6, 6a |
+| BR-8 | AC-3 | Step 2 |
 
-Таблиця одразу знайшла прогалину: BR-5 не має критерію.
-Його додають:
+The table found a gap right away: BR-5 has no criterion.
+It is added:
 
-| ID | Дано | Коли | Тоді |
+| ID | Given | When | Then |
 |---|---|---|---|
-| **AC-13** | У кошику лише іграшка за 30 грн | Покупець застосовує `TOYS50` | Знижка 30 грн, сума 0 грн |
+| **AC-13** | The cart has only a toy for 30 UAH | The buyer applies `TOYS50` | Discount 30 UAH, total 0 UAH |
 
-## 9. Перевірка перед Ready
+## 9. Check before Ready
 
-**Чи добра User Story (INVEST):**
+**Is the User Story good (INVEST):**
 
-- [ ] **Independent** — її можна зробити окремо від інших історій
-- [ ] **Negotiable** — описує потребу, а не готове технічне рішення
-- [ ] **Valuable** — зрозуміло, кому і яка користь
-- [ ] **Estimable** — команда може оцінити обсяг
-- [ ] **Small** — вміщується в ітерацію; якщо ні, її ділять
-- [ ] **Testable** — кожен критерій можна перевірити
+- [ ] **Independent** — it can be done separately from other stories
+- [ ] **Negotiable** — it describes a need, not a ready technical solution
+- [ ] **Valuable** — it is clear who benefits and how
+- [ ] **Estimable** — the team can estimate the size
+- [ ] **Small** — it fits in an iteration; if not, it is split
+- [ ] **Testable** — every criterion can be checked
 
-**Чи повні вимоги:**
+**Are the requirements complete:**
 
-- [ ] Є помилки й відхилення, а не лише успішний сценарій
-- [ ] Кожне бізнес-правило має хоча б один критерій
-- [ ] Записано, що не входить у першу версію
-- [ ] Немає відкритих питань, які змінять поведінку
+- [ ] There are errors and deviations, not only the happy path
+- [ ] Every business rule has at least one criterion
+- [ ] What is not in the first version is written down
+- [ ] There are no open questions that would change the behaviour
 
-Далі задача проходить загальний [Definition of Ready](../../process/board-and-workflow.md#4-definition-of-ready-і-definition-of-done), а критерії переносять у [шаблон Feature](../../templates/ISSUE_TEMPLATE/feature.yml).
+Then the task goes through the general [Definition of Ready](../../process/board-and-workflow.md#4-definition-of-ready-and-definition-of-done), and the criteria are moved into the [Feature template](../../templates/ISSUE_TEMPLATE/feature.yml).
 
-## Типові помилки
+## Common mistakes
 
-| Помилка | Як краще |
+| Mistake | Better |
 |---|---|
-| «Як система, я хочу перевірити код» | Роль — людина, яка отримує користь |
-| «Як покупець, я хочу зелену кнопку» | Описати потребу, а вигляд лишити дизайну |
-| «Промокод працює коректно» | Конкретні дані й очікуваний результат |
-| Описано лише успішний сценарій | Для кожного кроку спитати: «А якщо ні?» |
-| Одне правило переписане в п'яти задачах | Один номер BR і посилання на нього |
+| "As the system, I want to check the code" | The role is a person who gets the benefit |
+| "As a buyer, I want a green button" | Describe the need, and leave the look to design |
+| "The promo code works correctly" | Concrete data and the expected result |
+| Only the happy path is described | For every step ask: "And if not?" |
+| One rule is copied into five tasks | One BR number and links to it |

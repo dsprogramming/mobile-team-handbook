@@ -1,22 +1,24 @@
-# Шаблони issue, PR і документів аналізу
+# Templates for issues, PRs and analysis documents
 
-Шаблони однакові для iOS і Android, тож QA заводить баги в обидва репозиторії за одними правилами.
-Тексти шаблонів англійською, бо GitHub показує їх розробникам і QA з різних команд.
+**English** · [Українська](README.uk.md)
 
-| Файл | Куди покласти в репозиторії команди | Що робить |
+The templates are the same for iOS and Android, so QA files bugs in both repositories by the same rules.
+The template texts are in English, because GitHub shows them to developers and QA from different teams.
+
+| File | Where it goes in the team's repository | What it does |
 |---|---|---|
-| [ISSUE_TEMPLATE/bug.yml](ISSUE_TEMPLATE/bug.yml) | `.github/ISSUE_TEMPLATE/bug.yml` | Форма бага: білд, середовище, пристрій, передумови, кроки, очікувано / фактично, відтворюваність, останній робочий білд, скриншот, логи, серйозність |
-| [bug-report.md](bug-report.md) | Нікуди: QA копіює його для кожного тестового прогону | Шаблон файлу, з якого [create_issues.py](../tools/board/create_issues.py) заводить багато багів однією командою; поля ті самі, що в `bug.yml` |
-| [ISSUE_TEMPLATE/feature.yml](ISSUE_TEMPLATE/feature.yml) | `.github/ISSUE_TEMPLATE/feature.yml` | Форма фічі: що і навіщо, критерії приймання, дизайн, залежність від бекенду, epic |
-| [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Посилання на репозиторії інших команд у меню New issue; замініть `<org>` і назви репозиторіїв |
-| [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` першим рядком, розділ «How to test» для QA, чекліст |
-| [analysis/feature-spec.md](analysis/feature-spec.md) | Поруч із документацією функції, наприклад `docs/features/` | Специфікація функції: мета, терміни, межі, ризики, критерій успіху, критерій готовності |
-| [analysis/open-questions.md](analysis/open-questions.md) | Один файл на продукт або функцію | Журнал питань до бекенду й продукту: зведена таблиця, повний формат питання, архів |
-| [analysis/tracking-plan.md](analysis/tracking-plan.md) | Поруч зі специфікацією функції | План подій: правила назв, спільні параметри, таблиця подій, приватність, перевірка QA |
-| [analysis/ab-test.md](analysis/ab-test.md) | Один файл на тест | Картка A/B-тесту, перевірка перед стартом, результат і рішення |
+| [ISSUE_TEMPLATE/bug.yml](ISSUE_TEMPLATE/bug.yml) | `.github/ISSUE_TEMPLATE/bug.yml` | Bug form: build, environment, device, preconditions, steps, expected / actual, reproducibility, last working build, screenshot, logs, severity |
+| [bug-report.md](bug-report.md) | Nowhere: QA copies it for every test run | The file template from which [create_issues.py](../tools/board/create_issues.py) files many bugs with one command; the fields are the same as in `bug.yml` |
+| [ISSUE_TEMPLATE/feature.yml](ISSUE_TEMPLATE/feature.yml) | `.github/ISSUE_TEMPLATE/feature.yml` | Feature form: what and why, acceptance criteria, design, backend dependency, epic |
+| [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Links to the other teams' repositories in the New issue menu; replace `<org>` and the repository names |
+| [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` as the first line, a "How to test" section for QA, a checklist |
+| [analysis/feature-spec.md](analysis/feature-spec.md) | Next to the feature's documentation, for example `docs/features/` | Feature specification: goal, terms, scope, risks, success criterion, Definition of Done |
+| [analysis/open-questions.md](analysis/open-questions.md) | One file per product or feature | Log of questions to backend and product: summary table, full question format, archive |
+| [analysis/tracking-plan.md](analysis/tracking-plan.md) | Next to the feature specification | Tracking plan: naming rules, shared parameters, event table, privacy, QA verification |
+| [analysis/ab-test.md](analysis/ab-test.md) | One file per test | A/B test card, pre-launch check, result and decision |
 
-Форми з'являються на кнопці New issue, щойно потрапляють у гілку за замовчуванням.
-`bug.yml` — єдине джерело правди про поля бага: скрипт читає саме його, тож нове поле досить додати у форму, і воно запрацює і в браузері, і у файлі.
-Як заповнювати кожне поле, описано в [process/qa-bug-reports.md](../process/qa-bug-reports.md).
-Як вони вписуються в процес, описано в [process/board-and-workflow.md](../process/board-and-workflow.md).
-Заповнені приклади шаблонів аналізу на одній функції — у розділі [analysis/](../analysis/README.md).
+The forms appear on the New issue button as soon as they reach the default branch.
+`bug.yml` is the single source of truth for the bug fields: the script reads exactly this file, so a new field only needs to be added to the form, and it works both in the browser and in the file.
+How to fill in each field is described in [process/qa-bug-reports.md](../process/qa-bug-reports.md).
+How they fit into the process is described in [process/board-and-workflow.md](../process/board-and-workflow.md).
+Filled-in examples of the analysis templates on one feature are in the [analysis/](../analysis/README.md) section.
