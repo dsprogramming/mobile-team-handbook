@@ -28,11 +28,13 @@ SINGLE_LANGUAGE = {
     "docs/templates/bug-report.md",
     "docs/templates/pull_request_template.md",
     "docs/templates/analysis/ab-test.md",
+    "docs/templates/analysis/epic.md",
     "docs/templates/analysis/feature-spec.md",
     "docs/templates/analysis/open-questions.md",
     "docs/templates/analysis/tracking-plan.md",
     "tools/board/example-backlog.md",
     "tools/board/example-bugs.md",
+    "tools/board/example-epic.md",
 }
 
 LINK = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)")

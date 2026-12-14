@@ -13,6 +13,7 @@ The template texts are in English, because GitHub shows them to developers and Q
 | [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Links to the other teams' repositories in the New issue menu; replace `<org>` and the repository names |
 | [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` as the first line, a "How to test" section for QA, a checklist |
 | [analysis/feature-spec.md](analysis/feature-spec.md) | Next to the feature's documentation, for example `docs/features/` | Feature specification: goal, terms, scope, risks, success criterion, Definition of Done |
+| [analysis/epic.md](analysis/epic.md) | Nowhere: the epic text in the epics repository is written from it, or it is passed to [create_epic.py](../../tools/board/README.md#file-an-epic-with-sub-issues) | An epic for several teams: request, entry point, flow, stories, acceptance criteria, rules, analytics, technical options, API, the "Attached tasks" table |
 | [analysis/open-questions.md](analysis/open-questions.md) | One file per product or feature | Log of questions to backend and product: summary table, full question format, archive |
 | [analysis/tracking-plan.md](analysis/tracking-plan.md) | Next to the feature specification | Tracking plan: naming rules, shared parameters, event table, privacy, QA verification |
 | [analysis/ab-test.md](analysis/ab-test.md) | One file per test | A/B test card, pre-launch check, result and decision |

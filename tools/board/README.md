@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md)
 
-Four scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, and show the state of the board.
+Five scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, file an epic with its sub-issues, and show the state of the board.
 
 > The scripts are generic: they contain no names of organisations, repositories or boards.
 > Everything specific is passed as arguments (`--owner`, `--repo`, the board number).
@@ -22,6 +22,7 @@ Each is safe to rerun: the scripts do not touch code, skip what already exists, 
 | 3 | [import_issues.py](import_issues.py) | One issue for each item of the document; the board picks them up by itself |
 | 4 | [board_report.py](board_report.py) | A Markdown snapshot of the board, grouped by status |
 | — | [create_issues.py](create_issues.py) | One or many bugs or tasks from a Markdown file, straight onto the board with the Status, Work type, Area and Blocked by fields |
+| — | [create_epic.py](create_epic.py) | An epic with sub-issues in the teams' repositories, the links, the "Attached tasks" table, priority and dates for the Roadmap |
 
 Steps 1–3 are a one-time setup per repository.
 Step 4 is run whenever a report is needed.
@@ -170,6 +171,26 @@ The full guide — the file format, every key, screenshots, errors and a checkli
 The example file is [example-bugs.md](example-bugs.md), and the blank template is [templates/bug-report.md](../../docs/templates/bug-report.md).
 The script needs `gh` with the `project` scope (`gh auth refresh -s project`).
 
+## File an epic with sub-issues
+
+For the [product board](../../docs/process/board-and-workflow.md#a-product-board-for-epics) there is [create_epic.py](create_epic.py): one Markdown file describes the epic and its sub-issues in the teams' repositories.
+
+1. It creates the epic and every sub-issue that does not exist yet; the same title in the same repository counts as existing.
+2. It links the sub-issues to the epic.
+3. It replaces `<!-- attached-tasks -->` in the epic text with the "Attached tasks" table: one row per sub-issue with its link, and one "link pending" row per team from the `pending` key.
+4. It sets the organisation fields `Priority`, `Start date` and `Target date`, which the Roadmap is built from.
+
+The file, the dates, the priority option, the organisation fields and duplicates are checked first; if anything is wrong, nothing is created.
+A rerun is safe: existing issues and links are reused, and the epic text is updated from the file.
+
+```bash
+python3 create_epic.py --file example-epic.md --offline     # the file only, no GitHub
+python3 create_epic.py --file epic.md --dry-run --lang uk   # read GitHub and show the plan
+```
+
+The example file is [example-epic.md](example-epic.md), and the blank template is [templates/analysis/epic.md](../../docs/templates/analysis/epic.md).
+Linking a sub-issue needs write access to its repository; without it the script creates the issue but reports that the link and the type are missing.
+
 ## How to check that it worked
 
 After step 1, six statuses in order and the fields with options (the `Blocked by` text field is not shown here, as it should be):
@@ -217,6 +238,10 @@ If the issues exist but the board is empty, the `Auto-add to project` workflow i
 | Everything merged goes to `Done` instead of the fifth status | The `Pull request merged` workflow still has its default value |
 | Duplicates after a rerun | An item's title in the document changed after the first import |
 | `Nothing to import.` | `--severity` found nothing, or `--limit 0` |
+| Only bugs of another repository land on the board | A new `Auto-add to project` kept its defaults: the first repository in the list and a filter with `label:bug` |
+| A red "!" next to a workflow, and it switched itself off | The status list changed and the workflow pointed at a deleted status: pick the status again and switch it on |
+| The issue was created without its type and labels | No write access to the repository: GitHub silently drops `type` and `labels` |
+| Linking a sub-issue: `HTTP 404` or `FORBIDDEN … AddSubIssue` | No write access to the sub-issue's repository |
 
 ## What stays manual
 
@@ -225,8 +250,8 @@ Everything is done in the browser on the `https://github.com/orgs/<org>/projects
 
 | Where | What | Why it matters |
 |---|---|---|
-| Settings → Fields → `+` | Add the organisation fields `Priority` and `Effort` | If you create your own fields with the same names, you get two different `Priority` fields that look the same but never match |
-| Workflows | `Auto-add to project` → your repository, filter `is:issue is:open` | Without it, the import creates issues that never appear on the board |
+| View → Fields → Introducing issue fields → Add | Connect the organisation fields `Priority`, `Effort`, `Start date` and `Target date` | If you create your own fields with the same names through `+ Add field`, you get two different `Priority` fields that look the same but never match; the values of connected fields are set by a script ([create_epic.py](create_epic.py)) |
+| Workflows | `Auto-add to project` → your repository, filter `is:issue is:open` | Without it, the import creates issues that never appear on the board; by default GitHub fills in the first repository in the list and a filter with `label:bug`, and both have to be changed |
 | Workflows | `Pull request merged` → the fifth status | By default it sets `Done`, and then the testing column loses its meaning |
 | Workflows | `Item added to project` → `Backlog` | Must be right from the start, because `Backlog` inherits the `Default` flag |
 | Workflows | `Item closed` → `Done` | — |

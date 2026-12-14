@@ -22,7 +22,7 @@ The second half is about choosing a tool for several teams and QA: Jira, GitLab 
 
 ## Target setup: teams and boards
 
-One board per team with the same statuses and fields, plus one shared view for epics.
+One board per team with the same statuses and fields, plus one [product board for epics](#a-product-board-for-epics).
 Teams differ only in the name of the fifth status (where exactly the change is tested) and in the values of the Area field.
 
 | Team | Board | Repository | Where the change is verified |
@@ -31,7 +31,7 @@ Teams differ only in the name of the fifth status (where exactly the change is t
 | Android | Its own GitHub board | Android repository | Google Play Internal testing |
 | Web + CMS | Its own GitHub board | Website repository | Staging |
 | Backend | Its own GitHub board | Backend repository | Staging |
-| All teams | Shared Roadmap view | — | — |
+| All teams | Product board with epics and the Roadmap | Epics repository | Final QA check sub-issue |
 
 Typical problems worth looking for at home:
 
@@ -49,6 +49,8 @@ A board is an organisation-level GitHub Project with a Board view whose columns 
 2. Every issue from the team's repository lands on the board automatically.
 3. The `Priority` and `Effort` fields are organisation-level, so only an organisation admin changes their options.
    This is deliberate: the vocabulary is the same for every team.
+4. Who sees and who edits the board is set in Settings → Manage access: visibility (Private or Internal, that is the whole organisation) and Base role.
+   A new board often has Base role Write, so every organisation member can move cards and change views; Read is enough for most boards, and those who run the board get Write separately.
 
 ### 2. Columns (statuses)
 
@@ -188,8 +190,10 @@ The six statuses are the same for everyone; only the name of the fifth differs.
 5. **iOS and Android are paired sub-issues**: the same title and the same acceptance criteria, so QA tests both apps with one scenario.
 6. **The epic is closed** when every sub-issue is in Done.
    The feature reaches users when it is in production on every platform, or hidden behind a flag where it is not ready yet.
-7. **Roadmap**: a shared view with epics only, with dates and sub-issue progress.
+7. **Roadmap**: a view with epics only, with dates and sub-issue progress, on the [product board](#a-product-board-for-epics).
    Once a week the team leads check on it who is blocking whom.
+8. **A platform prefix in the sub-issue title** — `[iOS] Chat in the app`, `[Android] Chat in the app`, `[QA] Final check: chat`.
+   This is purely for easier reading on the product board, where every team's sub-issues stand side by side, and not a requirement: the platform is visible from the repository anyway.
 
 ### 3. Example epic: a promo code in the cart
 
@@ -222,6 +226,117 @@ Common to everyone: the PR is merged with an approval and green CI, the acceptan
 | Android | Build in Internal testing (Google Play) | versionCode in Build; the release build with R8 builds without errors |
 | Web + CMS | Staging | Version or tag in Build; checked in the supported browsers |
 | Backend | Staging | Migrations applied; API documentation updated; client teams notified if the contract changed |
+
+## A product board for epics
+
+Team boards show what each team is doing, but they do not answer the product question: where the whole feature stands right now and who is holding it.
+For that, epics live on a separate product board, and the team boards stay as they are.
+
+```
+Product board                                Team boards
+┌───────────────────────────────────┐
+│ Epic (epics repository)            │
+│  ├─ [iOS] sub-issue ─────────────────────▶  iOS board
+│  ├─ [Android] sub-issue ─────────────────▶  Android board
+│  ├─ [Backend] sub-issue ─────────────────▶  backend board
+│  └─ [QA] final check                │
+└───────────────────────────────────┘
+```
+
+### 1. When you need it
+
+- A feature touches two teams or more, and the product owner needs to see its state without switching between boards.
+- You need a Roadmap with features only, without technical tasks.
+- QA checks the whole feature, on every platform, with one scenario.
+
+If there is only one team, a parent issue with sub-issues on its own board is enough.
+
+### 2. A repository for epics
+
+An epic belongs to no platform, so it lives in a separate repository without code, with issues only.
+That way epics do not mix with the teams' bugs and technical tasks, and Auto-add takes everything from this repository into the product board.
+
+- Mock-ups, schemes and diagrams for the epic text live in the same repository, for example in a `design/` folder.
+- If the repository is private, the pictures in the epic text are seen only by those who have access to it.
+- Link the product board to the repository (`gh project link <number> --owner <org> --repo <org>/<repo>`): then it shows on the repository's Projects tab.
+
+### 3. Epic statuses
+
+The product board's statuses describe the feature, not the code, so they differ from the teams' statuses.
+
+| # | Status | What it means | Moves on when |
+|---|---|---|---|
+| 1 | **Backlog** | The idea is written down | The product owner takes it up |
+| 2 | **Discovery** | User stories, acceptance criteria, mock-ups, API contract, spike | Every team has agreed on the specification |
+| 3 | **Ready** | Sub-issues are created on every platform | The first team starts work |
+| 4 | **In Progress** | At least one team is working | Every sub-issue has reached its team's fifth status |
+| 5 | **In Testing** | QA checks the whole feature | The final check has passed |
+| 6 | **Done** | The feature is verified on every platform | — |
+
+As on the team boards, Blocked is not a status, and Done is not production.
+
+### 4. Fields and views
+
+The fields are the same as on the [reference board](#3-task-fields), with two additions: `Figma` (a link to the mock-up, required for Ready) and `Blocked by`.
+The Roadmap dates are the organisation fields `Start date` and `Target date`, so they are the same on every board where the epic is.
+
+| View | Layout | Filter | For whom |
+|---|---|---|---|
+| Epics | Board by Status | `repo:<org>/<epics-repo>` | Product owner: where each feature is |
+| All sub-issues | Table, Show hierarchy | — | Team leads: the epic and the teams' sub-issues under it |
+| Roadmap | Roadmap, Start date → Target date | `repo:<org>/<epics-repo>` | The team leads' weekly sync |
+| QA | Table, Show hierarchy | `status:"In Testing"` | QA |
+
+### 5. Automations
+
+| Automation | What it does |
+|---|---|
+| Auto-add to project | A new epic from the epics repository lands on the board |
+| Auto-add sub-issues to project | An epic's sub-issues from the teams' repositories appear on the product board under it |
+| Item added to project | Sets `Status = Backlog` |
+| Item closed | A closed epic moves to Done |
+| Auto-close issue | An epic in Done is closed |
+
+`Pull request linked` and `Pull request merged` are off here: PRs are linked to the teams' sub-issues, not to the epic.
+A sub-issue also lands on its team's board by itself, because Auto-add to project is on there for its repository.
+
+### 6. Sub-issues and the "Attached tasks" table
+
+Sub-issues are created by the rules for [epics that span several teams](#2-epics-that-span-several-teams): one per team, in the team's repository, paired for iOS and Android.
+At the end of the epic text there is an "Attached tasks" table with every team, even those whose sub-issues do not exist yet.
+That way you see at a glance what is missing.
+
+| Team | Task | State |
+|---|---|---|
+| iOS | `[iOS] Chat in the app` | ✅ attached |
+| Android | `[Android] Chat in the app` | ✅ attached |
+| Backend | — | ⏳ link pending |
+| QA: final check | — | ⏳ link pending, after iOS and Android |
+
+The structure of the epic text is in the [epic.md](../templates/analysis/epic.md) template.
+To create the epic, the paired sub-issues, the links, the table, the priority and the dates with one command, use [create_epic.py](../../tools/board/README.md#file-an-epic-with-sub-issues).
+
+### 7. Final QA check
+
+If there is no separate QA board, QA works on two levels.
+
+| Level | Where | What QA checks |
+|---|---|---|
+| Team | The fifth status of the team board | Its own platform's sub-issue on a build, as always |
+| The whole feature | The product board, QA view | The `[QA] Final check: <feature>` sub-issue in the epics repository |
+
+1. The final check sub-issue is created together with the others when the epic moves to Ready; its `Blocked by` holds the iOS and Android sub-issues.
+2. When every team is in its fifth status, the epic moves to In Testing, and QA checks both apps with one scenario from the epic's acceptance criteria.
+3. A bug is filed in the repository of the platform where it reproduces ([how](#instructions-for-qa-how-to-file-bugs)).
+4. When the check passes, QA closes its sub-issue and moves the epic to Done.
+
+### 8. Access
+
+- The board: Settings → Manage access → visibility **Internal**, so the whole organisation sees it, and Base role **Read**; Write only for those who run the epics.
+- The epics repository: at least **Read** for the teams (Settings → Collaborators and teams).
+  Without it a person sees a locked card instead of the epic on the board, and a link to the epic opens a 404.
+- Linking a sub-issue to an epic needs **Write** on the sub-issue's repository.
+  Without it GitHub answers with a permission error, and silently drops the type and labels when the issue is created.
 
 ## Task lifecycle
 
@@ -280,7 +395,8 @@ It lands on the board by itself.
 | API error: 500, a wrong response, a link from an email | Backend repository |
 | Unclear whose bug it is | The repository of the client where it was noticed; the team lead moves it after triage (Transfer issue) |
 
-Prefixes such as `[AndroidTest]` or `[Backend]` in the title are not needed: the team is visible from the repository and the Team field.
+Prefixes such as `[AndroidTest]` or `[Backend]` in a bug title are not needed: the team is visible from the repository and the Team field.
+The optional platform prefix in an epic's sub-issues is a separate convention for the product board ([item 8](#2-epics-that-span-several-teams)).
 
 ### 2. Step by step
 
@@ -325,6 +441,7 @@ Severity (how bad it is) is set by QA, and Priority (when to do it) by the team 
 - **A "How to test" section in the PR template** — screen, steps, test account, environment.
 - **A "QA" view** — the fifth status of every team, grouped by Team and Build.
   QA sees only what is waiting for verification, build by build.
+- **An epic's final check sub-issue** — if there is no separate QA board, QA checks the whole feature on every platform through a sub-issue in the epics repository ([how](#7-final-qa-check)).
 
 ## Three options: Jira, GitLab or GitHub
 

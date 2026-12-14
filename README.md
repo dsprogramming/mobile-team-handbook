@@ -174,6 +174,7 @@ mobile-team-handbook/
 │       │   ├── feature.yml
 │       │   └── config.yml
 │       └── analysis/      ← specification, questions log, tracking plan, A/B test card
+│           ├── epic.md
 │           ├── feature-spec.md
 │           ├── open-questions.md
 │           ├── tracking-plan.md
@@ -185,8 +186,10 @@ mobile-team-handbook/
 │   │   ├── import_issues.py
 │   │   ├── board_report.py
 │   │   ├── create_issues.py
+│   │   ├── create_epic.py
 │   │   ├── example-backlog.md
-│   │   └── example-bugs.md
+│   │   ├── example-bugs.md
+│   │   └── example-epic.md
 │   ├── git/
 │   │   └── chain.py       ← the chain of open PRs, its tip, the merge order
 │   └── ios/               ← build, tests, rules on added lines, layer boundaries, verify

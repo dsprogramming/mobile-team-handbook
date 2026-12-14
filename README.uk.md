@@ -174,6 +174,7 @@ mobile-team-handbook/
 │       │   ├── feature.yml
 │       │   └── config.yml
 │       └── analysis/      ← специфікація, журнал питань, план подій, картка A/B-тесту
+│           ├── epic.md
 │           ├── feature-spec.md
 │           ├── open-questions.md
 │           ├── tracking-plan.md
@@ -185,8 +186,10 @@ mobile-team-handbook/
 │   │   ├── import_issues.py
 │   │   ├── board_report.py
 │   │   ├── create_issues.py
+│   │   ├── create_epic.py
 │   │   ├── example-backlog.md
-│   │   └── example-bugs.md
+│   │   ├── example-bugs.md
+│   │   └── example-epic.md
 │   ├── git/
 │   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, порядок злиття
 │   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify

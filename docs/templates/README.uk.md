@@ -13,6 +13,7 @@
 | [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Посилання на репозиторії інших команд у меню New issue; замініть `<org>` і назви репозиторіїв |
 | [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` першим рядком, розділ «How to test» для QA, чекліст |
 | [analysis/feature-spec.md](analysis/feature-spec.md) | Поруч із документацією функції, наприклад `docs/features/` | Специфікація функції: мета, терміни, межі, ризики, критерій успіху, критерій готовності |
+| [analysis/epic.md](analysis/epic.md) | Нікуди: з нього пишуть текст epic у репозиторії epics або передають у [create_epic.py](../../tools/board/README.uk.md#завести-epic-з-підзадачами) | Epic на кілька команд: запит, точка входу, шлях, історії, критерії приймання, правила, аналітика, технічні варіанти, API, таблиця «Прикріплені задачі» |
 | [analysis/open-questions.md](analysis/open-questions.md) | Один файл на продукт або функцію | Журнал питань до бекенду й продукту: зведена таблиця, повний формат питання, архів |
 | [analysis/tracking-plan.md](analysis/tracking-plan.md) | Поруч зі специфікацією функції | План подій: правила назв, спільні параметри, таблиця подій, приватність, перевірка QA |
 | [analysis/ab-test.md](analysis/ab-test.md) | Один файл на тест | Картка A/B-тесту, перевірка перед стартом, результат і рішення |
