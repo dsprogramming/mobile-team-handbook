@@ -5,7 +5,7 @@ type: Feature
 priority: Medium
 start: YYYY-MM-DD
 target: YYYY-MM-DD
-pending: Backend, Web, Design, QA: final check
+pending: "Backend, Web, Design, QA: final check"
 ---
 
 ## Request

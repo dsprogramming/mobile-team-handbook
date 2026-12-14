@@ -457,7 +457,7 @@ The file is not updated after that, and there is no need to rerun the script for
 The script finds created issues by title.
 Change the titles of bugs already created in the browser, not in the file.
 
-**Can one file file bugs in several repositories?**
+**Can bugs from one file go to several repositories?**
 No: one run, one `--repo`.
 Split the file by team: API bugs go to the backend repository, app bugs to the app's repository.
 

@@ -241,3 +241,5 @@ Details are in [ci/README.md](ci/README.md).
 ## 📄 License
 
 [Noncommercial license](LICENSE) © 2026 Oleksandr Abakumov
+
+Questions and suggestions are welcome: [oleksandr.abakumov@icloud.com](mailto:oleksandr.abakumov@icloud.com)

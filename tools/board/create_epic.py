@@ -114,6 +114,22 @@ def front_matter_end(lines, start):
     return None
 
 
+def unquoted_colons(path):
+    """Values with `: ` that are not in quotes: YAML rejects them, and GitHub then cannot show the file."""
+    with open(path, encoding="utf-8") as handle:
+        lines = handle.read().splitlines()
+    problems = []
+    for start in range(len(lines)):
+        end = front_matter_end(lines, start)
+        if end is None:
+            continue
+        for number in range(start + 1, end):
+            value = KEY_LINE.match(lines[number].strip()).group(2).strip()
+            if ": " in value and unquote(value) == value:
+                problems.append(f'line {number + 1}: put the value in quotes, it contains ": " ({value})')
+    return problems
+
+
 def split_blocks(path):
     """Return [(meta, body, line)] for every front matter block of the file."""
     with open(path, encoding="utf-8") as handle:
@@ -141,7 +157,7 @@ def split_blocks(path):
 
 def parse(path):
     blocks = split_blocks(path)
-    problems = []
+    problems = unquoted_colons(path)
     if not blocks:
         return None, [], [f"{path}: no front matter block with a title"]
     meta, body, line = blocks[0]

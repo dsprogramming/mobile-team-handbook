@@ -5,7 +5,7 @@ type: Feature
 priority: High
 start: 2027-02-01
 target: 2027-02-28
-pending: Backend, Web, QA: final check
+pending: "Backend, Web, QA: final check"
 ---
 
 ## Request

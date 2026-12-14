@@ -241,3 +241,5 @@ mobile-team-handbook/
 ## 📄 Ліцензія
 
 [Некомерційна ліцензія](LICENSE) © 2026 Oleksandr Abakumov
+
+Питання й пропозиції — пишіть: [oleksandr.abakumov@icloud.com](mailto:oleksandr.abakumov@icloud.com)

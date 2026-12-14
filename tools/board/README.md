@@ -181,6 +181,7 @@ For the [product board](../../docs/process/board-and-workflow.md#a-product-board
 4. It sets the organisation fields `Priority`, `Start date` and `Target date`, which the Roadmap is built from.
 
 The file, the dates, the priority option, the organisation fields and duplicates are checked first; if anything is wrong, nothing is created.
+A value that contains `: ` goes in quotes, as in the template: `pending: "Backend, QA: final check"`.
 A rerun is safe: existing issues and links are reused, and the epic text is updated from the file.
 
 ```bash
