@@ -26,6 +26,8 @@
 | Аналітика | [Воронки, когорти й дашборд після релізу](analysis/analytics/funnels-and-dashboards.md) | Аналітики, PO, тімліди |
 | Аналітика | [A/B-тести в мобільному застосунку](analysis/analytics/ab-testing.md) | Аналітики, PO, розробники |
 | Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
+| AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](ai/README.md) | Розробники, тімліди |
+| AI | [Рецепти: готові файли для Claude Code і Codex](ai/recipes.md) | Розробники, хто налаштовує репозиторій |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
 
@@ -34,7 +36,7 @@
 - **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md).
 - **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
 - **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
-- **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub.
+- **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
 
 ## Структура
 
@@ -58,6 +60,9 @@ mobile-team-handbook/
 │       ├── tracking-plan.md
 │       ├── funnels-and-dashboards.md
 │       └── ab-testing.md
+├── ai/
+│   ├── README.md          ← стаття: Claude Code і Codex, шість механізмів, робочий цикл, перевірки
+│   └── recipes.md         ← готові файли: CLAUDE.md, settings.json, хуки, команди, рев'юер, Codex
 ├── testing/
 │   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
 │   └── recipes.md         ← готові конфігурації та скрипти
