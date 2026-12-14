@@ -177,11 +177,11 @@ For the [product board](../../docs/process/board-and-workflow.md#a-product-board
 
 1. It creates the epic and every sub-issue that does not exist yet; the same title in the same repository counts as existing.
 2. It links the sub-issues to the epic.
-3. It replaces `<!-- attached-tasks -->` in the epic text with the "Attached tasks" table: one row per sub-issue with its link, and one "link pending" row per team from the `pending` key.
+3. It replaces `<!-- attached-tasks -->` in the epic text with the "Attached tasks" table: one row per sub-issue with its link, and one "link pending" row per team named in the optional `pending` key, for a team whose sub-issue comes later.
 4. It sets the organisation fields `Priority`, `Start date` and `Target date`, which the Roadmap is built from.
 
 The file, the dates, the priority option, the organisation fields and duplicates are checked first; if anything is wrong, nothing is created.
-A value that contains `: ` goes in quotes, as in the template: `pending: "Backend, QA: final check"`.
+A value that contains `: ` goes in quotes, as in the example: `title: "[QA] Final check: promo code"`.
 A rerun is safe: existing issues and links are reused, and the epic text is updated from the file.
 
 ```bash

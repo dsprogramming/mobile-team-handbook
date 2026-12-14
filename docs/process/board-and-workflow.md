@@ -192,8 +192,8 @@ The six statuses are the same for everyone; only the name of the fifth differs.
    The feature reaches users when it is in production on every platform, or hidden behind a flag where it is not ready yet.
 7. **Roadmap**: a view with epics only, with dates and sub-issue progress, on the [product board](#a-product-board-for-epics).
    Once a week the team leads check on it who is blocking whom.
-8. **A platform prefix in the sub-issue title** — `[iOS] Chat in the app`, `[Android] Chat in the app`, `[QA] Final check: chat`.
-   This is purely for easier reading on the product board, where every team's sub-issues stand side by side, and not a requirement: the platform is visible from the repository anyway.
+8. **A team prefix in the sub-issue title** — `[iOS] Promo code in the cart`, `[Android] Promo code in the cart`, `[Backend] Promo code validation endpoint`, `[Web] Promo code in the cart`, `[Design] Promo code field and error states`, `[QA] Final check: promo code`.
+   This is purely for easier reading on the product board, where every team's sub-issues stand side by side, and not a requirement: the team is visible from the repository anyway.
 
 ### 3. Example epic: a promo code in the cart
 
@@ -233,14 +233,15 @@ Team boards show what each team is doing, but they do not answer the product que
 For that, epics live on a separate product board, and the team boards stay as they are.
 
 ```
-Product board                                Team boards
-┌───────────────────────────────────┐
-│ Epic (epics repository)            │
-│  ├─ [iOS] sub-issue ─────────────────────▶  iOS board
-│  ├─ [Android] sub-issue ─────────────────▶  Android board
-│  ├─ [Backend] sub-issue ─────────────────▶  backend board
-│  └─ [QA] final check                │
-└───────────────────────────────────┘
+Product board                      Team boards
+
+Epic (epics repository)
+ ├─ [iOS] sub-issue      ───────▶  iOS board
+ ├─ [Android] sub-issue  ───────▶  Android board
+ ├─ [Backend] sub-issue  ───────▶  backend board
+ ├─ [Web] sub-issue      ───────▶  web board
+ ├─ [Design] sub-issue   ───────▶  design board
+ └─ [QA] final check
 ```
 
 ### 1. When you need it
@@ -303,15 +304,17 @@ A sub-issue also lands on its team's board by itself, because Auto-add to projec
 ### 6. Sub-issues and the "Attached tasks" table
 
 Sub-issues are created by the rules for [epics that span several teams](#2-epics-that-span-several-teams): one per team, in the team's repository, paired for iOS and Android.
-At the end of the epic text there is an "Attached tasks" table with every team, even those whose sub-issues do not exist yet.
-That way you see at a glance what is missing.
+At the end of the epic text there is an "Attached tasks" table with every team that takes part in the feature.
+If a team's sub-issue is not created yet, its row says "⏳ link pending", so you see at a glance what is missing.
 
 | Team | Task | State |
 |---|---|---|
-| iOS | `[iOS] Chat in the app` | ✅ attached |
-| Android | `[Android] Chat in the app` | ✅ attached |
-| Backend | — | ⏳ link pending |
-| QA: final check | — | ⏳ link pending, after iOS and Android |
+| iOS | `[iOS] Promo code in the cart` | ✅ attached |
+| Android | `[Android] Promo code in the cart` | ✅ attached |
+| Backend | `[Backend] Promo code validation endpoint` | ✅ attached |
+| Web | `[Web] Promo code in the cart` | ✅ attached |
+| Design | `[Design] Promo code field and error states` | ✅ attached |
+| QA: final check | `[QA] Final check: promo code` | ✅ attached |
 
 The structure of the epic text is in the [epic.md](../templates/analysis/epic.md) template.
 To create the epic, the paired sub-issues, the links, the table, the priority and the dates with one command, use [create_epic.py](../../tools/board/README.md#file-an-epic-with-sub-issues).
@@ -396,7 +399,7 @@ It lands on the board by itself.
 | Unclear whose bug it is | The repository of the client where it was noticed; the team lead moves it after triage (Transfer issue) |
 
 Prefixes such as `[AndroidTest]` or `[Backend]` in a bug title are not needed: the team is visible from the repository and the Team field.
-The optional platform prefix in an epic's sub-issues is a separate convention for the product board ([item 8](#2-epics-that-span-several-teams)).
+The optional team prefix in an epic's sub-issues is a separate convention for the product board ([item 8](#2-epics-that-span-several-teams)).
 
 ### 2. Step by step
 

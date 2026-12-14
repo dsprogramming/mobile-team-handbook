@@ -5,13 +5,12 @@ The first block of the file is the epic: a front matter block between two `---` 
 Every next block is a sub-issue in a team's repository:
 
     ---
-    title: Chat between event participants
+    title: Promo code in the cart
     repo: <org>/<epics-repo>
     type: Feature
     priority: High
     start: 2027-02-01
     target: 2027-02-28
-    pending: Backend, Web, Design, QA: final check
     ---
 
     ## Request
@@ -22,7 +21,7 @@ Every next block is a sub-issue in a team's repository:
     <!-- attached-tasks -->
 
     ---
-    title: "[iOS] Chat in the app"
+    title: "[iOS] Promo code in the cart"
     repo: <org>/<ios-repo>
     team: iOS
     ---
@@ -34,7 +33,7 @@ The script then:
 1. creates the epic and every sub-issue that does not exist yet (the same title in the same repository counts as existing);
 2. links every sub-issue to the epic;
 3. replaces `<!-- attached-tasks -->` in the epic with the "Attached tasks" table:
-   one row per sub-issue with its link, and one "link pending" row per team named in `pending`;
+   one row per sub-issue with its link, and one "link pending" row per team named in the optional `pending` key, for a team whose sub-issue comes later;
 4. sets the organisation issue fields `Priority`, `Start date` and `Target date` of the epic, which the Roadmap view reads.
 
 Everything is checked before anything is written: front matter keys, dates, the priority option, the organisation fields and duplicates.

@@ -5,7 +5,6 @@ type: Feature
 priority: High
 start: 2027-02-01
 target: 2027-02-28
-pending: "Backend, Web, QA: final check"
 ---
 
 ## Request
@@ -26,15 +25,43 @@ Marketing wants promo codes on the website and in both apps at the same time.
 <!-- attached-tasks -->
 
 ---
-title: "[iOS] Promo code field in the cart"
+title: "[iOS] Promo code in the cart"
 repo: example-org/ios-app
 ---
 
 The iOS part of the epic; the acceptance criteria are the epic's.
 
 ---
-title: "[Android] Promo code field in the cart"
+title: "[Android] Promo code in the cart"
 repo: example-org/android-app
 ---
 
 The Android part of the epic; the acceptance criteria are the epic's.
+
+---
+title: "[Backend] Promo code validation endpoint"
+repo: example-org/backend
+---
+
+The endpoint checks the code and returns the discount or the reason it was refused.
+
+---
+title: "[Web] Promo code in the cart"
+repo: example-org/website
+---
+
+The website part of the epic; the acceptance criteria are the epic's.
+
+---
+title: "[Design] Promo code field and error states"
+repo: example-org/design
+---
+
+The field, the applied discount and every refusal reason, for the apps and the website.
+
+---
+title: "[QA] Final check: promo code"
+repo: example-org/product
+---
+
+One scenario on every platform: cart, promo code, discount in the total, checkout.

@@ -5,7 +5,6 @@ type: Feature
 priority: Medium
 start: YYYY-MM-DD
 target: YYYY-MM-DD
-pending: "Backend, Web, Design, QA: final check"
 ---
 
 ## Request
@@ -71,3 +70,50 @@ Two or three options with their trade-offs; the decision is made in a spike duri
 ## Attached tasks
 
 <!-- attached-tasks -->
+
+<!--
+Every block below is a sub-issue that create_epic.py creates in the team's repository and links to the epic.
+A team whose sub-issue comes later goes into an optional `pending: "Team"` line of the epic's front matter instead.
+-->
+
+---
+title: "[iOS] <Feature name>"
+repo: <org>/<ios-repo>
+---
+
+The iOS part of the epic; the acceptance criteria are the epic's.
+
+---
+title: "[Android] <Feature name>"
+repo: <org>/<android-repo>
+---
+
+The Android part of the epic; the acceptance criteria are the epic's.
+
+---
+title: "[Backend] <What the backend provides>"
+repo: <org>/<backend-repo>
+---
+
+The endpoint or change the clients need, with the API contract above.
+
+---
+title: "[Web] <Feature name>"
+repo: <org>/<web-repo>
+---
+
+The website part of the epic; the acceptance criteria are the epic's.
+
+---
+title: "[Design] <Screens and states>"
+repo: <org>/<design-repo>
+---
+
+The screens and every state from the user flow, for every platform.
+
+---
+title: "[QA] Final check: <feature name>"
+repo: <org>/<epics-repo>
+---
+
+One scenario from the acceptance criteria on every platform.
