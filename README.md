@@ -18,6 +18,7 @@
 |---|---|---|
 | Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Android-команда, тімліди |
 | Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
+| Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](process/stacked-prs.md) | Розробники, тімліди |
 | QA | [Баг-репорти: як їх писати і як завести десять багів однією командою](process/qa-bug-reports.md) | QA, тімліди |
 | Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](analysis/README.md) | Аналітики, PO, тімліди |
 | Аналіз | [Специфікація функції: приклад на промокоді](analysis/requirements/feature-spec.md) | Аналітики, PO |
@@ -38,7 +39,7 @@
 
 ## З чого почати
 
-- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md), [контракт API](analysis/requirements/api-contract.md), [тести](testing/README.md) і [AI-асистована розробка](ai/README.md).
+- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md), [ланцюжки PR](process/stacked-prs.md), [контракт API](analysis/requirements/api-contract.md), [тести](testing/README.md) і [AI-асистована розробка](ai/README.md).
 - **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
 - **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
 - **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
@@ -63,7 +64,8 @@ mobile-team-handbook/
 ├── process/
 │   ├── trello-to-github.md
 │   ├── board-and-workflow.md
-│   └── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
+│   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
+│   └── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
 ├── analysis/
 │   ├── README.md          ← огляд: аналіз вимог і продуктова аналітика, шлях однієї функції
 │   ├── requirements/
@@ -92,6 +94,8 @@ mobile-team-handbook/
 │   │   ├── create_issues.py
 │   │   ├── example-backlog.md
 │   │   └── example-bugs.md
+│   ├── git/
+│   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, порядок злиття
 │   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
 │       ├── README.md
 │       ├── config.example.sh  common.sh  simulator.sh
