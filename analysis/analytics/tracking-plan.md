@@ -109,6 +109,8 @@
 
 ## Як вести план
 
+Порожній план із цими колонками — у [templates/analysis/tracking-plan.md](../../templates/analysis/tracking-plan.md).
+
 | Колонка | Навіщо |
 |---|---|
 | Подія | Назва за правилами |

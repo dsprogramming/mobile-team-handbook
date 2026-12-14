@@ -2,11 +2,15 @@
 
 [![License](https://img.shields.io/badge/license-noncommercial-black)](LICENSE)
 
-Довідник мобільної команди: як вести борди й задачі, як заводити баги, як писати вимоги й рахувати метрики, як писати автотести для iOS і Android.
+Довідник мобільної команди: як вести борди й задачі, писати вимоги й рахувати метрики, заводити баги, писати автотести для iOS і Android і працювати з AI-агентами так, щоб правила трималися не на пам'яті, а на перевірках.
 
 > **Це загальні поради, а не документація конкретного проєкту.**
 > Тут немає назв компаній, репозиторіїв, людей чи коду з закритих проєктів: усі приклади вигадані й лише показують підхід.
-> Зараз довідник написано насамперед для Android-команди, яка переходить з Trello на GitHub, але більшість правил однакові для iOS, Android, вебу й бекенду.
+> Правила однакові для iOS і Android, а більшість із них — і для вебу й бекенду; де платформи відрізняються, це сказано окремо.
+
+**Одна функція через увесь довідник.**
+Більшість розділів ідуть за однією вигаданою функцією — промокодом у кошику.
+Її можна простежити від epic на борді через вимоги, контракт API й критерії для QA до баг-репорту, дашборда й A/B-тесту, і кожен документ посилається на сусідні кроки.
 
 ## Зміст
 
@@ -29,11 +33,11 @@
 | AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](ai/README.md) | Розробники, тімліди |
 | AI | [Рецепти: готові файли для Claude Code і Codex](ai/recipes.md) | Розробники, хто налаштовує репозиторій |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
-| Шаблони | [Шаблони issue і PR](templates/README.md) | Усі, хто налаштовує репозиторій |
+| Шаблони | [Шаблони issue, PR і документів аналізу](templates/README.md) | Усі, хто налаштовує репозиторій; аналітики |
 
 ## З чого почати
 
-- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md).
+- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md), [контракт API](analysis/requirements/api-contract.md), [тести](testing/README.md) і [AI-асистована розробка](ai/README.md).
 - **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
 - **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
 - **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
@@ -79,10 +83,15 @@ mobile-team-handbook/
     ├── README.md
     ├── bug-report.md
     ├── pull_request_template.md
-    └── ISSUE_TEMPLATE/
-        ├── bug.yml
-        ├── feature.yml
-        └── config.yml
+    ├── ISSUE_TEMPLATE/
+    │   ├── bug.yml
+    │   ├── feature.yml
+    │   └── config.yml
+    └── analysis/          ← специфікація, журнал питань, план подій, картка A/B-тесту
+        ├── feature-spec.md
+        ├── open-questions.md
+        ├── tracking-plan.md
+        └── ab-test.md
 ```
 
 ---

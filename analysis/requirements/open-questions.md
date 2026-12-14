@@ -20,6 +20,8 @@
 
 ## Формат питання
 
+Порожній журнал із цим форматом — у [templates/analysis/open-questions.md](../../templates/analysis/open-questions.md).
+
 ```markdown
 ### BE-2. Чи повертає сервер причину відмови для промокоду?
 

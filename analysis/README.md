@@ -71,6 +71,10 @@
 | [Воронки, когорти й дашборд](analytics/funnels-and-dashboards.md) | Де губляться користувачі, чи вони повертаються, і як читати дашборд після релізу |
 | [A/B-тести](analytics/ab-testing.md) | Картка тесту, розмір вибірки, мобільна специфіка, пастки, результат і рішення |
 
+### Шаблони
+
+Порожні специфікація, журнал питань, план подій і картка A/B-тесту лежать у [templates/analysis/](../templates/README.md).
+
 ## З чого почати
 
 - **Аналітик:** [специфікація](requirements/feature-spec.md), далі [User Story і Use Case](requirements/user-story-and-use-case.md) і [журнал питань](requirements/open-questions.md).
