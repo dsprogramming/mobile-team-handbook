@@ -1,5 +1,7 @@
 #!/bin/bash
+# shellcheck disable=SC2034
 # Shared setup for the iOS tools: finds the repository root, loads the project config and fills in defaults.
+# The variables set here are read by the scripts that source this file, so shellcheck must not call them unused.
 #
 # Source it from another script rather than running it:
 #   . "$(dirname "$0")/common.sh"

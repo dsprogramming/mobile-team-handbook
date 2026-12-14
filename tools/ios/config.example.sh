@@ -1,3 +1,6 @@
+# shellcheck shell=bash disable=SC2034
+# The variables are read by the scripts that source this file, so shellcheck must not call them unused.
+
 # Project config for the iOS tools.
 # Copy this file to ios-tools.config in the repository root and fill it in.
 # It is a plain shell file: every line is a variable assignment, and comments start with #.

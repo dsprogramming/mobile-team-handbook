@@ -1,0 +1,35 @@
+# Runs every check of the handbook on each push and pull request.
+# The same script runs locally: ci/run-all.sh.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Links, scripts and recipes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # shellcheck comes preinstalled on GitHub's Ubuntu runners; this fails loudly if that ever changes.
+      - name: Tools
+        run: shellcheck --version | head -2
+
+      - name: Run all checks
+        run: ci/run-all.sh
