@@ -1,0 +1,17 @@
+# Rules for check-layers.sh: kind :: directory :: regex :: message :: example line
+# Copy this file to the repository root as layers.rules and change the directories and module names to yours.
+# The example assumes one app target with folders Domain, Data, Features and DesignSystem under MyApp/.
+# check-layers.sh --self-test proves that every rule catches its example.
+
+# Domain stays free of UI and of other layers, so it can be tested without a simulator.
+import :: MyApp/Domain :: UIKit|SwiftUI|Combine :: Domain must not depend on a UI framework :: import SwiftUI
+pattern :: MyApp/Domain :: (URLSession|JSONDecoder|UserDefaults)[.(] :: Domain must not do I/O; put it behind a protocol in Data :: let data = try await URLSession.shared.data(from: url)
+
+# Data knows nothing about screens.
+import :: MyApp/Data :: UIKit|SwiftUI :: Data must not depend on a UI framework :: import UIKit
+
+# Features reach data only through use cases, never through a repository or the API client directly.
+pattern :: MyApp/Features :: [A-Za-z]+(Repository|APIClient)\( :: a feature must not create a repository or an API client; inject a use case :: let repository = CartRepository()
+
+# The design system is shared by every feature and must not know any of them.
+pattern :: MyApp/DesignSystem :: (ViewModel|UseCase|Repository)\b :: DesignSystem must not reference feature, domain or data types :: let model: CartViewModel

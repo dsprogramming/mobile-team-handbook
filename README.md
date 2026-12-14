@@ -33,6 +33,7 @@
 | AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](ai/README.md) | Розробники, тімліди |
 | AI | [Рецепти: готові файли для Claude Code і Codex](ai/recipes.md) | Розробники, хто налаштовує репозиторій |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
+| Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.md) | iOS-розробники, тімліди, хто налаштовує CI |
 | Шаблони | [Шаблони issue, PR і документів аналізу](templates/README.md) | Усі, хто налаштовує репозиторій; аналітики |
 
 ## З чого почати
@@ -41,6 +42,18 @@
 - **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
 - **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
 - **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
+
+## Пов'язані проєкти
+
+Публічні проєкти автора, де підходи з довідника працюють у реальному коді:
+
+| Проєкт | Що показує |
+|---|---|
+| [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом однією командою |
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
+| [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Специфікація, доменна модель, журнал рішень і перевірка Definition of Done субагентом |
+| [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
+| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди |
 
 ## Структура
 
@@ -71,14 +84,21 @@ mobile-team-handbook/
 │   ├── README.md          ← стаття: інструменти, моки, CI, рекомендація
 │   └── recipes.md         ← готові конфігурації та скрипти
 ├── tools/
-│   └── board/
+│   ├── board/
+│   │   ├── README.md
+│   │   ├── create_board.py
+│   │   ├── import_issues.py
+│   │   ├── board_report.py
+│   │   ├── create_issues.py
+│   │   ├── example-backlog.md
+│   │   └── example-bugs.md
+│   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
 │       ├── README.md
-│       ├── create_board.py
-│       ├── import_issues.py
-│       ├── board_report.py
-│       ├── create_issues.py
-│       ├── example-backlog.md
-│       └── example-bugs.md
+│       ├── config.example.sh  common.sh  simulator.sh
+│       ├── build.sh  classify-warnings.sh  test.sh
+│       ├── check-diff.sh  check-diff.rules
+│       ├── check-layers.sh  layers.rules
+│       └── verify.sh
 └── templates/
     ├── README.md
     ├── bug-report.md

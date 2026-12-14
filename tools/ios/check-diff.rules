@@ -1,0 +1,24 @@
+# Rules for check-diff.sh: level :: extended regex :: message :: example line [:: path regex to skip]
+# Copy this file to the repository root as check-diff.rules and adapt it.
+# Every rule needs an example line it must catch; check-diff.sh --self-test proves each one fires.
+
+# Secrets pasted into code.
+error :: Bearer eyJ|eyJhbGciOi[A-Za-z0-9_-]{10,} :: a JWT is pasted into code :: let token = "Bearer eyJhbGciOiJIUzI1NiJ9.payload"
+error :: BEGIN (EC |RSA )?PRIVATE KEY :: a private key is pasted into code :: let key = "-----BEGIN PRIVATE KEY-----"
+
+# Logging: print leaks data in release builds and cannot be filtered; use the project logger.
+error :: (^|[^A-Za-z_.])(print|debugPrint|NSLog)\( :: use the logger instead of print or NSLog :: print("token:", token) :: Tests/
+
+# Placeholder data that must not ship.
+error :: dummyData|lorem ipsum|example\.com|randomuser\.me :: placeholder data or URL :: let avatar = URL(string: "https://example.com/a.png")
+
+# Crash-prone constructs.
+warn :: try! :: force try :: let data = try! Data(contentsOf: url)
+warn :: as! :: force cast :: let cell = view as! PromoCell
+warn :: fatalError\( :: fatalError in a reachable path? :: fatalError("unreachable")
+
+# Deprecated APIs the project has moved away from; add your own.
+warn :: NavigationView[^A-Za-z] :: NavigationView is deprecated, use NavigationStack :: NavigationView {
+
+# AI attribution never goes into code.
+error :: Co-Authored-By|Generated with \[Claude :: AI attribution in code :: // Generated with [Claude Code]
