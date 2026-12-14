@@ -1,6 +1,26 @@
-# Mobile Team Handbook
+<div align="center">
 
+# 📚 Mobile Team Handbook
+
+### Процес, вимоги, аналітика, QA, автотести й AI-агенти для мобільної команди — з прикладами, шаблонами й скриптами, які перевіряють себе
+
+[![Checks](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml/badge.svg)](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%2B%20Android-1575F9)](#-що-охоплює)
+[![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-що-охоплює)
+[![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-що-охоплює)
+[![Documents](https://img.shields.io/badge/documents-21-informational)](#-документи)
+[![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](testing/README.md)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](testing/README.md)
+[![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](testing/README.md)
+[![Xcode](https://img.shields.io/badge/Xcode-27.2%20verified-lightgrey?logo=apple&logoColor=white)](tools/ios/README.md)
+[![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](process/board-and-workflow.md)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](ai/README.md)
+[![Codex](https://img.shields.io/badge/Codex%20CLI-rules%20%C2%B7%20agents-412991)](ai/README.md)
+[![Language](https://img.shields.io/badge/language-Ukrainian%20%28English%20soon%29-FFD500)](#-документи)
+[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-стек-і-версії)
 [![License](https://img.shields.io/badge/license-noncommercial-black)](LICENSE)
+
+</div>
 
 Довідник мобільної команди: як вести борди й задачі, писати вимоги й рахувати метрики, заводити баги, писати автотести для iOS і Android і працювати з AI-агентами так, щоб правила трималися не на пам'яті, а на перевірках.
 
@@ -9,7 +29,23 @@
 > Процес, борди, вимоги, аналітика, баг-репорти й робота з AI-агентами однаково працюють для вебу, бекенду й десктопу.
 > Суто мобільні тут лише автотести, скрипти для iOS і розділ про мобільні вимоги; де платформи відрізняються, це сказано окремо.
 
-## Що охоплює
+---
+
+## 📑 Зміст
+
+- [🧭 Що охоплює](#-що-охоплює)
+- [⚠️ Що це і чим це не є](#-що-це-і-чим-це-не-є)
+- [📚 Документи](#-документи)
+- [🚦 З чого почати](#-з-чого-почати)
+- [🔗 Пов'язані проєкти](#-повязані-проєкти)
+- [🗂️ Структура](#-структура)
+- [✅ Перевірки](#-перевірки)
+- [📦 Стек і версії](#-стек-і-версії)
+- [📄 Ліцензія](#-ліцензія)
+
+---
+
+## 🧭 Що охоплює
 
 | | Сфера | Що всередині |
 |---|---|---|
@@ -21,14 +57,23 @@
 | 🤖 | **AI-асистована розробка** | Claude Code і Codex: правила, хуки, рев'юери й готові рецепти |
 | 🛠️ | **Інструменти й шаблони** | Скрипти для борди, iOS і Git; шаблони issue, PR і документів аналізу |
 
-> **Це загальні поради, а не документація конкретного проєкту.**
-> Тут немає назв компаній, репозиторіїв, людей чи коду з закритих проєктів: усі приклади вигадані й лише показують підхід.
+---
+
+## ⚠️ Що це і чим це не є
+
+**Це загальні поради, а не документація конкретного проєкту.**
+Тут немає назв компаній, репозиторіїв, людей чи коду з закритих проєктів: усі приклади вигадані й лише показують підхід.
+
+**Це не набір теорії.**
+Кожна порада має приклад, шаблон або скрипт, який можна скопіювати, а скрипти й рецепти для AI-агентів перевіряються в CI.
 
 **Одна функція через увесь довідник.**
 Більшість розділів ідуть за однією вигаданою функцією — промокодом у кошику.
 Її можна простежити від epic на борді через вимоги, контракт API й критерії для QA до баг-репорту, дашборда й A/B-тесту, і кожен документ посилається на сусідні кроки.
 
-## Зміст
+---
+
+## 📚 Документи
 
 | Розділ | Документ | Для кого |
 |---|---|---|
@@ -47,20 +92,25 @@
 | Аналітика | [Воронки, когорти й дашборд після релізу](analysis/analytics/funnels-and-dashboards.md) | Аналітики, PO, тімліди |
 | Аналітика | [A/B-тести в мобільному застосунку](analysis/analytics/ab-testing.md) | Аналітики, PO, розробники |
 | Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](testing/README.md) | Розробники, QA, Backend |
+| Тести | [Рецепти: готові конфігурації та скрипти для тестів](testing/recipes.md) | Розробники, QA |
 | AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](ai/README.md) | Розробники, тімліди |
 | AI | [Рецепти: готові файли для Claude Code і Codex](ai/recipes.md) | Розробники, хто налаштовує репозиторій |
 | Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.md) | iOS-розробники, тімліди, хто налаштовує CI |
 | Шаблони | [Шаблони issue, PR і документів аналізу](templates/README.md) | Усі, хто налаштовує репозиторій; аналітики |
 
-## З чого почати
+---
+
+## 🚦 З чого почати
 
 - **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](process/trello-to-github.md), далі правила іменування в [board-and-workflow.md](process/board-and-workflow.md), [ланцюжки PR](process/stacked-prs.md), [контракт API](analysis/requirements/api-contract.md), [тести](testing/README.md) і [AI-асистована розробка](ai/README.md).
 - **QA:** [qa-bug-reports.md](process/qa-bug-reports.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](process/board-and-workflow.md).
 - **Аналітик або PO:** огляд [analysis/README.md](analysis/README.md), далі [специфікація](analysis/requirements/feature-spec.md), [User Story і Use Case](analysis/requirements/user-story-and-use-case.md) і приклад epic у [board-and-workflow.md](process/board-and-workflow.md).
 - **Тімлід:** увесь [board-and-workflow.md](process/board-and-workflow.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](ai/README.md), якщо команда працює з AI-агентами.
 
-## Пов'язані проєкти
+---
+
+## 🔗 Пов'язані проєкти
 
 Публічні проєкти автора, де підходи з довідника працюють у реальному коді:
 
@@ -72,7 +122,9 @@
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
 | [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди |
 
-## Структура
+---
+
+## 🗂️ Структура
 
 ```
 mobile-team-handbook/
@@ -140,11 +192,31 @@ mobile-team-handbook/
 └── .github/workflows/checks.yml
 ```
 
-## Перевірки
+---
+
+## ✅ Перевірки
 
 Довідник перевіряє себе так само, як радить командам: `ci/run-all.sh` локально і в CI на кожен PR.
 Посилання й якорі, синтаксис і самотести всіх скриптів, а також файли з [рецептів для AI-агентів](ai/recipes.md), які збираються в тимчасовий проєкт і запускаються.
 Деталі — у [ci/README.md](ci/README.md).
+
+---
+
+## 📦 Стек і версії
+
+| Що | Вибір |
+|---|---|
+| Борди | GitHub Projects; є порівняння з Jira, GitLab і Trello |
+| iOS-тести | XCUITest для UI, Swift Testing і XCTest для юніт-тестів |
+| Android-тести | Compose UI Test і Espresso |
+| Крос-платформні E2E | Maestro як рекомендований вибір, Appium як альтернатива; WireMock для моків мережі |
+| Xcode | 27.2, на ньому перевірено [скрипти для iOS](tools/ios/README.md) на реальному проєкті |
+| Shell | bash 3.2, який є в macOS; `shellcheck` без попереджень |
+| Python | 3.11+, **лише стандартна бібліотека** — жодного стороннього пакета |
+| GitHub | `gh` CLI для скриптів борди й ланцюжка PR |
+| AI-агенти | Claude Code (CLAUDE.md, хуки, навички, субагенти) і Codex CLI (AGENTS.md, правила, агенти) |
+| CI | GitHub Actions на Ubuntu, [один скрипт](ci/run-all.sh) локально і в CI |
+| Залежності | немає |
 
 ---
 
