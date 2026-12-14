@@ -46,6 +46,8 @@ python_scripts() {
 # The checks of the checkers come first: a link checker that misses broken links proves nothing.
 step "Link checker self-test" python3 -I ci/check_links.py --self-test
 step "Links and anchors" python3 -I ci/check_links.py
+step "Sentence check self-test" python3 -I ci/check_sentences.py --self-test
+step "One sentence per line" python3 -I ci/check_sentences.py
 
 step "Shell syntax" bash -c 'for f in $(find tools ci -name "*.sh" -type f); do bash -n "$f" || exit 1; done'
 if command -v shellcheck >/dev/null 2>&1; then

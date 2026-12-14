@@ -18,7 +18,10 @@ Delete these comments when the section is filled in.
 
 ## 2. Terms
 
-<!-- Every word the team uses for this feature, with one meaning. Backend, clients and analytics use the same words. -->
+<!--
+Every word the team uses for this feature, with one meaning.
+Backend, clients and analytics use the same words.
+-->
 
 | Term | Meaning | Not to be confused with |
 |---|---|---|
@@ -56,7 +59,10 @@ Business rules: <link to the user story document, section with BR-1…BR-n>.
 
 ## 7. Success criteria
 
-<!-- Agreed before development. Say which number would be a failure. -->
+<!--
+Agreed before development.
+Say which number would be a failure.
+-->
 
 | Kind | Metric | Target | Source of the number |
 |---|---|---|---|

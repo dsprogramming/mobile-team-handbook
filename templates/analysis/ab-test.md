@@ -41,4 +41,7 @@ Sample size, mobile specifics and pitfalls: analysis/analytics/ab-testing.md in 
 
 ## Decision
 
-<!-- What we do now, who agreed it, and the next hypothesis. A test without a winner is a result too. -->
+<!--
+What we do now, who agreed it, and the next hypothesis.
+A test without a winner is a result too.
+-->

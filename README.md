@@ -77,10 +77,10 @@
 
 | Розділ | Документ | Для кого |
 |---|---|---|
-| Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Android-команда, тімліди |
+| Процес | [Перехід команди з Trello на GitHub Projects](process/trello-to-github.md) | Команди на Trello, тімліди |
 | Процес | [Як вести борди для кількох команд: повний процес](process/board-and-workflow.md) | Розробники, тімліди, QA |
 | Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](process/stacked-prs.md) | Розробники, тімліди |
-| QA | [Баг-репорти: як їх писати і як завести десять багів однією командою](process/qa-bug-reports.md) | QA, тімліди |
+| QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](process/qa-bug-reports.md) | QA, тімліди |
 | Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](analysis/README.md) | Аналітики, PO, тімліди |
 | Аналіз | [Специфікація функції: приклад на промокоді](analysis/requirements/feature-spec.md) | Аналітики, PO |
 | Аналіз | [User Story і Use Case: приклад на промокоді](analysis/requirements/user-story-and-use-case.md) | Аналітики, PO, тімліди, QA |
