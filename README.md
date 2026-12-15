@@ -86,27 +86,27 @@ You can trace it from the epic on the board through the requirements, the API co
 
 | Area | Document | For whom |
 |---|---|---|
-| Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
-| Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
-| Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
-| QA | [Bug reports: how to write them and how to file a whole regression run with one command](docs/process/qa-bug-reports.md) | QA, team leads |
-| Requirements & analytics | [Requirements analysis and product analytics: overview](docs/analysis/README.md) | Analysts, PO, team leads |
-| Requirements | [Feature specification: the promo code example](docs/analysis/requirements/feature-spec.md) | Analysts, PO |
-| Requirements | [User Story and Use Case: the promo code example](docs/analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
-| Requirements | [Log of open questions for the backend and product](docs/analysis/requirements/open-questions.md) | Analysts, PO, developers |
-| Requirements | [The API contract from the analyst's point of view](docs/analysis/requirements/api-contract.md) | Analysts, developers, backend |
-| Requirements | [Mobile requirements: what sets an app apart from a website](docs/analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
-| Product analytics | [Mobile app metrics: from North Star to guardrail](docs/analysis/analytics/metrics.md) | Analysts, PO, team leads |
-| Product analytics | [Tracking plan: what the app sends and how to verify it](docs/analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
-| Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
-| Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
-| Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](docs/testing/README.md) | Developers, QA, backend |
-| Tests | [Recipes: ready-made test configurations and scripts](docs/testing/recipes.md) | Developers, QA |
-| AI | [AI-assisted development: Claude Code and Codex in a mobile project](docs/ai/README.md) | Developers, team leads |
-| AI | [Recipes: ready-made files for Claude Code and Codex](docs/ai/recipes.md) | Developers who set up the repository |
-| Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
-| Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
-| Templates | [Templates for issues, PRs and analysis documents](docs/templates/README.md) | Everyone who sets up a repository; analysts |
+| 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
+| 🗂️ Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
+| 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
+| 🐞 QA | [Bug reports: how to write them and how to file a whole regression run with one command](docs/process/qa-bug-reports.md) | QA, team leads |
+| 📋 Requirements & analytics | [Requirements analysis and product analytics: overview](docs/analysis/README.md) | Analysts, PO, team leads |
+| 📋 Requirements | [Feature specification: the promo code example](docs/analysis/requirements/feature-spec.md) | Analysts, PO |
+| 📋 Requirements | [User Story and Use Case: the promo code example](docs/analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
+| 📋 Requirements | [Log of open questions for the backend and product](docs/analysis/requirements/open-questions.md) | Analysts, PO, developers |
+| 📋 Requirements | [The API contract from the analyst's point of view](docs/analysis/requirements/api-contract.md) | Analysts, developers, backend |
+| 📋 Requirements | [Mobile requirements: what sets an app apart from a website](docs/analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
+| 📊 Product analytics | [Mobile app metrics: from North Star to guardrail](docs/analysis/analytics/metrics.md) | Analysts, PO, team leads |
+| 📊 Product analytics | [Tracking plan: what the app sends and how to verify it](docs/analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
+| 📊 Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
+| 📊 Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
+| 🧪 Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](docs/testing/README.md) | Developers, QA, backend |
+| 🧪 Tests | [Recipes: ready-made test configurations and scripts](docs/testing/recipes.md) | Developers, QA |
+| 🤖 AI | [AI-assisted development: Claude Code and Codex in a mobile project](docs/ai/README.md) | Developers, team leads |
+| 🤖 AI | [Recipes: ready-made files for Claude Code and Codex](docs/ai/recipes.md) | Developers who set up the repository |
+| 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
+| 🛠️ Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
+| 📝 Templates | [Templates for issues, PRs and analysis documents](docs/templates/README.md) | Everyone who sets up a repository; analysts |
 
 ---
 

@@ -86,27 +86,27 @@
 
 | Розділ | Документ | Для кого |
 |---|---|---|
-| Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
-| Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
-| Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
-| QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](docs/process/qa-bug-reports.uk.md) | QA, тімліди |
-| Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](docs/analysis/README.uk.md) | Аналітики, PO, тімліди |
-| Аналіз | [Специфікація функції: приклад на промокоді](docs/analysis/requirements/feature-spec.uk.md) | Аналітики, PO |
-| Аналіз | [User Story і Use Case: приклад на промокоді](docs/analysis/requirements/user-story-and-use-case.uk.md) | Аналітики, PO, тімліди, QA |
-| Аналіз | [Журнал відкритих питань до бекенду й продукту](docs/analysis/requirements/open-questions.uk.md) | Аналітики, PO, розробники |
-| Аналіз | [Контракт API з погляду аналітика](docs/analysis/requirements/api-contract.uk.md) | Аналітики, розробники, Backend |
-| Аналіз | [Мобільні вимоги: що відрізняє застосунок від сайту](docs/analysis/requirements/mobile-requirements.uk.md) | Аналітики, розробники, QA |
-| Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](docs/analysis/analytics/metrics.uk.md) | Аналітики, PO, тімліди |
-| Аналітика | [План подій: що надсилає застосунок і як це перевірити](docs/analysis/analytics/tracking-plan.uk.md) | Аналітики, розробники, QA |
-| Аналітика | [Воронки, когорти й дашборд після релізу](docs/analysis/analytics/funnels-and-dashboards.uk.md) | Аналітики, PO, тімліди |
-| Аналітика | [A/B-тести в мобільному застосунку](docs/analysis/analytics/ab-testing.uk.md) | Аналітики, PO, розробники |
-| Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](docs/testing/README.uk.md) | Розробники, QA, Backend |
-| Тести | [Рецепти: готові конфігурації та скрипти для тестів](docs/testing/recipes.uk.md) | Розробники, QA |
-| AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](docs/ai/README.uk.md) | Розробники, тімліди |
-| AI | [Рецепти: готові файли для Claude Code і Codex](docs/ai/recipes.uk.md) | Розробники, хто налаштовує репозиторій |
-| Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
-| Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.uk.md) | iOS-розробники, тімліди, хто налаштовує CI |
-| Шаблони | [Шаблони issue, PR і документів аналізу](docs/templates/README.uk.md) | Усі, хто налаштовує репозиторій; аналітики |
+| 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
+| 🗂️ Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
+| 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
+| 🐞 QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](docs/process/qa-bug-reports.uk.md) | QA, тімліди |
+| 📋 Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](docs/analysis/README.uk.md) | Аналітики, PO, тімліди |
+| 📋 Аналіз | [Специфікація функції: приклад на промокоді](docs/analysis/requirements/feature-spec.uk.md) | Аналітики, PO |
+| 📋 Аналіз | [User Story і Use Case: приклад на промокоді](docs/analysis/requirements/user-story-and-use-case.uk.md) | Аналітики, PO, тімліди, QA |
+| 📋 Аналіз | [Журнал відкритих питань до бекенду й продукту](docs/analysis/requirements/open-questions.uk.md) | Аналітики, PO, розробники |
+| 📋 Аналіз | [Контракт API з погляду аналітика](docs/analysis/requirements/api-contract.uk.md) | Аналітики, розробники, Backend |
+| 📋 Аналіз | [Мобільні вимоги: що відрізняє застосунок від сайту](docs/analysis/requirements/mobile-requirements.uk.md) | Аналітики, розробники, QA |
+| 📊 Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](docs/analysis/analytics/metrics.uk.md) | Аналітики, PO, тімліди |
+| 📊 Аналітика | [План подій: що надсилає застосунок і як це перевірити](docs/analysis/analytics/tracking-plan.uk.md) | Аналітики, розробники, QA |
+| 📊 Аналітика | [Воронки, когорти й дашборд після релізу](docs/analysis/analytics/funnels-and-dashboards.uk.md) | Аналітики, PO, тімліди |
+| 📊 Аналітика | [A/B-тести в мобільному застосунку](docs/analysis/analytics/ab-testing.uk.md) | Аналітики, PO, розробники |
+| 🧪 Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](docs/testing/README.uk.md) | Розробники, QA, Backend |
+| 🧪 Тести | [Рецепти: готові конфігурації та скрипти для тестів](docs/testing/recipes.uk.md) | Розробники, QA |
+| 🤖 AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](docs/ai/README.uk.md) | Розробники, тімліди |
+| 🤖 AI | [Рецепти: готові файли для Claude Code і Codex](docs/ai/recipes.uk.md) | Розробники, хто налаштовує репозиторій |
+| 🛠️ Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
+| 🛠️ Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.uk.md) | iOS-розробники, тімліди, хто налаштовує CI |
+| 📝 Шаблони | [Шаблони issue, PR і документів аналізу](docs/templates/README.uk.md) | Усі, хто налаштовує репозиторій; аналітики |
 
 ---
 
