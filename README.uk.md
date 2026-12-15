@@ -139,10 +139,10 @@
 mobile-team-handbook/
 ├── README.md              ← англійською; кожен документ має українську пару foo.uk.md поруч
 ├── README.uk.md
-├── ROADMAP.md             ← розділи, заплановані далі
 ├── LICENSE                ← коротко: яка ліцензія для яких файлів
 ├── docs/                  ← документи: процес, вимоги й аналітика, AI, тести, шаблони
 │   ├── TERMINOLOGY.md     ← правила перекладу і словник термінів англійською та українською
+│   ├── ROADMAP.md         ← розділи, заплановані далі
 │   ├── process/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
@@ -211,7 +211,7 @@ mobile-team-handbook/
 └── .github/workflows/checks.yml
 ```
 
-Заплановані розділи — у [дорожній карті](ROADMAP.uk.md).
+Заплановані розділи — у [дорожній карті](docs/ROADMAP.uk.md).
 
 ---
 
