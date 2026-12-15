@@ -139,6 +139,7 @@ The author's public projects, where the approaches from the handbook work in rea
 mobile-team-handbook/
 ├── README.md              ← in English; every document has a Ukrainian pair foo.uk.md next to it
 ├── README.uk.md
+├── ROADMAP.md             ← chapters planned next
 ├── docs/                  ← documents: process, requirements and analytics, AI, tests, templates
 │   ├── TERMINOLOGY.md     ← translation rules and a glossary of terms in English and Ukrainian
 │   ├── process/
@@ -208,6 +209,8 @@ mobile-team-handbook/
 │   └── check_translations.py
 └── .github/workflows/checks.yml
 ```
+
+Planned chapters are listed in the [roadmap](ROADMAP.md).
 
 ---
 

@@ -139,6 +139,7 @@
 mobile-team-handbook/
 ├── README.md              ← англійською; кожен документ має українську пару foo.uk.md поруч
 ├── README.uk.md
+├── ROADMAP.md             ← розділи, заплановані далі
 ├── docs/                  ← документи: процес, вимоги й аналітика, AI, тести, шаблони
 │   ├── TERMINOLOGY.md     ← правила перекладу і словник термінів англійською та українською
 │   ├── process/
@@ -208,6 +209,8 @@ mobile-team-handbook/
 │   └── check_translations.py
 └── .github/workflows/checks.yml
 ```
+
+Заплановані розділи — у [дорожній карті](ROADMAP.uk.md).
 
 ---
 
