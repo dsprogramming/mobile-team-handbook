@@ -11,6 +11,7 @@
 
 - [Maestro](#maestro)
 - [Appium](#appium)
+- [Playwright (веб)](#playwright-веб)
 - [WireMock](#wiremock)
 - [Стаби всередині застосунку](#стаби-всередині-застосунку)
 - [Мок-сервер усередині тест-раннера](#мок-сервер-усередині-тест-раннера)
@@ -117,6 +118,71 @@ capabilities: [
 ```
 
 Тести запускаються командою `npx wdio`, а для пошуку локаторів зручний Appium Inspector.
+
+---
+
+## Playwright (веб)
+
+**Встановлення:**
+
+```bash
+npm init playwright@latest        # @playwright/test, конфіг і приклад тесту
+npx playwright install --with-deps chromium webkit
+```
+
+**`playwright.config.ts`:**
+
+```ts
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  retries: process.env.CI ? 2 : 0,
+  reporter: [['list'], ['junit', { outputFile: 'out/web-playwright.xml' }]],
+  use: {
+    baseURL: 'http://localhost:3000',
+    testIdAttribute: 'data-testid',   // значення за замовчуванням, вписане для наочності
+    trace: 'on-first-retry',
+  },
+  // Запускає веб-білд E2E-конфігурації перед тестами
+  webServer: { command: 'npm run start:e2e', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
+  ],
+});
+```
+
+JUnit-звіт потрапляє в ту саму теку `out/`, що й XCUITest і Maestro, тож веб приєднується до [одного звіту](#гібрид-нативні-тести--maestro-з-одним-звітом).
+
+**Сценарій з помилкою.**
+Мок підміняють прямо в тесті, без заголовка `X-Mock-Scenario`.
+
+```ts
+test('shows retry when the catalogue fails to load', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/v1/products*', (route) =>
+    ++calls === 1
+      ? route.fulfill({ status: 500 })
+      : route.fulfill({ path: 'mocks/__files/products_toys_100_500.json' }),
+  );
+
+  await page.goto('/catalog');
+  await page.getByTestId('retry_button').click();
+  await expect(page.getByTestId('catalog_list')).toBeVisible();
+});
+```
+
+**Запуск:**
+
+```bash
+npx playwright test                       # усі тести в усіх проєктах
+npx playwright test --grep @smoke         # лише smoke
+npx playwright test --project=chromium    # один браузер
+npx playwright test --ui                  # інтерактивний режим з кроками й DOM
+npx playwright codegen localhost:3000     # записує кроки з кліків
+npx playwright show-trace trace.zip       # трейс впалого тесту
+```
 
 ---
 

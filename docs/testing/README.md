@@ -287,6 +287,49 @@ The same approach carries over to a website: the same scenarios, the same fixtur
 For the web, people usually take Playwright (built-in request interception with `page.route`) or Cypress (`cy.intercept`); WebdriverIO can be shared with Appium, and Maestro claims web support, though its maturity is worth checking.
 Web tests run on Linux runners, so in CI this is the cheapest part.
 
+**Playwright** is Microsoft's open-source framework that drives Chromium, Firefox and WebKit through one API.
+Tests are written in TypeScript (also Python, Java or .NET), `getByTestId` finds elements by `data-testid`, and every action and `expect` waits for the element by itself.
+The network is replaced right in the test: `page.route` answers the browser's request with the same fixture the mobile tests use, so no separate mock server is needed.
+
+```ts
+// tests/catalog/filter-apply.spec.ts, Playwright + TypeScript
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+
+const fixtures = path.resolve(__dirname, '../../mocks/__files');
+
+test('applies category and price filter', { tag: '@smoke' }, async ({ page }) => {
+  // The same fixture as on iOS and Android
+  await page.route('**/api/v1/products*', (route) =>
+    route.fulfill({ path: path.join(fixtures, 'products_toys_100_500.json') }),
+  );
+
+  await page.goto('/catalog');
+  await page.getByTestId('catalog_filter_button').click();
+  await page.getByTestId('filter_category').selectOption({ label: 'Toys' });
+  await page.getByTestId('filter_price_from').fill('100');
+  await page.getByTestId('filter_price_to').fill('500');
+  await page.getByTestId('filter_ok_button').click();
+
+  await expect(page.getByText('Wooden building set')).toBeVisible();
+  await expect(page.getByText('1000-piece puzzle')).toHaveCount(0);
+});
+```
+
+`page.route` sees only the requests the browser makes.
+If the site renders pages on the server (SSR), the server's own requests to the API go past it, and then the web build is pointed at the same WireMock as the mobile builds.
+Installation, `playwright.config.ts`, the error scenario and the run commands are in [recipes.md](recipes.md#playwright-web).
+
+| Pros | Cons |
+|---|---|
+| One test for three engines: Chromium, Firefox and WebKit (close to Safari) | Only the web: native screens of the apps are not covered |
+| Built-in waits, retries, parallel runs and sharding out of the box | WebKit in Playwright is not a real Safari on iOS, so a few checks on a real iPhone are still needed |
+| Network mocking in the test itself, without a separate server | `page.route` does not see server-side requests in SSR |
+| Trace Viewer, screenshots and video of a failed test; `codegen` writes steps from clicks | A full language means a higher entry threshold than YAML |
+| Free (Apache 2.0); runs on cheap Linux runners and in Docker | Mobile emulation is only a viewport and a user agent, not a device |
+
+**When it fits:** the product also has a website, and its main scenarios should be checked by the same fixtures and identifiers as the mobile apps.
+
 ---
 
 ## 4. Mocking the network

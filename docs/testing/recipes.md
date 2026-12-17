@@ -11,6 +11,7 @@ Every example is written for an invented "Demo Shop" app (`com.example.demoshop`
 
 - [Maestro](#maestro)
 - [Appium](#appium)
+- [Playwright (web)](#playwright-web)
 - [WireMock](#wiremock)
 - [Stubs inside the app](#stubs-inside-the-app)
 - [A mock server inside the test runner](#a-mock-server-inside-the-test-runner)
@@ -117,6 +118,71 @@ capabilities: [
 ```
 
 The tests are run with `npx wdio`, and Appium Inspector is handy for finding locators.
+
+---
+
+## Playwright (web)
+
+**Installing:**
+
+```bash
+npm init playwright@latest        # @playwright/test, the config and an example test
+npx playwright install --with-deps chromium webkit
+```
+
+**`playwright.config.ts`:**
+
+```ts
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './tests',
+  retries: process.env.CI ? 2 : 0,
+  reporter: [['list'], ['junit', { outputFile: 'out/web-playwright.xml' }]],
+  use: {
+    baseURL: 'http://localhost:3000',
+    testIdAttribute: 'data-testid',   // the default, written out for clarity
+    trace: 'on-first-retry',
+  },
+  // Starts the web build of the E2E configuration before the tests
+  webServer: { command: 'npm run start:e2e', url: 'http://localhost:3000', reuseExistingServer: !process.env.CI },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile-safari', use: { ...devices['iPhone 15'] } },
+  ],
+});
+```
+
+The JUnit report goes to the same `out/` folder as XCUITest and Maestro, so the web joins the [one report](#hybrid-native-tests--maestro-with-one-report).
+
+**The error scenario.**
+The mock is replaced right in the test, without the `X-Mock-Scenario` header.
+
+```ts
+test('shows retry when the catalogue fails to load', async ({ page }) => {
+  let calls = 0;
+  await page.route('**/api/v1/products*', (route) =>
+    ++calls === 1
+      ? route.fulfill({ status: 500 })
+      : route.fulfill({ path: 'mocks/__files/products_toys_100_500.json' }),
+  );
+
+  await page.goto('/catalog');
+  await page.getByTestId('retry_button').click();
+  await expect(page.getByTestId('catalog_list')).toBeVisible();
+});
+```
+
+**Running:**
+
+```bash
+npx playwright test                       # all tests in every project
+npx playwright test --grep @smoke         # smoke only
+npx playwright test --project=chromium    # one browser
+npx playwright test --ui                  # interactive mode with steps and the DOM
+npx playwright codegen localhost:3000     # writes steps from clicks
+npx playwright show-trace trace.zip       # the trace of a failed test
+```
 
 ---
 

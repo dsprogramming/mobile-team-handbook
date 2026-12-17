@@ -287,6 +287,49 @@ run-e2e.sh ios --smoke
 Для вебу зазвичай беруть Playwright (вбудоване перехоплення запитів `page.route`) або Cypress (`cy.intercept`); WebdriverIO може бути спільним з Appium, а Maestro заявляє підтримку вебу, хоча її зрілість варто перевірити.
 Веб-тести працюють на Linux-раннерах, тому в CI це найдешевша частина.
 
+**Playwright** — фреймворк з відкритим кодом від Microsoft, який керує Chromium, Firefox і WebKit через один API.
+Тести пишуться на TypeScript (а також на Python, Java чи .NET), `getByTestId` знаходить елементи за `data-testid`, а кожна дія та `expect` самі чекають на елемент.
+Мережу підміняють прямо в тесті: `page.route` відповідає на запит браузера тією самою фікстурою, що й у мобільних тестах, тож окремий мок-сервер не потрібен.
+
+```ts
+// tests/catalog/filter-apply.spec.ts, Playwright + TypeScript
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+
+const fixtures = path.resolve(__dirname, '../../mocks/__files');
+
+test('applies category and price filter', { tag: '@smoke' }, async ({ page }) => {
+  // Та сама фікстура, що на iOS і Android
+  await page.route('**/api/v1/products*', (route) =>
+    route.fulfill({ path: path.join(fixtures, 'products_toys_100_500.json') }),
+  );
+
+  await page.goto('/catalog');
+  await page.getByTestId('catalog_filter_button').click();
+  await page.getByTestId('filter_category').selectOption({ label: 'Іграшки' });
+  await page.getByTestId('filter_price_from').fill('100');
+  await page.getByTestId('filter_price_to').fill('500');
+  await page.getByTestId('filter_ok_button').click();
+
+  await expect(page.getByText("Конструктор дерев'яний")).toBeVisible();
+  await expect(page.getByText('Пазл 1000 елементів')).toHaveCount(0);
+});
+```
+
+`page.route` бачить лише запити, які робить браузер.
+Якщо сайт рендерить сторінки на сервері (SSR), власні запити сервера до API йдуть повз нього, і тоді веб-білд спрямовують на той самий WireMock, що й мобільні білди.
+Встановлення, `playwright.config.ts`, сценарій з помилкою і команди запуску — у [recipes.md](recipes.uk.md#playwright-веб).
+
+| Плюси | Мінуси |
+|---|---|
+| Один тест для трьох рушіїв: Chromium, Firefox і WebKit (близький до Safari) | Лише веб: нативні екрани застосунків не покриваються |
+| Вбудовані очікування, повтори, паралельний запуск і шардинг з коробки | WebKit у Playwright — не справжній Safari на iOS, тож кілька перевірок на реальному iPhone однаково потрібні |
+| Мок мережі в самому тесті, без окремого сервера | `page.route` не бачить серверних запитів при SSR |
+| Trace Viewer, скриншоти й відео впалого тесту; `codegen` записує кроки з кліків | Повноцінна мова — вищий поріг входу, ніж у YAML |
+| Безкоштовний (Apache 2.0); працює на дешевих Linux-раннерах і в Docker | Мобільна емуляція — це лише розмір вікна й user agent, а не пристрій |
+
+**Коли підходить:** у продукту є ще й сайт, і його основні сценарії варто перевіряти тими самими фікстурами й ідентифікаторами, що й мобільні застосунки.
+
 ---
 
 ## 4. Мокування мережі

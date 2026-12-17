@@ -16,6 +16,7 @@
 [![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](docs/testing/README.uk.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](docs/testing/README.uk.md)
 [![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](docs/testing/README.uk.md)
+[![Playwright](https://img.shields.io/badge/web-Playwright-2EAD33?logo=playwright&logoColor=white)](docs/testing/README.uk.md#36-а-веб)
 [![Xcode](https://img.shields.io/badge/Xcode-27.2%20verified-lightgrey?logo=apple&logoColor=white)](tools/ios/README.uk.md)
 [![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](docs/process/board-and-workflow.uk.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](docs/ai/README.uk.md)
@@ -31,7 +32,7 @@
 > [!NOTE]
 > **📱 Створено для мобільних команд iOS і Android — 🌐 але підходить для будь-якої платформи.**
 > Процес, борди, вимоги, аналітика, баг-репорти й робота з AI-агентами однаково працюють для вебу, бекенду й десктопу.
-> Суто мобільні тут лише автотести, скрипти для iOS і розділ про мобільні вимоги; де платформи відрізняються, це сказано окремо.
+> Суто мобільні тут лише автотести, скрипти для iOS і розділ про мобільні вимоги; в автотестах є ще й веб-приклад на Playwright з тими самими фікстурами, а де платформи відрізняються, це сказано окремо.
 
 > [!TIP]
 > **🌱 Живий довідник: він постійно доповнюється й покращується.**
@@ -62,7 +63,7 @@
 | 📋 | **Аналіз вимог** | Специфікація, User Story і Use Case, журнал відкритих питань, контракт API, мобільні вимоги |
 | 📊 | **Продуктова аналітика** | Метрики, план подій, воронки й дашборди, A/B-тести |
 | 🐞 | **QA** | Баг-репорти і заведення багів з одного файлу однією командою |
-| 🧪 | **Автотести** | UI- та E2E-тести для iOS і Android, моки, CI |
+| 🧪 | **Автотести** | UI- та E2E-тести для iOS і Android, веб на Playwright, моки, CI |
 | 🤖 | **AI-асистована розробка** | Claude Code і Codex: правила, хуки, рев'юери й готові рецепти |
 | 🛠️ | **Інструменти й шаблони** | Скрипти для борди, iOS і Git; шаблони issue, PR і документів аналізу |
 
@@ -231,6 +232,7 @@ mobile-team-handbook/
 | iOS-тести | XCUITest для UI, Swift Testing і XCTest для юніт-тестів |
 | Android-тести | Compose UI Test і Espresso |
 | Крос-платформні E2E | Maestro як рекомендований вибір, Appium як альтернатива; WireMock для моків мережі |
+| Веб-тести | Playwright з моками через `page.route` на тих самих фікстурах |
 | Xcode | 27.2, на ньому перевірено [скрипти для iOS](tools/ios/README.uk.md) на реальному проєкті |
 | Shell | bash 3.2, який є в macOS; `shellcheck` без попереджень |
 | Python | 3.11+, **лише стандартна бібліотека** — жодного стороннього пакета |

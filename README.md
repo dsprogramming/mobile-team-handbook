@@ -16,6 +16,7 @@
 [![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](docs/testing/README.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](docs/testing/README.md)
 [![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](docs/testing/README.md)
+[![Playwright](https://img.shields.io/badge/web-Playwright-2EAD33?logo=playwright&logoColor=white)](docs/testing/README.md#36-and-the-web)
 [![Xcode](https://img.shields.io/badge/Xcode-27.2%20verified-lightgrey?logo=apple&logoColor=white)](tools/ios/README.md)
 [![GitHub Projects](https://img.shields.io/badge/GitHub%20Projects-boards%20%2B%20scripts-181717?logo=github)](docs/process/board-and-workflow.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks%20%C2%B7%20skills%20%C2%B7%20agents-D97757)](docs/ai/README.md)
@@ -31,7 +32,7 @@ A handbook for a mobile team: how to run boards and tasks, write requirements an
 > [!NOTE]
 > **📱 Built for iOS and Android teams — 🌐 but fits any platform.**
 > Process, boards, requirements, analytics, bug reports and work with AI agents apply equally to web, backend and desktop.
-> Only the automated tests, the iOS scripts and the chapter on mobile requirements are mobile-specific; where platforms differ, the text says so.
+> Only the automated tests, the iOS scripts and the chapter on mobile requirements are mobile-specific; the tests also have a web example on Playwright with the same fixtures, and where platforms differ, the text says so.
 
 > [!TIP]
 > **🌱 A living handbook: it is constantly being extended and improved.**
@@ -62,7 +63,7 @@ A handbook for a mobile team: how to run boards and tasks, write requirements an
 | 📋 | **Requirements analysis** | Feature specification, User Story and Use Case, open questions log, API contract, mobile requirements |
 | 📊 | **Product analytics** | Metrics, tracking plan, funnels and dashboards, A/B tests |
 | 🐞 | **QA** | Bug reports, and filing every bug from one file with one command |
-| 🧪 | **Automated tests** | UI and E2E tests for iOS and Android, mocks, CI |
+| 🧪 | **Automated tests** | UI and E2E tests for iOS and Android, the web on Playwright, mocks, CI |
 | 🤖 | **AI-assisted development** | Claude Code and Codex: rules, hooks, reviewers and ready-made recipes |
 | 🛠️ | **Tools and templates** | Scripts for the board, iOS and Git; templates for issues, PRs and analysis documents |
 
@@ -231,6 +232,7 @@ Details are in [ci/README.md](ci/README.md).
 | iOS tests | XCUITest for UI, Swift Testing and XCTest for unit tests |
 | Android tests | Compose UI Test and Espresso |
 | Cross-platform E2E | Maestro as the recommended choice, Appium as the alternative; WireMock for network mocks |
+| Web tests | Playwright with `page.route` mocks on the same fixtures |
 | Xcode | 27.2, on which the [iOS scripts](tools/ios/README.md) were verified on a real project |
 | Shell | bash 3.2 as shipped with macOS; `shellcheck` with no warnings |
 | Python | 3.11+, **standard library only** — no third-party package |
