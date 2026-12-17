@@ -6,10 +6,10 @@
 
 # 📚 Mobile Team Handbook
 
-### Process, requirements, analytics, QA, automated tests and AI agents for a mobile team — with examples, templates and scripts that check themselves
+### Engineering practices for product teams: requirements, automated tests, AI agents, QA, analytics and process — with examples, templates and scripts that check themselves
 
 [![Checks](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml/badge.svg)](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%20%2B%20Android-1575F9)](#-what-it-covers)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web-1575F9)](#-what-it-covers)
 [![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-what-it-covers)
 [![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-what-it-covers)
 [![Documents](https://img.shields.io/badge/documents-21-informational)](#-documents)
@@ -27,12 +27,12 @@
 
 </div>
 
-A handbook for a mobile team: how to run boards and tasks, write requirements and measure metrics, file bugs, write automated tests for iOS and Android, and work with AI agents so that the rules rest on checks rather than on memory.
+A handbook for a product engineering team: how to write one specification that every client is tested against, write automated tests for iOS, Android and the web, work with AI agents so that the rules rest on checks rather than on memory, file bugs, measure metrics, and run boards and tasks.
 
 > [!NOTE]
-> **📱 Built for iOS and Android teams — 🌐 but fits any platform.**
-> Process, boards, requirements, analytics, bug reports and work with AI agents apply equally to web, backend and desktop.
-> Only the automated tests, the iOS scripts and the chapter on mobile requirements are mobile-specific; the tests also have a web example on Playwright with the same fixtures, and where platforms differ, the text says so.
+> **🧭 An engineering approach first, grown out of mobile teams — 🌐 and it fits any platform.**
+> Requirements, automated tests, AI agents, bug reports, analytics and boards work the same way for iOS, Android, web, backend and desktop: one specification for every client, adapted only where a platform differs, and rules that rest on checks.
+> Most examples come from mobile work; the tests also have a web example on Playwright with the same fixtures, the iOS scripts and the chapter on mobile requirements are platform-specific, and where platforms differ, the text says so.
 
 > [!TIP]
 > **🌱 A living handbook: it is constantly being extended and improved.**
@@ -59,12 +59,12 @@ A handbook for a mobile team: how to run boards and tasks, write requirements an
 
 | | Area | What is inside |
 |---|---|---|
-| 🗂️ | **Process** | Boards and statuses for several teams, moving from Trello, stacked pull requests |
 | 📋 | **Requirements analysis** | Feature specification, User Story and Use Case, open questions log, API contract, mobile requirements |
-| 📊 | **Product analytics** | Metrics, tracking plan, funnels and dashboards, A/B tests |
-| 🐞 | **QA** | Bug reports, and filing every bug from one file with one command |
 | 🧪 | **Automated tests** | UI and E2E tests for iOS and Android, the web on Playwright, mocks, CI |
 | 🤖 | **AI-assisted development** | Claude Code and Codex: rules, hooks, reviewers and ready-made recipes |
+| 🐞 | **QA** | Bug reports, and filing every bug from one file with one command |
+| 📊 | **Product analytics** | Metrics, tracking plan, funnels and dashboards, A/B tests |
+| 🗂️ | **Process** | Boards and statuses for several teams, stacked pull requests, moving from Trello |
 | 🛠️ | **Tools and templates** | Scripts for the board, iOS and Git; templates for issues, PRs and analysis documents |
 
 ---
@@ -87,24 +87,24 @@ You can trace it from the epic on the board through the requirements, the API co
 
 | Area | Document | For whom |
 |---|---|---|
-| 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
-| 🗂️ Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
-| 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
-| 🐞 QA | [Bug reports: how to write them and how to file a whole regression run with one command](docs/process/qa-bug-reports.md) | QA, team leads |
 | 📋 Requirements & analytics | [Requirements analysis and product analytics: overview](docs/analysis/README.md) | Analysts, PO, team leads |
 | 📋 Requirements | [Feature specification: the promo code example](docs/analysis/requirements/feature-spec.md) | Analysts, PO |
 | 📋 Requirements | [User Story and Use Case: the promo code example](docs/analysis/requirements/user-story-and-use-case.md) | Analysts, PO, team leads, QA |
 | 📋 Requirements | [Log of open questions for the backend and product](docs/analysis/requirements/open-questions.md) | Analysts, PO, developers |
 | 📋 Requirements | [The API contract from the analyst's point of view](docs/analysis/requirements/api-contract.md) | Analysts, developers, backend |
 | 📋 Requirements | [Mobile requirements: what sets an app apart from a website](docs/analysis/requirements/mobile-requirements.md) | Analysts, developers, QA |
-| 📊 Product analytics | [Mobile app metrics: from North Star to guardrail](docs/analysis/analytics/metrics.md) | Analysts, PO, team leads |
-| 📊 Product analytics | [Tracking plan: what the app sends and how to verify it](docs/analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
-| 📊 Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
-| 📊 Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
 | 🧪 Tests | [UI and E2E tests for iOS and Android: tools, mocks, CI](docs/testing/README.md) | Developers, QA, backend |
 | 🧪 Tests | [Recipes: ready-made test configurations and scripts](docs/testing/recipes.md) | Developers, QA |
 | 🤖 AI | [AI-assisted development: Claude Code and Codex in a mobile project](docs/ai/README.md) | Developers, team leads |
 | 🤖 AI | [Recipes: ready-made files for Claude Code and Codex](docs/ai/recipes.md) | Developers who set up the repository |
+| 🐞 QA | [Bug reports: how to write them and how to file a whole regression run with one command](docs/process/qa-bug-reports.md) | QA, team leads |
+| 📊 Product analytics | [Mobile app metrics: from North Star to guardrail](docs/analysis/analytics/metrics.md) | Analysts, PO, team leads |
+| 📊 Product analytics | [Tracking plan: what the app sends and how to verify it](docs/analysis/analytics/tracking-plan.md) | Analysts, developers, QA |
+| 📊 Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
+| 📊 Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
+| 🗂️ Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
+| 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
+| 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
 | 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
 | 🛠️ Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
 | 📝 Templates | [Templates for issues, PRs and analysis documents](docs/templates/README.md) | Everyone who sets up a repository; analysts |
@@ -113,7 +113,7 @@ You can trace it from the epic on the board through the requirements, the API co
 
 ## 🚦 Where to start
 
-- **Developer:** the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md), [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md).
+- **Developer:** [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md) and the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](docs/process/board-and-workflow.md).
 - **Analyst or PO:** the overview [analysis/README.md](docs/analysis/README.md), then [the specification](docs/analysis/requirements/feature-spec.md), [User Story and Use Case](docs/analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](docs/process/board-and-workflow.md).
 - **Team lead:** all of [board-and-workflow.md](docs/process/board-and-workflow.md), especially roles, rituals, WIP limits and the recommendation on Jira, GitLab or GitHub; then [AI-assisted development](docs/ai/README.md) if the team works with AI agents.
@@ -126,8 +126,9 @@ The author's public projects, where the approaches from the handbook work in rea
 
 | Project | What it shows |
 |---|---|
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | The iOS client of the same specification: Claude Code with hooks, reviewers and an architecture guard with `--self-test` |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | One documented specification on a second client: a TypeScript port of the iOS app, every documented behavior traced to its Playwright test in Chromium, Firefox and WebKit, a governed Claude Code workspace and a [live demo](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | A Markdown specification becomes a built Xcode or Android project with one command |
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code with hooks, reviewers and an architecture guard with `--self-test` |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | A specification, a domain model, a decision log and a Definition of Done check by a subagent |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | The same setup for Codex CLI, with tests for its hooks and rules |
 | [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Bugs from one Markdown file are filed on GitHub with one command, with board fields |

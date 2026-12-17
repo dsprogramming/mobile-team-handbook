@@ -253,6 +253,7 @@ The author's public learning projects in which these mechanisms work in real cod
 | Project | What to look at there |
 |---|---|
 | [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 architecture invariants with `--self-test`, `verify.sh` as a release gate, hooks on `PostToolUse` and `Stop`, read-only reviewers, an honest "what is missing" table |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Claude Code in a TypeScript project: `AGENTS.md` shared by every agent, a parity auditor that checks the port against the iOS specification, a Bash guard against commits and network calls, every hook proven by `npm run test:hooks`, an executable layer boundary guard |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Claude Code: a Definition of Done checking subagent, a decision log skill with an ADR template, the layer boundary guard as a hook and as a build phase, an attempt counter on `Stop` |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Codex CLI: `AGENTS.md`, command rules, a hook policy with tests, three reviewers with `sandbox_mode = "read-only"`, an offline full check |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | A Markdown specification becomes a building Xcode or Android project; Claude Code commands for the full cycle |

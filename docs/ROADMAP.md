@@ -12,3 +12,14 @@ Each one continues chapters that already exist; when a chapter is published, it 
 | **Code review** | What a reviewer checks, pull request size, response time and how to disagree in a review | [Stacked pull requests](process/stacked-prs.md) |
 | **Onboarding a developer** | A checklist for the first day and the first week: access, environment, the first task | [AI-assisted development](ai/README.md), [iOS scripts](../tools/ios/README.md) |
 | **Planning and estimation** | Iteration planning, estimates, team capacity and what to do when the plan slips | [Rituals](process/board-and-workflow.md#2-rituals) |
+
+## Direction
+
+The handbook grew out of mobile teams, and part of its text still reflects that start.
+The next changes make it a general engineering handbook without losing the mobile depth:
+
+- **One specification for every client:** bring this idea forward in the requirements and testing chapters, with a web client as a complete example next to iOS and Android.
+- **Platform-neutral framing:** the titles and introductions of the chapters on tests, AI and analytics speak about clients and platforms rather than only iOS and Android, while the mobile-specific parts stay and are marked as such.
+- **Trackers as one option:** the move from Trello to GitHub Projects becomes a case study inside the process chapter rather than a starting point, and the board guidance stays tool-neutral where it can.
+- **Scripts beyond iOS:** a web counterpart of `tools/ios` with build, tests, layer boundaries and one verify script for a TypeScript project.
+- **A title that matches the scope:** once the chapters above are reframed, a broader name, with the old repository address kept working.

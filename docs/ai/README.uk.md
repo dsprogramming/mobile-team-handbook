@@ -253,6 +253,7 @@ Skill — інструкція для одного виду роботи: «як
 | Проєкт | Що в ньому подивитися |
 |---|---|
 | [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 інваріантів архітектури з `--self-test`, `verify.sh` як release gate, хуки на `PostToolUse` і `Stop`, рев'юери лише з правом читання, чесна таблиця «чого бракує» |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Claude Code у TypeScript-проєкті: `AGENTS.md`, спільний для всіх агентів, аудитор паритету, що звіряє порт зі специфікацією iOS, Bash-вартовий проти комітів і мережевих викликів, кожен хук доведений `npm run test:hooks`, виконуваний вартовий меж шарів |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Claude Code: субагент перевірки Definition of Done, skill журналу рішень із шаблоном ADR, вартовий меж шарів як хук і як build phase, лічильник спроб на `Stop` |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Codex CLI: `AGENTS.md`, правила команд, хук-політика з тестами, три рев'юери з `sandbox_mode = "read-only"`, офлайнова повна перевірка |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом; команди Claude Code для повного циклу |

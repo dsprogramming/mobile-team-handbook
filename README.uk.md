@@ -6,10 +6,10 @@
 
 # 📚 Mobile Team Handbook
 
-### Процес, вимоги, аналітика, QA, автотести й AI-агенти для мобільної команди — з прикладами, шаблонами й скриптами, які перевіряють себе
+### Інженерні практики для продуктових команд: вимоги, автотести, AI-агенти, QA, аналітика й процес — з прикладами, шаблонами й скриптами, які перевіряють себе
 
 [![Checks](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml/badge.svg)](https://github.com/dsprogramming/mobile-team-handbook/actions/workflows/checks.yml)
-[![Platforms](https://img.shields.io/badge/platforms-iOS%20%2B%20Android-1575F9)](#-що-охоплює)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web-1575F9)](#-що-охоплює)
 [![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-що-охоплює)
 [![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-що-охоплює)
 [![Documents](https://img.shields.io/badge/documents-21-informational)](#-документи)
@@ -27,12 +27,12 @@
 
 </div>
 
-Довідник мобільної команди: як вести борди й задачі, писати вимоги й рахувати метрики, заводити баги, писати автотести для iOS і Android і працювати з AI-агентами так, щоб правила трималися не на пам'яті, а на перевірках.
+Довідник продуктової інженерної команди: як написати одну специфікацію, за якою перевіряють кожен клієнт, писати автотести для iOS, Android і вебу, працювати з AI-агентами так, щоб правила трималися не на пам'яті, а на перевірках, заводити баги, рахувати метрики й вести борди та задачі.
 
 > [!NOTE]
-> **📱 Створено для мобільних команд iOS і Android — 🌐 але підходить для будь-якої платформи.**
-> Процес, борди, вимоги, аналітика, баг-репорти й робота з AI-агентами однаково працюють для вебу, бекенду й десктопу.
-> Суто мобільні тут лише автотести, скрипти для iOS і розділ про мобільні вимоги; в автотестах є ще й веб-приклад на Playwright з тими самими фікстурами, а де платформи відрізняються, це сказано окремо.
+> **🧭 Насамперед інженерний підхід, що виріс із мобільних команд — 🌐 і підходить для будь-якої платформи.**
+> Вимоги, автотести, AI-агенти, баг-репорти, аналітика й борди однаково працюють для iOS, Android, вебу, бекенду й десктопу: одна специфікація для всіх клієнтів, адаптована лише там, де платформа відрізняється, і правила, що тримаються на перевірках.
+> Більшість прикладів узято з мобільної роботи; в автотестах є ще й веб-приклад на Playwright з тими самими фікстурами, скрипти для iOS і розділ про мобільні вимоги прив'язані до платформи, а де платформи відрізняються, це сказано окремо.
 
 > [!TIP]
 > **🌱 Живий довідник: він постійно доповнюється й покращується.**
@@ -59,12 +59,12 @@
 
 | | Сфера | Що всередині |
 |---|---|---|
-| 🗂️ | **Процес** | Борди й статуси для кількох команд, перехід з Trello, ланцюжки PR |
 | 📋 | **Аналіз вимог** | Специфікація, User Story і Use Case, журнал відкритих питань, контракт API, мобільні вимоги |
-| 📊 | **Продуктова аналітика** | Метрики, план подій, воронки й дашборди, A/B-тести |
-| 🐞 | **QA** | Баг-репорти і заведення багів з одного файлу однією командою |
 | 🧪 | **Автотести** | UI- та E2E-тести для iOS і Android, веб на Playwright, моки, CI |
 | 🤖 | **AI-асистована розробка** | Claude Code і Codex: правила, хуки, рев'юери й готові рецепти |
+| 🐞 | **QA** | Баг-репорти і заведення багів з одного файлу однією командою |
+| 📊 | **Продуктова аналітика** | Метрики, план подій, воронки й дашборди, A/B-тести |
+| 🗂️ | **Процес** | Борди й статуси для кількох команд, ланцюжки PR, перехід з Trello |
 | 🛠️ | **Інструменти й шаблони** | Скрипти для борди, iOS і Git; шаблони issue, PR і документів аналізу |
 
 ---
@@ -87,24 +87,24 @@
 
 | Розділ | Документ | Для кого |
 |---|---|---|
-| 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
-| 🗂️ Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
-| 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
-| 🐞 QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](docs/process/qa-bug-reports.uk.md) | QA, тімліди |
 | 📋 Аналіз | [Аналіз вимог і продуктова аналітика: огляд розділу](docs/analysis/README.uk.md) | Аналітики, PO, тімліди |
 | 📋 Аналіз | [Специфікація функції: приклад на промокоді](docs/analysis/requirements/feature-spec.uk.md) | Аналітики, PO |
 | 📋 Аналіз | [User Story і Use Case: приклад на промокоді](docs/analysis/requirements/user-story-and-use-case.uk.md) | Аналітики, PO, тімліди, QA |
 | 📋 Аналіз | [Журнал відкритих питань до бекенду й продукту](docs/analysis/requirements/open-questions.uk.md) | Аналітики, PO, розробники |
 | 📋 Аналіз | [Контракт API з погляду аналітика](docs/analysis/requirements/api-contract.uk.md) | Аналітики, розробники, Backend |
 | 📋 Аналіз | [Мобільні вимоги: що відрізняє застосунок від сайту](docs/analysis/requirements/mobile-requirements.uk.md) | Аналітики, розробники, QA |
-| 📊 Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](docs/analysis/analytics/metrics.uk.md) | Аналітики, PO, тімліди |
-| 📊 Аналітика | [План подій: що надсилає застосунок і як це перевірити](docs/analysis/analytics/tracking-plan.uk.md) | Аналітики, розробники, QA |
-| 📊 Аналітика | [Воронки, когорти й дашборд після релізу](docs/analysis/analytics/funnels-and-dashboards.uk.md) | Аналітики, PO, тімліди |
-| 📊 Аналітика | [A/B-тести в мобільному застосунку](docs/analysis/analytics/ab-testing.uk.md) | Аналітики, PO, розробники |
 | 🧪 Тести | [UI- та E2E-тести для iOS і Android: інструменти, моки, CI](docs/testing/README.uk.md) | Розробники, QA, Backend |
 | 🧪 Тести | [Рецепти: готові конфігурації та скрипти для тестів](docs/testing/recipes.uk.md) | Розробники, QA |
 | 🤖 AI | [AI-асистована розробка: Claude Code і Codex у мобільному проєкті](docs/ai/README.uk.md) | Розробники, тімліди |
 | 🤖 AI | [Рецепти: готові файли для Claude Code і Codex](docs/ai/recipes.uk.md) | Розробники, хто налаштовує репозиторій |
+| 🐞 QA | [Баг-репорти: як їх писати і як завести всі баги регресу однією командою](docs/process/qa-bug-reports.uk.md) | QA, тімліди |
+| 📊 Аналітика | [Метрики мобільного застосунку: від North Star до guardrail](docs/analysis/analytics/metrics.uk.md) | Аналітики, PO, тімліди |
+| 📊 Аналітика | [План подій: що надсилає застосунок і як це перевірити](docs/analysis/analytics/tracking-plan.uk.md) | Аналітики, розробники, QA |
+| 📊 Аналітика | [Воронки, когорти й дашборд після релізу](docs/analysis/analytics/funnels-and-dashboards.uk.md) | Аналітики, PO, тімліди |
+| 📊 Аналітика | [A/B-тести в мобільному застосунку](docs/analysis/analytics/ab-testing.uk.md) | Аналітики, PO, розробники |
+| 🗂️ Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
+| 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
+| 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
 | 🛠️ Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | 🛠️ Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.uk.md) | iOS-розробники, тімліди, хто налаштовує CI |
 | 📝 Шаблони | [Шаблони issue, PR і документів аналізу](docs/templates/README.uk.md) | Усі, хто налаштовує репозиторій; аналітики |
@@ -113,7 +113,7 @@
 
 ## 🚦 З чого почати
 
-- **Розробник:** розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md), [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md).
+- **Розробник:** [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md) і розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.uk.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Аналітик або PO:** огляд [analysis/README.md](docs/analysis/README.uk.md), далі [специфікація](docs/analysis/requirements/feature-spec.uk.md), [User Story і Use Case](docs/analysis/requirements/user-story-and-use-case.uk.md) і приклад epic у [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Тімлід:** увесь [board-and-workflow.md](docs/process/board-and-workflow.uk.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](docs/ai/README.uk.md), якщо команда працює з AI-агентами.
@@ -126,8 +126,9 @@
 
 | Проєкт | Що показує |
 |---|---|
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | iOS-клієнт тієї самої специфікації: Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Одна задокументована специфікація на другому клієнті: порт iOS-застосунку на TypeScript, кожна задокументована поведінка простежена до свого Playwright-тесту в Chromium, Firefox і WebKit, керований робочий простір Claude Code і [живе демо](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом однією командою |
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Специфікація, доменна модель, журнал рішень і перевірка Definition of Done субагентом |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
 | [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди |

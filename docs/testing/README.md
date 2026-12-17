@@ -330,6 +330,9 @@ Installation, `playwright.config.ts`, the error scenario and the run commands ar
 
 **When it fits:** the product also has a website, and its main scenarios should be checked by the same fixtures and identifiers as the mobile apps.
 
+**A complete example:** [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports an iOS app to the browser against the same documented specification.
+The configuration fixtures are the iOS files, served through `page.route`; the iOS accessibility identifiers become `data-testid` with the same names; and every documented behavior is traced to the Playwright test that proves it in Chromium, Firefox, WebKit and a phone viewport.
+
 ---
 
 ## 4. Mocking the network
