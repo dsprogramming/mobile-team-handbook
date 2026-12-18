@@ -17,7 +17,7 @@
 
 | Крок | Скрипт | Що отримуємо |
 |---|---|---|
-| 1 | [create_board.py](create_board.py) | Борда: шість статусів по порядку з кольорами, плюс поля Work type, Area, Blocked by |
+| 1 | [create_board.py](create_board.py) | Борда: шість статусів по порядку з кольорами, поля Work type, Area, Blocked by, організаційні поля й подання Board |
 | 2 | [import_issues.py](import_issues.py) `--labels-only` | Лейбли `priority:`, `area:`, `source:` у репозиторії |
 | 3 | [import_issues.py](import_issues.py) | Одна issue на кожен пункт документа; борда підхоплює їх сама |
 | 4 | [board_report.py](board_report.py) | Знімок борди в Markdown, згрупований за статусами |
@@ -50,7 +50,8 @@ gh auth refresh -s project
 - `import_issues.py` **не** використовує `gh`.
   Він бере токен із системного сховища через `git credential fill` і працює з REST API напряму, тож потрібен токен зі scope `repo`, той самий, яким уже користується `git push`.
   Скрипт нічого не просить вставити і нічого не зберігає.
-- Організаційні поля й workflows борди налаштовує **адмін організації в браузері**, бо API для них немає (див. [Що лишається вручну](#що-лишається-вручну)).
+- Workflows борди вмикають **у браузері**, бо API для них немає (див. [Що лишається вручну](#що-лишається-вручну)).
+  Самі організаційні поля (`Priority`, `Effort`, дати) один раз створює **адмін організації**, а скрипт лише підключає їх до борди.
 
 ## Формат документа з задачами
 
@@ -95,8 +96,12 @@ python3 create_board.py --owner <org> --title "Android" --test-status "Internal 
 - `--test-status` — назва п'ятого статусу: `In TestFlight` для iOS (за замовчуванням), `Internal testing` для Android, `In Staging` для вебу, `Deployed to staging` для бекенду.
 - `--areas "Auth,Catalog,Profile"` замінює загальний список областей на папки фіч вашого застосунку.
 - `--repo` лише підставляється в список ручних кроків наприкінці; увімкнути workflow скрипт не може.
+- `--kind design` створює борду [дизайн-команди](../../docs/process/board-and-workflow.uk.md#дизайн-команда): п'ятий статус — `Design review`, описи статусів говорять про макети, додається поле `Figma`, а workflows для pull request лишаються вимкненими.
+- `--org-fields` перелічує організаційні поля, які треба підключити; за замовчуванням `Priority,Effort,Start date,Target date`, а порожнє значення пропускає цей крок.
 
 Скрипт переписує вбудоване поле `Status` на `Backlog → Ready → In Progress → In Review → <тест> → Done` з кольорами від сірого до зеленого й додає поля `Work type`, `Area` і `Blocked by`.
+Потім він підключає організаційні поля й додає подання `Board`, на картках якого видно `Priority`, `Effort` і `Area`, бо новий проєкт починається лише з поданням Table.
+Ці два кроки використовують новіші виклики GitHub API: якщо GitHub відмовить у якомусь, скрипт не зупиниться, а перенесе цей крок у список ручних.
 Для `Backlog` він бере id першого наявного варіанта статусу, тож прапорець `Default` і прив'язка workflow `Item added to project` зберігаються.
 Це важливо: якщо варіант видалити й створити заново, обидва зникнуть, і кожна імпортована issue потрапить на борду без статусу.
 
@@ -243,22 +248,25 @@ python3 board_report.py --owner <org> <номер>
 | Біля workflow червоний «!», він вимкнувся сам | Список статусів змінили, і workflow посилався на видалений статус: виберіть статус знову й увімкніть |
 | Issue створено без типу й лейблів | Немає права Write на репозиторій: GitHub мовчки відкидає `type` і `labels` |
 | Прив'язка підзадачі: `HTTP 404` або `FORBIDDEN … AddSubIssue` | Немає права Write на репозиторій підзадачі |
+| `gh project item-edit` не ставить `Priority` чи `Effort` | Це організаційні поля issue, а не поля проєкту: їхні значення ставлять на саму issue GraphQL-мутацією `setIssueFieldValue`, як робить [create_epic.py](create_epic.py) |
+| На картках подання Board видно лише назви | Подання створили вручну: View options → Fields → позначте `Priority`, `Effort` і `Area` |
 
 ## Що лишається вручну
 
-Для цього GitHub не має API, тому скриптами це не зробити.
-Усе робиться в браузері на сторінці `https://github.com/orgs/<org>/projects/<номер>/settings`.
+GitHub не має API, щоб увімкнути workflows, тому скриптами це не зробити.
+Усе робиться в браузері, переважно на сторінці `https://github.com/orgs/<org>/projects/<номер>/settings`.
 
 | Де | Що | Чому це важливо |
 |---|---|---|
-| View → Fields → Introducing issue fields → Add | Підключити організаційні поля `Priority`, `Effort`, `Start date`, `Target date` | Якщо створити власні поля з тими самими назвами через `+ Add field`, вийдуть два різні `Priority`, які виглядають однаково, але ніколи не збігаються; значення підключених полів скрипт ставить сам ([create_epic.py](create_epic.py)) |
+| Подання Table → `+` у рядку заголовків | Лише якщо скрипт повідомив, що не зміг їх підключити: додати організаційні поля `Priority`, `Effort`, `Start date`, `Target date` зі списку організації | Якщо створити власні поля з тими самими назвами через `+ New field`, вийдуть два різні `Priority`, які виглядають однаково, але ніколи не збігаються; значення підключених полів скрипт ставить сам ([create_epic.py](create_epic.py)) |
 | Workflows | `Auto-add to project` → ваш репозиторій, фільтр `is:issue is:open` | Без нього імпорт створює issues, які ніколи не з'являються на борді; за замовчуванням GitHub підставляє перше репо зі списку й фільтр з `label:bug`, обидва треба змінити |
-| Workflows | `Pull request merged` → п'ятий статус | За замовчуванням він ставить `Done`, і тоді колонка тестування втрачає сенс |
+| Workflows | `Pull request merged` → п'ятий статус (кодова борда) | За замовчуванням він ставить `Done`, і тоді колонка тестування втрачає сенс |
 | Workflows | `Item added to project` → `Backlog` | Має бути правильно одразу, бо `Backlog` успадковує прапорець `Default` |
 | Workflows | `Item closed` → `Done` | — |
-| Workflows | `Code changes requested` і `Item reopened` → `In Progress` | Обидва вимкнено за замовчуванням, їх треба увімкнути |
+| Workflows | `Code changes requested` і `Item reopened` → `In Progress` | Обидва вимкнено за замовчуванням, їх треба увімкнути; дизайн-борді потрібен лише `Item reopened` |
 | Settings → README | Вставити опис борди | Саме його відкриває новий учасник команди, щоб зрозуміти, що означає кожна колонка |
 | Settings → Short description | Короткий опис борди | Показується в списку проєктів організації |
+| Settings → Manage access | Base role `Read`, команді — `Write` | Нова борда часто має Base role `Write`; видимість лишається `Private`, бо `Public` відкриває борду всьому інтернету |
 
 Після кроку 1 скрипт сам друкує цей список.
 
@@ -284,6 +292,9 @@ python3 board_report.py --owner <org> <номер>
 3. Пройти список ручних кроків, особливо `Auto-add to project` для нового репозиторію.
 4. `import_issues.py --file <документ> --repo <org>/<repo> --labels-only`, потім те саме без `--labels-only`.
 5. Вставити README борди, адаптований з [process/board-and-workflow.md](../../docs/process/board-and-workflow.uk.md).
+
+Для дизайн-команди додайте `--kind design` у кроці 2 і пропустіть крок 4: її задачі приходять з epics через [create_epic.py](create_epic.py).
+Повний чекліст нової команди, від команди організації до доступів, — у розділі [Нова команда](../../docs/process/board-and-workflow.uk.md#7-нова-команда).
 
 Підлаштувати під свій застосунок варто дві речі: список областей (`--areas` або `DEFAULT_AREAS` у `create_board.py`) і словник префіксів `AREA` в `import_issues.py`.
 

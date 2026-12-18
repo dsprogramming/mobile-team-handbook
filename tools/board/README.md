@@ -17,7 +17,7 @@ Each is safe to rerun: the scripts do not touch code, skip what already exists, 
 
 | Step | Script | What we get |
 |---|---|---|
-| 1 | [create_board.py](create_board.py) | A board: six statuses in order with colours, plus the Work type, Area and Blocked by fields |
+| 1 | [create_board.py](create_board.py) | A board: six statuses in order with colours, the Work type, Area and Blocked by fields, the organisation fields and a Board view |
 | 2 | [import_issues.py](import_issues.py) `--labels-only` | The `priority:`, `area:` and `source:` labels in the repository |
 | 3 | [import_issues.py](import_issues.py) | One issue for each item of the document; the board picks them up by itself |
 | 4 | [board_report.py](board_report.py) | A Markdown snapshot of the board, grouped by status |
@@ -50,7 +50,8 @@ Three things need access, and each has its own path:
 - `import_issues.py` does **not** use `gh`.
   It takes the token from the system credential store through `git credential fill` and talks to the REST API directly, so it needs a token with the `repo` scope, the same one `git push` already uses.
   The script asks you to paste nothing and stores nothing.
-- The organisation fields and the board's workflows are set up by **an organisation admin in the browser**, because there is no API for them (see [What stays manual](#what-stays-manual)).
+- The board's workflows are switched on **in the browser**, because there is no API for them (see [What stays manual](#what-stays-manual)).
+  The organisation fields themselves (`Priority`, `Effort`, the dates) are created once by **an organisation admin**; the script only connects them to the board.
 
 ## Task document format
 
@@ -95,8 +96,12 @@ python3 create_board.py --owner <org> --title "Android" --test-status "Internal 
 - `--test-status` is the name of the fifth status: `In TestFlight` for iOS (the default), `Internal testing` for Android, `In Staging` for the web, `Deployed to staging` for the backend.
 - `--areas "Auth,Catalog,Profile"` replaces the generic list of areas with your app's feature folders.
 - `--repo` is only filled into the list of manual steps at the end; the script cannot switch a workflow on.
+- `--kind design` creates a [design team](../../docs/process/board-and-workflow.md#a-design-team) board: the fifth status is `Design review`, the status descriptions speak of mock-ups, a `Figma` field is added, and the pull request workflows are left off.
+- `--org-fields` lists the organisation fields to connect; the default is `Priority,Effort,Start date,Target date`, and an empty value skips the step.
 
 The script rewrites the built-in `Status` field to `Backlog → Ready → In Progress → In Review → <test> → Done` with colours from grey to green, and adds the `Work type`, `Area` and `Blocked by` fields.
+Then it connects the organisation fields and adds a `Board` view whose cards show `Priority`, `Effort` and `Area`, because a new project starts with a Table view only.
+These two steps use newer GitHub API calls: if GitHub refuses one, the script does not stop but moves that step to the list of manual ones.
 For `Backlog` it takes the id of the first existing status option, so the `Default` flag and the `Item added to project` workflow binding are kept.
 This matters: if the option is deleted and created again, both disappear, and every imported issue lands on the board without a status.
 
@@ -243,22 +248,25 @@ If the issues exist but the board is empty, the `Auto-add to project` workflow i
 | A red "!" next to a workflow, and it switched itself off | The status list changed and the workflow pointed at a deleted status: pick the status again and switch it on |
 | The issue was created without its type and labels | No write access to the repository: GitHub silently drops `type` and `labels` |
 | Linking a sub-issue: `HTTP 404` or `FORBIDDEN … AddSubIssue` | No write access to the sub-issue's repository |
+| `gh project item-edit` cannot set `Priority` or `Effort` | These are organisation issue fields, not project fields: their values are set on the issue with the GraphQL `setIssueFieldValue` mutation, as [create_epic.py](create_epic.py) does |
+| The cards on the Board view show only titles | The view was created by hand: View options → Fields → tick `Priority`, `Effort` and `Area` |
 
 ## What stays manual
 
-GitHub has no API for these, so scripts cannot do them.
-Everything is done in the browser on the `https://github.com/orgs/<org>/projects/<number>/settings` page.
+GitHub has no API to switch workflows on, so scripts cannot do these.
+Everything is done in the browser, mostly on the `https://github.com/orgs/<org>/projects/<number>/settings` page.
 
 | Where | What | Why it matters |
 |---|---|---|
-| View → Fields → Introducing issue fields → Add | Connect the organisation fields `Priority`, `Effort`, `Start date` and `Target date` | If you create your own fields with the same names through `+ Add field`, you get two different `Priority` fields that look the same but never match; the values of connected fields are set by a script ([create_epic.py](create_epic.py)) |
+| Table view → `+` in the header row | Only if the script reported it could not connect them: add the organisation fields `Priority`, `Effort`, `Start date` and `Target date` from the organisation's list | If you create your own fields with the same names through `+ New field`, you get two different `Priority` fields that look the same but never match; the values of connected fields are set by a script ([create_epic.py](create_epic.py)) |
 | Workflows | `Auto-add to project` → your repository, filter `is:issue is:open` | Without it, the import creates issues that never appear on the board; by default GitHub fills in the first repository in the list and a filter with `label:bug`, and both have to be changed |
-| Workflows | `Pull request merged` → the fifth status | By default it sets `Done`, and then the testing column loses its meaning |
+| Workflows | `Pull request merged` → the fifth status (a code board) | By default it sets `Done`, and then the testing column loses its meaning |
 | Workflows | `Item added to project` → `Backlog` | Must be right from the start, because `Backlog` inherits the `Default` flag |
 | Workflows | `Item closed` → `Done` | — |
-| Workflows | `Code changes requested` and `Item reopened` → `In Progress` | Both are off by default and have to be switched on |
+| Workflows | `Code changes requested` and `Item reopened` → `In Progress` | Both are off by default and have to be switched on; a design board needs only `Item reopened` |
 | Settings → README | Paste the board description | This is what a new team member opens to understand what each column means |
 | Settings → Short description | A short board description | Shown in the organisation's project list |
+| Settings → Manage access | Base role `Read`, `Write` for the team | A new board often has Base role `Write`; visibility stays `Private`, because `Public` opens it to the internet |
 
 The script prints this list itself after step 1.
 
@@ -284,6 +292,9 @@ If the backlog already exists in another form, no review is needed: it is enough
 3. Go through the list of manual steps, especially `Auto-add to project` for the new repository.
 4. `import_issues.py --file <document> --repo <org>/<repo> --labels-only`, then the same without `--labels-only`.
 5. Paste a board README adapted from [process/board-and-workflow.md](../../docs/process/board-and-workflow.md).
+
+For a design team, add `--kind design` in step 2 and skip step 4: its tasks come from epics through [create_epic.py](create_epic.py).
+The full checklist for a new team, from the organisation team to access, is in [Adding a new team](../../docs/process/board-and-workflow.md#7-adding-a-new-team).
 
 Two things are worth adjusting for your app: the list of areas (`--areas` or `DEFAULT_AREAS` in `create_board.py`) and the `AREA` prefix dictionary in `import_issues.py`.
 

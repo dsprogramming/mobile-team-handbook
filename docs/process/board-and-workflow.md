@@ -19,11 +19,13 @@ The second half is about choosing a tool for several teams and QA: Jira, GitLab 
 - **Developers** — how to take a task, when to move it, what to link to the PR.
 - **Team leads** — how to plan, what to keep an eye on, which rules are mandatory.
 - **QA** — when a task is ready for testing, where to file bugs, how to close them.
+- **Designers** — how mock-ups move on their own board and when the platforms can start ([a design team](#a-design-team)).
 
 ## Target setup: teams and boards
 
 One board per team with the same statuses and fields, plus one [product board for epics](#a-product-board-for-epics).
 Teams differ only in the name of the fifth status (where exactly the change is tested) and in the values of the Area field.
+The one exception is a [design team](#a-design-team): its board has the same shape, but the statuses describe mock-ups instead of code.
 
 | Team | Board | Repository | Where the change is verified |
 |---|---|---|---|
@@ -31,6 +33,7 @@ Teams differ only in the name of the fifth status (where exactly the change is t
 | Android | Its own GitHub board | Android repository | Google Play Internal testing |
 | Web + CMS | Its own GitHub board | Website repository | Staging |
 | Backend | Its own GitHub board | Backend repository | Staging |
+| Design | Its own GitHub board | Design repository, issues only | Design review by the platform team leads |
 | All teams | Product board with epics and the Roadmap | Epics repository | Final QA check sub-issue |
 
 Typical problems worth looking for at home:
@@ -49,7 +52,9 @@ A board is an organisation-level GitHub Project with a Board view whose columns 
 2. Every issue from the team's repository lands on the board automatically.
 3. The `Priority` and `Effort` fields are organisation-level, so only an organisation admin changes their options.
    This is deliberate: the vocabulary is the same for every team.
-4. Who sees and who edits the board is set in Settings → Manage access: visibility (Private or Internal, that is the whole organisation) and Base role.
+4. Who sees and who edits the board is set in Settings → Manage access: visibility (Private or Public) and Base role.
+   For the whole organisation to see a board, keep it Private and set Base role to Read; Public opens it to anyone on the internet.
+   Some guides mention an Internal visibility, but an ordinary organisation's projects do not offer it.
    A new board often has Base role Write, so every organisation member can move cards and change views; Read is enough for most boards, and those who run the board get Write separately.
 
 ### 2. Columns (statuses)
@@ -335,11 +340,110 @@ If there is no separate QA board, QA works on two levels.
 
 ### 8. Access
 
-- The board: Settings → Manage access → visibility **Internal**, so the whole organisation sees it, and Base role **Read**; Write only for those who run the epics.
+- The board: Settings → Manage access → visibility **Private** and Base role **Read**, so the whole organisation sees it; Write only for those who run the epics.
 - The epics repository: at least **Read** for the teams (Settings → Collaborators and teams).
   Without it a person sees a locked card instead of the epic on the board, and a link to the epic opens a 404.
 - Linking a sub-issue to an epic needs **Write** on the sub-issue's repository.
   Without it GitHub answers with a permission error, and silently drops the type and labels when the issue is created.
+
+## A design team
+
+When designers draw mock-ups for several platforms, they get a board of their own, like any other team.
+Without it, the `[Design]` sub-issue of an epic has nowhere to live, and its state is seen only on the product board.
+
+### 1. Repository and board
+
+- **A repository without code.** Design issues live in a separate repository with issues and a README only; the mock-ups themselves stay in Figma.
+  The README says what the board is for, links the Figma project and lists who reviews the mock-ups.
+- **The board is created by the same script:** `create_board.py --kind design` ([how](../../tools/board/README.md#1-create-the-board)).
+  It sets the design statuses and descriptions, adds the `Figma` field and leaves out the pull request automations.
+- **The same Area list as the platforms.** Then one filter by Area finds the mock-ups and the code of the same feature.
+
+### 2. Statuses
+
+The six statuses keep their order and colours; the fifth is where the mock-ups are checked by those who will build them.
+
+| # | Status | What it means | Entry condition | Who moves it |
+|---|---|---|---|---|
+| 1 | **Backlog** | Recorded, not planned | Automatically when the issue is created | Automation |
+| 2 | **Ready** | Can be taken into work | The epic's acceptance criteria and the scope of the mock-ups are written | Design lead |
+| 3 | **In Progress** | A designer is drawing | There is an assignee in `Assignees` | Designer |
+| 4 | **In Review** | Another designer reviews the mock-ups | A link to the frames is in `Figma` | Designer |
+| 5 | **Design review** | The platform team leads check that it can be built as drawn | The review comments are fixed | Designer |
+| 6 | **Done** | Approved, the platforms can start | Every platform team lead has approved | Design lead |
+
+- In Review is a review inside the design team: consistency with the design system, every state drawn.
+- Design review is a review by the people who build it: iOS, Android, web, and the backend if the screen needs new data.
+- Done does not mean "in the app": it means the mock-ups are final, and the platform sub-issues can leave Backlog.
+
+### 3. Fields and automations
+
+The fields are those of the [reference board](#3-task-fields) plus `Figma`, a link to the frames, required from In Review on.
+`Build` and `QA result` are not used: nothing is built or tested here.
+
+| Automation | State |
+|---|---|
+| Auto-add to project, Item added to project, Item closed, Auto-close issue | On, as on any board |
+| Item reopened | On, → In Progress: a reopened mock-up goes back to work |
+| Pull request linked, Pull request merged, Code changes requested | Off: the repository has no pull requests |
+
+### 4. A design issue
+
+A design issue is the `[Design]` sub-issue of an epic, so it is created together with the others by [create_epic.py](../../tools/board/README.md#file-an-epic-with-sub-issues).
+Its text answers five questions.
+
+| Section | What to write | Example |
+|---|---|---|
+| Epic | A link to the parent epic | `Part of #12` |
+| Scope | Every screen and state to draw | Promo code field: empty, entered, applied, three error texts |
+| Platforms | Who builds it | iOS, Android, Web |
+| Acceptance criteria | Copied from the epic, the ones the mock-ups must show | "The error says why the code was rejected" |
+| Out of scope | What is not drawn, so it is not waited for | The promo code banner on the home screen |
+
+When the issue moves to In Review, the `Figma` field holds a link to the frames, not to the whole file.
+
+### 5. Definition of Ready and Done for design
+
+**Ready** when:
+
+- The epic has acceptance criteria
+- The scope lists every screen and state
+- `Priority` and `Effort` are filled in
+
+**Done** when:
+
+- Every state from the scope is drawn and reviewed inside the design team
+- Each platform team lead has approved it in a comment
+- The `Figma` link points to the final frames
+- The platform sub-issues that waited for the design have their `Blocked by` cleared
+
+### 6. Example: the promo code mock-ups
+
+1. The epic moves to Ready, and `[Design] Promo code field and error states` lands in the design board's Backlog with the other sub-issues.
+2. The iOS, Android and web sub-issues have a link to it in `Blocked by`.
+3. The design lead writes the scope and moves it to Ready; the designer takes it and draws.
+4. Another designer reviews the frames, the iOS, Android and web team leads approve them in Design review, and the issue goes to Done.
+5. The platform team leads clear `Blocked by` and move their sub-issues to Ready.
+
+### 7. Adding a new team
+
+These steps are the same for any team, design or code.
+
+1. Create the organisation team (Organisation → Teams) and invite its members.
+   An invited person stays **pending** until they accept the invitation, and until then they cannot be added to the team.
+2. Create the repository and give the team **Write** on it (Settings → Collaborators and teams).
+3. Create the board with [create_board.py](../../tools/board/README.md#1-create-the-board) and go through the manual steps it prints.
+4. Link the board to the repository: `gh project link <number> --owner <org> --repo <org>/<repo>`.
+5. In Settings → Manage access, keep Base role **Read** and give the team **Write**.
+6. Paste the board README, written from this document, into Settings → README.
+
+### 8. Adding a team to epics that already exist
+
+A team that joins later has to appear in every open epic, otherwise its work is invisible on the product board.
+
+- [ ] Add the team's sub-issue to every open epic: add it to the epic file and rerun `create_epic.py`, which updates the "Attached tasks" table
+- [ ] For a design team, put a link to the design issue into `Blocked by` of the platform sub-issues that wait for it
+- [ ] Check that each epic now has one sub-issue more than before, and that no "⏳ link pending" row is left
 
 ## Task lifecycle
 
@@ -528,7 +632,7 @@ These rules are the same for any tool; the tool only decides how many of them a 
 **Ready** when:
 
 - Acceptance criteria are written
-- There is a design, or it says explicitly that none is needed
+- There is a design in [Done on the design board](#a-design-team), or it says explicitly that none is needed
 - `Priority`, `Effort`, `Work type`, `Area` are filled in
 - Effort is not High (otherwise the task has to be split into sub-issues)
 - There is no open blocker from the backend

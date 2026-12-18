@@ -116,6 +116,7 @@ You can trace it from the epic on the board through the requirements, the API co
 - **Developer:** [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md) and the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](docs/process/board-and-workflow.md).
 - **Analyst or PO:** the overview [analysis/README.md](docs/analysis/README.md), then [the specification](docs/analysis/requirements/feature-spec.md), [User Story and Use Case](docs/analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](docs/process/board-and-workflow.md).
+- **Designer:** the section "A design team" in [board-and-workflow.md](docs/process/board-and-workflow.md#a-design-team) — the statuses, the design issue and its Definition of Done, then [the epic template](docs/templates/analysis/epic.md).
 - **Team lead:** all of [board-and-workflow.md](docs/process/board-and-workflow.md), especially roles, rituals, WIP limits and the recommendation on Jira, GitLab or GitHub; then [AI-assisted development](docs/ai/README.md) if the team works with AI agents.
 
 ---

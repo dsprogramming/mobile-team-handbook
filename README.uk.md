@@ -116,6 +116,7 @@
 - **Розробник:** [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md) і розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.uk.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Аналітик або PO:** огляд [analysis/README.md](docs/analysis/README.uk.md), далі [специфікація](docs/analysis/requirements/feature-spec.uk.md), [User Story і Use Case](docs/analysis/requirements/user-story-and-use-case.uk.md) і приклад epic у [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
+- **Дизайнер:** розділ «Дизайн-команда» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md#дизайн-команда) — статуси, дизайн-задача та її Definition of Done, далі [шаблон epic](docs/templates/analysis/epic.md).
 - **Тімлід:** увесь [board-and-workflow.md](docs/process/board-and-workflow.uk.md), особливо ролі, ритуали, WIP-ліміти й рекомендація щодо Jira, GitLab чи GitHub; далі [AI-асистована розробка](docs/ai/README.uk.md), якщо команда працює з AI-агентами.
 
 ---
