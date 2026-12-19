@@ -11,7 +11,8 @@
 | [bug-report.md](bug-report.md) | Нікуди: QA копіює його для кожного тестового прогону | Шаблон файлу, з якого [create_issues.py](../../tools/board/create_issues.py) заводить багато багів однією командою; поля ті самі, що в `bug.yml` |
 | [ISSUE_TEMPLATE/feature.yml](ISSUE_TEMPLATE/feature.yml) | `.github/ISSUE_TEMPLATE/feature.yml` | Форма фічі: що і навіщо, критерії приймання, дизайн, залежність від бекенду, epic |
 | [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Посилання на репозиторії інших команд у меню New issue; замініть `<org>` і назви репозиторіїв |
-| [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` першим рядком, розділ «How to test» для QA, чекліст |
+| [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` першим рядком, розділ «How to test» для QA, розділ про допомогу AI, чекліст |
+| [threat-model.md](threat-model.md) | Поруч із документацією архітектури кожного публічного репозиторію | Одна сторінка для всього, що відкрите в інтернет: активи, хто атакує, шляхи атаки, засоби захисту й прийняті ризики |
 | [analysis/feature-spec.md](analysis/feature-spec.md) | Поруч із документацією функції, наприклад `docs/features/` | Специфікація функції: мета, терміни, межі, ризики, критерій успіху, критерій готовності |
 | [analysis/epic.md](analysis/epic.md) | Нікуди: з нього пишуть текст epic у репозиторії epics або передають у [create_epic.py](../../tools/board/README.uk.md#завести-epic-з-підзадачами) | Epic на кілька команд: запит, точка входу, шлях, історії, критерії приймання, правила, аналітика, технічні варіанти, API, таблиця «Прикріплені задачі» |
 | [analysis/open-questions.md](analysis/open-questions.md) | Один файл на продукт або функцію | Журнал питань до бекенду й продукту: зведена таблиця, повний формат питання, архів |

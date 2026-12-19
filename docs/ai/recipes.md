@@ -94,6 +94,20 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 - A bug fix comes with a regression test.
 - A new third-party dependency needs the owner's approval.
 
+## Data
+
+Everything the agent reads goes to the model provider, so the data boundary is what the agent may read.
+
+- Forbidden: secrets, keys, tokens, personal data of citizens, production data, database dumps and logs with personal data.
+- Test data is synthetic and lives in the repository.
+- A project with sensitive data uses only a plan or contract that does not store the data and does not train on it, and records that decision in docs/DECISIONS.md.
+- Reading files with secrets is blocked in `permissions.deny` (`.env`, `*.pem`, `*.key`, `*.p8`, `*.p12`, `~/.ssh`, `~/.aws`), not only forbidden in the text.
+- If you find a secret, stop, tell the person, and treat the secret as compromised and rotated.
+
+## Sandbox
+
+Bash runs in a sandbox; the expected Codex mode is `sandbox_mode = "workspace-write"` with the network disabled.
+
 ## Process
 
 - A choice the documents do not cover is a stop: ask with options and a recommendation, record it in docs/DECISIONS.md, then code.
@@ -134,11 +148,14 @@ A rule is never copied into both files: copies drift apart, and then nobody know
       "Bash(sudo:*)",
       "Read(./.env)",
       "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
       "Read(./**/*.p8)",
       "Read(./**/*.p12)",
       "Read(./**/*.mobileprovision)",
       "Read(./**/*.jks)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -169,6 +186,16 @@ A rule is never copied into both files: copies drift apart, and then nobody know
       "Bash(gh issue view:*)"
     ],
     "disableBypassPermissionsMode": "disable"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "network": {
+      "allowedDomains": ["registry.npmjs.org"],
+      "strictAllowlist": true
+    },
+    "excludedCommands": []
   },
   "hooks": {
     "SessionStart": [
@@ -204,6 +231,11 @@ A rule is never copied into both files: copies drift apart, and then nobody know
 
 With the strict handover from the [article](README.md#two-modes-of-handing-a-change-to-git), move `Bash(git add:*)` from `allow` to `ask`.
 
+The `sandbox` block is the main isolation: Bash commands write only inside the working tree and `$TMPDIR`, and the network is limited to the allowed domains.
+The `permissions` lists are the second line: they still block individual commands and secret reads.
+Every entry in `excludedCommands` has a reason; keep the list as short as possible.
+The `/sandbox` command saves the choice in `.claude/settings.local.json`, so it applies to one person; the shared policy is the committed `.claude/settings.json`.
+
 For an Android project, the signing keys (`*.jks`, `keystore.properties`) are added to deny, and `./gradlew` goes into ask instead of `xcodebuild`.
 
 `.gitignore`:
@@ -224,7 +256,7 @@ The hook parses the whole command and blocks what is forbidden anywhere in the c
 #!/usr/bin/env python3
 """PreToolUse guard for Bash: blocks commands this project never lets the agent run.
 
-The permission lists in settings.json are the first line of defence.
+The sandbox is the main isolation; the permission lists in settings.json are the second line of defence.
 This hook catches the same commands when they are chained (`a && git commit`) or wrapped (`bash -c '...'`).
 Each rule says why, so the agent can tell the person what to do instead.
 The hook fails closed: input it cannot read, a missing command or a command it cannot parse is refused with exit 2.

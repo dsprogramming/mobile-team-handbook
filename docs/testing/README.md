@@ -14,7 +14,7 @@ Full configurations and scripts you can copy into a project are collected separa
 
 > ⭐ **The optimal stack for two platforms as of the end of 2026:** Maestro for UI tests, WireMock for network mocks, a shared fixture repository, Lefthook for running before a push, and GitHub Actions for CI.
 > One scenario covers both platforms, the entry threshold is low, and running locally costs nothing.
-> Why exactly this, and when something else is better, is described in the [conclusion](#11-conclusion-what-to-choose-in-2026).
+> Why exactly this, and when something else is better, is described in the [conclusion](#12-conclusion-what-to-choose-in-2026).
 
 | What has to be chosen | Options | Section |
 |---|---|---|
@@ -34,8 +34,9 @@ Full configurations and scripts you can copy into a project are collected separa
 7. [CI](#7-ci)
 8. [Real devices and cloud farms](#8-real-devices-and-cloud-farms)
 9. [Cost](#9-cost)
-10. [Typical stacks](#10-typical-stacks)
-11. [Conclusion: what to choose in 2026](#11-conclusion-what-to-choose-in-2026)
+10. [Accessibility audit](#10-accessibility-audit)
+11. [Typical stacks](#11-typical-stacks)
+12. [Conclusion: what to choose in 2026](#12-conclusion-what-to-choose-in-2026)
 
 ---
 
@@ -606,7 +607,25 @@ Three techniques make CI cheaper: smoke on PRs and the full suite nightly, Andro
 
 ---
 
-## 10. Typical stacks
+## 10. Accessibility audit
+
+Accessibility is checked automatically in the same UI tests, and a manual pass covers what the automation cannot see.
+The reference for government services is WCAG 2.1 level AA.
+
+- **iOS:** in XCUITest (iOS 17 and newer) call `try app.performAccessibilityAudit()` on every screen of a scenario.
+  A known false positive is ignored in the issue handler with a comment that explains why; an entire audit type is not disabled.
+- **Android:** in Espresso enable `AccessibilityChecks.enable()`.
+  Compose UI Test has its own `enableAccessibilityChecks()`, and an app that mixes Compose and Views enables both.
+- **Web:** in Playwright run `@axe-core/playwright` with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`.
+
+Ready fragments for all three platforms are in [recipes.md](recipes.md#accessibility-audit).
+
+**What automation does not see.**
+Truncated text, the reading order of VoiceOver or TalkBack, and whether a label describes the meaning of a control remain a manual check on a real screen, with the screen reader on and at large text sizes.
+
+---
+
+## 11. Typical stacks
 
 | Stack | Tools | Scenarios per feature | Who writes them | Strong | Weak |
 |---|---|---|---|---|---|
@@ -618,7 +637,7 @@ Three techniques make CI cheaper: smoke on PRs and the full suite nightly, Andro
 
 ---
 
-## 11. Conclusion: what to choose in 2026
+## 12. Conclusion: what to choose in 2026
 
 > ⭐ **For two native apps, the optimal stack as of the end of 2026 is Maestro + WireMock + a shared fixture repository + Lefthook + GitHub Actions.**
 

@@ -14,6 +14,13 @@ Closes #
 - **Test account:**
 - **Environment:** Dev / Prod
 
+## AI assistance
+
+<!-- What the agent did and what the person verified. Write "No AI assistance" when none was used. -->
+
+- **Agent:**
+- **Person verified:**
+
 ## Checklist
 
 - [ ] `Closes #N` above points at the issue, so the board moves it automatically (inside a PR chain write `Related: #N` instead, because closing keywords work only for PRs into the default branch)

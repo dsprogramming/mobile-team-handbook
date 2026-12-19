@@ -181,6 +181,18 @@ The [recipes](recipes.md#the-status-and-commit-message-commands) show both commi
 Permissions do not catch commands wrapped in a chain or in `bash -c`.
 So the most important prohibitions are duplicated with a `PreToolUse` hook that parses the whole command: [an example in the recipes](recipes.md).
 
+## What may reach the model provider
+
+Everything the agent reads goes to the model provider, so the data boundary is what the agent is allowed to read.
+
+- Forbidden: secrets, keys, tokens, personal data of citizens, production data, database dumps and logs with personal data.
+- Test data is synthetic and lives in the repository.
+- A project with sensitive data uses only a plan or contract that does not store the data and does not train on it, and records that decision in the decision log.
+- Reading files with secrets is blocked in `permissions.deny` (`.env`, `*.pem`, `*.key`, `*.p8`, `*.p12`, `~/.ssh`, `~/.aws`), not only forbidden in the text.
+- If the agent finds a secret, it stops and tells the person, and the secret is treated as compromised and rotated.
+
+The ready section to copy into `AGENTS.md` is in [the recipes](recipes.md#agentsmd-and-claudemd).
+
 ## The work loop: one step of the plan
 
 A loop that works well for a mobile project rests on three documents: a plan with checkboxes, a decision log and the Definition of Done.
@@ -299,6 +311,33 @@ What each mechanism enforces depends on where it runs:
 
 The shared gate is the scripts and CI; hooks only return an error to the agent earlier.
 
+An allow list of commands is not an isolation boundary.
+Allowed commands such as `npm run`, `xcodebuild` and `swift test` execute code the agent can edit itself: a script in `package.json`, a build phase or a test.
+So the sandbox is the main isolation, and permissions are the second line.
+
+### Sandbox
+
+Claude Code can run Bash commands in a sandbox: at the operating-system level they write only to the working tree and `$TMPDIR`, and network traffic goes through a proxy with a list of allowed domains.
+The project enables it in `.claude/settings.json`:
+
+| Key | Value | Why |
+|---|---|---|
+| `sandbox.enabled` | `true` | Turn on Bash isolation |
+| `sandbox.allowUnsandboxedCommands` | `false` | Strict mode: the agent cannot rerun a blocked command outside the sandbox |
+| `sandbox.failIfUnavailable` | `true` | Do not run commands without isolation when the sandbox is unavailable |
+| `sandbox.network.allowedDomains` | only the hosts needed, for example `registry.npmjs.org` | A network allow list |
+| `sandbox.network.strictAllowlist` | `true` | Refuse, not ask, for hosts outside the list |
+| `sandbox.excludedCommands` | a list as short as possible | What does not work in the sandbox; every exception needs a reason |
+
+The Claude Code documentation says directly that the sandbox is not a security boundary, and it does not close everything:
+
+- Without `allowUnsandboxedCommands: false` the agent can rerun a blocked command outside the sandbox.
+- The Read, Edit and Write tools, hooks and MCP servers work outside the sandbox, so the `permissions.deny` entries that block reading secrets stay mandatory.
+- Environment variables and the Keychain are not isolated.
+- For a real security boundary, as in a government project or with sensitive data, the agent works in a separate virtual machine or container without access to the person's keys.
+
+Codex takes the sandbox mode and the network setting from the developer's personal configuration, so the project's `AGENTS.md` states the expected mode: `sandbox_mode = "workspace-write"` with the network disabled.
+
 It is just as worth writing down **what the setup deliberately lacks**, and why:
 
 | What is missing | Why |
@@ -330,7 +369,7 @@ The author's public learning projects in which these mechanisms work in real cod
 
 | Project | What to look at there |
 |---|---|
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 architecture invariants with `--self-test`, `verify.sh` as a release gate, hooks on `PostToolUse` and `Stop`, read-only reviewers, an honest "what is missing" table |
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | Claude Code: 11 architecture invariants with `--self-test`, `verify.sh` as a release gate, hooks on `PreToolUse`, `PostToolUse` and `Stop`, a Bash guard against chained and wrapped commands, read-only reviewers and test-writer agents, the `REVIEW-TODO` backlog with `/fix-review`, CI on two Xcode versions, an honest "what is missing" table |
 | [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Claude Code in a TypeScript project: `AGENTS.md` shared by every agent, a parity auditor that checks the port against the iOS specification, a Bash guard against commits and network calls, every hook proven by `npm run test:hooks`, an executable layer boundary guard |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Claude Code: a Definition of Done checking subagent, a decision log skill with an ADR template, the layer boundary guard as a hook and as a build phase, an attempt counter on `Stop` |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Codex CLI: `AGENTS.md`, command rules, a hook policy with tests, three reviewers with `sandbox_mode = "read-only"`, an offline full check |
@@ -354,6 +393,8 @@ The author's public learning projects in which these mechanisms work in real cod
 
 - [ ] The agent cannot commit, push, reset changes or read secrets
 - [ ] The prohibitions work inside command chains too
+- [ ] `AGENTS.md` says which data may reach the model provider, and `deny` blocks reading secrets
+- [ ] Bash runs in a sandbox; permissions are the second line, not the only one
 - [ ] `AGENTS.md` is shorter than a few screens and refers to `docs/`
 - [ ] Rules live in `AGENTS.md`; `CLAUDE.md` imports it and repeats nothing
 - [ ] Each document in the table exists or the README says why not

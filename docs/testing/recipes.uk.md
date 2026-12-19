@@ -23,6 +23,7 @@
 - [Скрипт запуску](#скрипт-запуску)
 - [Гібрид: нативні тести + Maestro з одним звітом](#гібрид-нативні-тести--maestro-з-одним-звітом)
 - [GitHub Actions](#github-actions)
+- [Аудит доступності](#аудит-доступності)
 
 ---
 
@@ -673,3 +674,66 @@ jobs:
 ```
 
 Щоб на PR ішов лише smoke, а повний набір — щоночі, додають другий workflow з `on: schedule` і передають `--smoke` лише в PR-версії.
+
+---
+
+## Аудит доступності
+
+Стаття пояснює, [чому аудит належить до UI-тестів](README.uk.md#10-аудит-доступності).
+Це готові фрагменти для трьох платформ.
+
+**iOS, XCUITest (iOS 17 і новіші).**
+
+```swift
+// Run the audit on every screen of the scenario, not only at the start.
+func testAccessibilityOnEachScreen() throws {
+    let app = XCUIApplication()
+    app.launch()
+
+    try app.performAccessibilityAudit()
+
+    app.buttons["catalog_filter_button"].tap()
+    try app.performAccessibilityAudit { issue in
+        // Known false positive: the decorative promo ribbon is not interactive, so its missing label is expected.
+        return issue.element?.identifier == "catalog_promo_ribbon"
+    }
+}
+```
+
+**Android, Espresso.**
+
+Додайте залежність `espresso-accessibility` і ввімкніть перевірки раз на тестовий клас:
+
+```kotlin
+// Android, Espresso
+import androidx.test.espresso.accessibility.AccessibilityChecks
+
+@Before
+fun enableAccessibilityChecks() {
+    AccessibilityChecks.enable().setRunChecksFromRootView(true)
+}
+```
+
+У Compose UI Test є власний `enableAccessibilityChecks()`; застосунок, що поєднує Compose і Views, вмикає обидва.
+
+**Web, Playwright.**
+
+Встановіть `npm install --save-dev @axe-core/playwright`, потім скануйте з тегами WCAG 2.1 AA:
+
+```ts
+// tests/catalog/accessibility.spec.ts, Playwright + TypeScript
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('catalogue has no WCAG 2.1 AA violations', async ({ page }) => {
+  await page.goto('/catalog');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+```
+
+Аудит бачить не все: обрізаний текст, порядок читання у VoiceOver або TalkBack і зміст підписів лишаються ручною перевіркою.

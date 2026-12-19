@@ -94,6 +94,20 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 - A bug fix comes with a regression test.
 - A new third-party dependency needs the owner's approval.
 
+## Data
+
+Everything the agent reads goes to the model provider, so the data boundary is what the agent may read.
+
+- Forbidden: secrets, keys, tokens, personal data of citizens, production data, database dumps and logs with personal data.
+- Test data is synthetic and lives in the repository.
+- A project with sensitive data uses only a plan or contract that does not store the data and does not train on it, and records that decision in docs/DECISIONS.md.
+- Reading files with secrets is blocked in `permissions.deny` (`.env`, `*.pem`, `*.key`, `*.p8`, `*.p12`, `~/.ssh`, `~/.aws`), not only forbidden in the text.
+- If you find a secret, stop, tell the person, and treat the secret as compromised and rotated.
+
+## Sandbox
+
+Bash runs in a sandbox; the expected Codex mode is `sandbox_mode = "workspace-write"` with the network disabled.
+
 ## Process
 
 - A choice the documents do not cover is a stop: ask with options and a recommendation, record it in docs/DECISIONS.md, then code.
@@ -134,11 +148,14 @@ This section adds what exists only in Claude Code: commands, agents, hooks and p
       "Bash(sudo:*)",
       "Read(./.env)",
       "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
       "Read(./**/*.p8)",
       "Read(./**/*.p12)",
       "Read(./**/*.mobileprovision)",
       "Read(./**/*.jks)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -169,6 +186,16 @@ This section adds what exists only in Claude Code: commands, agents, hooks and p
       "Bash(gh issue view:*)"
     ],
     "disableBypassPermissionsMode": "disable"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "network": {
+      "allowedDomains": ["registry.npmjs.org"],
+      "strictAllowlist": true
+    },
+    "excludedCommands": []
   },
   "hooks": {
     "SessionStart": [
@@ -204,6 +231,11 @@ This section adds what exists only in Claude Code: commands, agents, hooks and p
 
 Для строгого режиму зі [статті](README.uk.md#два-режими-передачі-змін-у-git) перенесіть `Bash(git add:*)` з `allow` в `ask`.
 
+Блок `sandbox` — основна ізоляція: Bash-команди пишуть лише в робочу теку й `$TMPDIR`, а мережа обмежена дозволеними доменами.
+Списки `permissions` — друга лінія: вони й далі блокують окремі команди й читання секретів.
+Кожен запис у `excludedCommands` має причину; тримайте список якомога коротшим.
+Команда `/sandbox` зберігає вибір у `.claude/settings.local.json`, тож він діє для однієї людини; спільна політика — це закомічений `.claude/settings.json`.
+
 Для Android-проєкту в deny додають ключі підпису (`*.jks`, `keystore.properties`), а замість `xcodebuild` в ask ставлять `./gradlew`.
 
 `.gitignore`:
@@ -224,7 +256,7 @@ This section adds what exists only in Claude Code: commands, agents, hooks and p
 #!/usr/bin/env python3
 """PreToolUse guard for Bash: blocks commands this project never lets the agent run.
 
-The permission lists in settings.json are the first line of defence.
+The sandbox is the main isolation; the permission lists in settings.json are the second line of defence.
 This hook catches the same commands when they are chained (`a && git commit`) or wrapped (`bash -c '...'`).
 Each rule says why, so the agent can tell the person what to do instead.
 The hook fails closed: input it cannot read, a missing command or a command it cannot parse is refused with exit 2.

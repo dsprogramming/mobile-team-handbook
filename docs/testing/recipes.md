@@ -23,6 +23,7 @@ Every example is written for an invented "Demo Shop" app (`com.example.demoshop`
 - [Run script](#run-script)
 - [Hybrid: native tests + Maestro with one report](#hybrid-native-tests--maestro-with-one-report)
 - [GitHub Actions](#github-actions)
+- [Accessibility audit](#accessibility-audit)
 
 ---
 
@@ -673,3 +674,66 @@ jobs:
 ```
 
 To run only smoke on PRs and the full suite nightly, add a second workflow with `on: schedule` and pass `--smoke` only in the PR version.
+
+---
+
+## Accessibility audit
+
+The article explains [why the audit belongs in the UI tests](README.md#10-accessibility-audit).
+These are the ready fragments for the three platforms.
+
+**iOS, XCUITest (iOS 17 and newer).**
+
+```swift
+// Run the audit on every screen of the scenario, not only at the start.
+func testAccessibilityOnEachScreen() throws {
+    let app = XCUIApplication()
+    app.launch()
+
+    try app.performAccessibilityAudit()
+
+    app.buttons["catalog_filter_button"].tap()
+    try app.performAccessibilityAudit { issue in
+        // Known false positive: the decorative promo ribbon is not interactive, so its missing label is expected.
+        return issue.element?.identifier == "catalog_promo_ribbon"
+    }
+}
+```
+
+**Android, Espresso.**
+
+Add the `espresso-accessibility` dependency and enable the checks once per test class:
+
+```kotlin
+// Android, Espresso
+import androidx.test.espresso.accessibility.AccessibilityChecks
+
+@Before
+fun enableAccessibilityChecks() {
+    AccessibilityChecks.enable().setRunChecksFromRootView(true)
+}
+```
+
+Compose UI Test has its own `enableAccessibilityChecks()`; an app that mixes Compose and Views enables both.
+
+**Web, Playwright.**
+
+Install `npm install --save-dev @axe-core/playwright`, then scan with the WCAG 2.1 AA tags:
+
+```ts
+// tests/catalog/accessibility.spec.ts, Playwright + TypeScript
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+test('catalogue has no WCAG 2.1 AA violations', async ({ page }) => {
+  await page.goto('/catalog');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+
+  expect(results.violations).toEqual([]);
+});
+```
+
+The audit does not see everything: truncated text, reading order in VoiceOver or TalkBack, and the meaning of labels remain a manual check.

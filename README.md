@@ -104,6 +104,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 📊 Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
 | 🗂️ Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
 | 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
+| 🗂️ Process | [Repository security and the review process: rulesets, pull requests, signed commits, pinned actions and a threat model](docs/process/repository-security.md) | Team leads, developers, whoever sets up a repository |
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
 | 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
 | 🛠️ Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
@@ -150,6 +151,7 @@ mobile-team-handbook/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
+│   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
 │   │   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
 │   ├── analysis/
 │   │   ├── README.md      ← overview: requirements analysis and product analytics, the path of one feature
@@ -174,6 +176,7 @@ mobile-team-handbook/
 │       ├── README.md
 │       ├── bug-report.md
 │       ├── pull_request_template.md
+│       ├── threat-model.md
 │       ├── ISSUE_TEMPLATE/
 │       │   ├── bug.yml
 │       │   ├── feature.yml

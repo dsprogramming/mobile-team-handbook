@@ -27,6 +27,7 @@ SINGLE_LANGUAGE = {
     "docs/TERMINOLOGY.md",
     "docs/templates/bug-report.md",
     "docs/templates/pull_request_template.md",
+    "docs/templates/threat-model.md",
     "docs/templates/analysis/ab-test.md",
     "docs/templates/analysis/epic.md",
     "docs/templates/analysis/feature-spec.md",

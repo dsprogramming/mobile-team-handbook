@@ -104,6 +104,7 @@
 | 📊 Аналітика | [A/B-тести в мобільному застосунку](docs/analysis/analytics/ab-testing.uk.md) | Аналітики, PO, розробники |
 | 🗂️ Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
 | 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
+| 🗂️ Процес | [Безпека репозиторію й процес рев'ю: rulesets, pull requests, підписані коміти, закріплені actions і модель загроз](docs/process/repository-security.uk.md) | Тімліди, розробники, хто налаштовує репозиторій |
 | 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
 | 🛠️ Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | 🛠️ Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.uk.md) | iOS-розробники, тімліди, хто налаштовує CI |
@@ -150,6 +151,7 @@ mobile-team-handbook/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
 │   │   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
+│   │   ├── repository-security.md  ← rulesets, PR з позначкою AI, підписані коміти, закріплені actions, моделі загроз
 │   │   └── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
 │   ├── analysis/
 │   │   ├── README.md      ← огляд: аналіз вимог і продуктова аналітика, шлях однієї функції
@@ -174,6 +176,7 @@ mobile-team-handbook/
 │       ├── README.md
 │       ├── bug-report.md
 │       ├── pull_request_template.md
+│       ├── threat-model.md
 │       ├── ISSUE_TEMPLATE/
 │       │   ├── bug.yml
 │       │   ├── feature.yml
