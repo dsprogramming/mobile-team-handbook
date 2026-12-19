@@ -12,7 +12,7 @@ Code and comments are in English, so they can be moved into any project unchange
 ## Contents
 
 - [Repository structure](#repository-structure)
-- [CLAUDE.md](#claudemd)
+- [AGENTS.md and CLAUDE.md](#agentsmd-and-claudemd)
 - [settings.json: permissions and hooks](#settingsjson-permissions-and-hooks)
 - [PreToolUse hook: a guard for bash commands](#pretooluse-hook-a-guard-for-bash-commands)
 - [PostToolUse hook: lint the changed file](#posttooluse-hook-lint-the-changed-file)
@@ -22,6 +22,8 @@ Code and comments are in English, so they can be moved into any project unchange
 - [The /verify command](#the-verify-command)
 - [The /status and /commit-message commands](#the-status-and-commit-message-commands)
 - [Reviewer subagent](#reviewer-subagent)
+- [Test-writer subagent](#test-writer-subagent)
+- [Review backlog and the /fix-review command](#review-backlog-and-the-fix-review-command)
 - [Skill: the decision log](#skill-the-decision-log)
 - [Codex: the same mechanisms](#codex-the-same-mechanisms)
 - [Tests for the hook](#tests-for-the-hook)
@@ -30,10 +32,12 @@ Code and comments are in English, so they can be moved into any project unchange
 
 ```
 .
-├── CLAUDE.md                     ← project rules, loaded every session
+├── AGENTS.md                     ← project rules, the one contract every agent reads
+├── CLAUDE.md                     ← imports AGENTS.md and adds only Claude Code settings
 ├── docs/
 │   ├── PLAN.md                   ← steps with checkboxes
 │   ├── DECISIONS.md              ← decisions (D-n) and deliberate shortcuts (TD-n)
+│   ├── REVIEW-TODO.md            ← review findings with acceptance criteria
 │   └── DEFINITION-OF-DONE.md
 ├── scripts/
 │   ├── build.sh  test.sh  check-diff.sh  verify.sh
@@ -44,15 +48,22 @@ Code and comments are in English, so they can be moved into any project unchange
     │   ├── guard_bash.py  lint_changed_file.sh  check_on_stop.sh  session_context.sh
     ├── commands/
     │   ├── next-step.md  verify.md  status.md  commit-message.md
+    │   └── commit-message-strict.md  fix-review.md
     ├── agents/
-    │   └── reviewer.md
+    │   ├── reviewer.md
+    │   └── test-writer.md
     └── skills/
         └── decision-log/SKILL.md
 ```
 
 The scripts live in `scripts/`, not in `.claude/`: people, CI and the agent all run them.
 
-## CLAUDE.md
+## AGENTS.md and CLAUDE.md
+
+`AGENTS.md` is the contract every agent reads.
+`CLAUDE.md` imports it with the `@AGENTS.md` line and adds only what exists in Claude Code.
+
+`AGENTS.md`:
 
 ```markdown
 # <App name> iOS
@@ -91,8 +102,19 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 - Do one step of the plan, then stop.
 ```
 
-The file itself is in English, because the model and people from any team read it.
-If an explanation takes more than a paragraph, it goes to `docs/`, and `CLAUDE.md` keeps a link.
+`CLAUDE.md`:
+
+```markdown
+@AGENTS.md
+
+## Claude workspace
+
+This section adds what exists only in Claude Code: commands, agents, hooks and permissions.
+```
+
+The files are in English, because the model and people from any team read them.
+If an explanation takes more than a paragraph, it goes to `docs/`, and `AGENTS.md` keeps a link.
+A rule is never copied into both files: copies drift apart, and then nobody knows which one is true.
 
 ## settings.json: permissions and hooks
 
@@ -180,6 +202,8 @@ If an explanation takes more than a paragraph, it goes to `docs/`, and `CLAUDE.m
 | `git push` in ask, not in deny | Sometimes a person asks to push; then they see and confirm the command |
 | `disableBypassPermissionsMode` | The "run everything without asking" mode is turned off for the project |
 
+With the strict handover from the [article](README.md#two-modes-of-handing-a-change-to-git), move `Bash(git add:*)` from `allow` to `ask`.
+
 For an Android project, the signing keys (`*.jks`, `keystore.properties`) are added to deny, and `./gradlew` goes into ask instead of `xcodebuild`.
 
 `.gitignore`:
@@ -203,12 +227,14 @@ The hook parses the whole command and blocks what is forbidden anywhere in the c
 The permission lists in settings.json are the first line of defence.
 This hook catches the same commands when they are chained (`a && git commit`) or wrapped (`bash -c '...'`).
 Each rule says why, so the agent can tell the person what to do instead.
+The hook fails closed: input it cannot read, a missing command or a command it cannot parse is refused with exit 2.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 
 # A command starts at the beginning, after a separator, inside $( ) or backticks, or inside `bash -c '...'`.
@@ -251,14 +277,30 @@ RULES: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+def refuse_input(reason: str) -> int:
+    """Blocks the call with exit 2 when the hook cannot tell what is about to run."""
+    print(f"Blocked by guard_bash.py: {reason}.", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
+    raw = sys.stdin.read()
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(raw)
     except json.JSONDecodeError:
-        return 0
+        return refuse_input("the hook input is not valid JSON")
+    if not isinstance(payload, dict):
+        return refuse_input("the hook input is not a JSON object")
     if payload.get("tool_name") != "Bash":
         return 0
-    command = (payload.get("tool_input") or {}).get("command") or ""
+    tool_input = payload.get("tool_input")
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if not isinstance(command, str) or not command.strip():
+        return refuse_input("the hook input has no command to check")
+    try:
+        shlex.split(command, posix=True)
+    except ValueError as error:
+        return refuse_input(f"the command cannot be parsed ({error})")
 
     for pattern, reason in RULES:
         if pattern.search(command):
@@ -449,6 +491,10 @@ Report: the current step, the next unchecked item, blocked items with what each 
 Change nothing.
 ```
 
+There are two commit-message commands, one for each handover mode in the [article](README.md#two-modes-of-handing-a-change-to-git).
+
+**Ordinary mode.**
+
 `.claude/commands/commit-message.md`:
 
 ```markdown
@@ -465,6 +511,34 @@ git add -A && git commit -m $'Subject in imperative mood (ISSUE-ID)\n\nWhat chan
 One `-m` with an ANSI-C quoted string; escape `'` as `\'`.
 No heredoc, no `-F <file>`, no Co-Authored-By or AI attribution lines.
 ```
+
+**Strict mode.**
+
+`.claude/commands/commit-message-strict.md`:
+
+```markdown
+---
+description: Print the git add and git commit commands for the current change, listing every file; the person runs them.
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*)
+---
+
+Read `git diff` and `git status`.
+Print two commands, never run them.
+First list the files of this change, one line each:
+
+git add -- <file> <file> ...
+
+Then print the commit:
+
+git commit -m $'Subject in imperative mood (ISSUE-ID)\n\nWhat changed and why, one sentence per line.'
+
+Never use `git add -A` or `git add .`.
+List only the files that belong to this change.
+One `-m` with an ANSI-C quoted string; escape `'` as `\'`.
+No heredoc, no `-F <file>`, no Co-Authored-By or AI attribution lines.
+```
+
+In the strict mode move `Bash(git add:*)` from `allow` to `ask` in `.claude/settings.json`, so the person confirms which files are staged.
 
 **Why `-m $'…'` and not a heredoc.**
 The terminal a person pastes the command into often adds indentation to every line.
@@ -504,6 +578,155 @@ Then list what you did not check and why.
 
 `tools` without `Edit` and `Write` is a technical prohibition, not a request.
 `Bash` stays so the reviewer can run checks; the ban on committing is held by the permissions and the hook.
+
+## Test-writer subagent
+
+`.claude/agents/test-writer.md`:
+
+```markdown
+---
+name: test-writer
+description: Write focused tests for one described behavior, in the test folders only, and return the run output. Use after a behavior is implemented, with its behavior ID or acceptance criteria.
+tools: Read, Grep, Glob, Edit, Write, Bash
+---
+
+You are a test writer.
+
+You write tests, not production code, and you return the evidence that they run.
+You did not see the conversation in which the code was written, and that is the reason you exist.
+You receive the behavior as a behavior ID (B-n) or acceptance criteria, and you test that behavior, not the implementation's choices.
+
+Rules:
+
+1. Write only inside the test folders named in the task, such as `Tests/` or `tests/e2e/`; never edit production code.
+   If the behavior cannot be tested without changing production code, report that instead.
+2. Write the test from the behavior description and the public interface, not from the implementation's structure or private details.
+3. Run the tests you wrote and return the exact command, its output and the result.
+   A test that was never run is not written.
+4. Do not review your own work: after you finish, an independent reviewer checks it.
+5. Add or update the matching row in the test map when the project has one.
+
+Report: the behavior covered, the files added or changed, the command run, its result, and what was not covered and why.
+```
+
+The writer has writing tools because its job is to add tests.
+The limit on where it may write is part of its instructions; the main agent reviews the diff, and a reviewer then checks the tests against the behavior.
+
+## Review backlog and the /fix-review command
+
+Two files keep review findings alive between sessions: the backlog and the command that works through it.
+The backlog is a normal document in Git, so a finding survives the conversation that produced it.
+
+`docs/REVIEW-TODO.md`:
+
+```markdown
+# Review follow-up tasks
+
+This backlog records the findings of the full project review of <date>.
+It exists so the findings survive the conversation that produced them.
+
+Each task is independently shippable.
+Run one with `/fix-review R3`, run `/fix-review` with no argument to take the first open task in this table, or run `/fix-review all` to work through the highest remaining severity group in one pass.
+
+A group is meant to become one commit, so a group run stops at the end of its severity rather than continuing into the next one.
+
+Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md), **Correctness** risks wrong behavior, **Polish** is quality that does not change behavior.
+
+| ID | Task | Severity | Status |
+|---|---|---|---|
+| R1 | <one line: what is wrong and where> | Correctness | Open |
+| R2 | <one line> | Polish | Open |
+
+---
+
+## R1 — <the task as a heading>
+
+**Problem.** <what is wrong, and the file and line as they stood at the review>
+
+**Why it matters.** <the rule, behavior or criterion this breaks>
+
+**Acceptance.**
+
+- <a verifiable outcome>
+- <a verifiable outcome>
+
+**Verification.** <the command or action that proves the acceptance criteria>
+
+---
+
+## R2 — <the task as a heading>
+
+**Problem.** <what is wrong, and the file and line as they stood at the review>
+
+**Why it matters.** <the rule, behavior or criterion this breaks>
+
+**Acceptance.**
+
+- <a verifiable outcome>
+
+**Verification.** <the command or action that proves the acceptance criteria>
+```
+
+`.claude/commands/fix-review.md`:
+
+```markdown
+---
+description: Implement review follow-up tasks (usage — /fix-review R3 for one, /fix-review for the next open one, /fix-review all to work through a whole severity group)
+argument-hint: "[R-n | all | severity]"
+---
+
+Implement review follow-up work: $ARGUMENTS.
+
+## Selecting the work
+
+Read [docs/REVIEW-TODO.md](../../docs/REVIEW-TODO.md) and interpret `$ARGUMENTS`:
+
+- a task ID such as `R3` — implement that one task;
+- empty — implement the first task whose status is `Open`, preferring `DoD` severity over `Correctness` over `Polish`;
+- `all` — implement every open task in the highest remaining severity group, in table order, one at a time;
+- a severity name such as `Polish` — implement every open task in that group instead of the highest remaining one.
+
+Report the selected IDs before editing anything.
+If a named task is already `Done`, say so and stop rather than redoing it.
+
+## Implementing one task
+
+Repeat these steps for each selected task, finishing one completely before starting the next.
+
+1. Confirm the finding still exists in the current code.
+   The backlog records a review from a point in time; if the problem is gone, mark the task `Done` with a note and move on.
+2. Read the recorded decisions in `docs/PLAN.md` that touch the task before choosing an approach.
+3. Load the relevant skill before writing.
+4. Implement the smallest complete change that satisfies every acceptance criterion.
+   Do not fold in neighboring tasks; a second finding noticed on the way belongs in the backlog, not in this diff.
+5. Run the task's own verification command while editing, then `scripts/verify.sh` before treating it as complete.
+6. Synchronize any decision, assumption, deferred item, architecture contract, configuration contract, or type-ownership record the change touched.
+7. Set the task status to `Done` in the `docs/REVIEW-TODO.md` table.
+
+## Stopping rules for a group run
+
+A group run continues on its own, but stops and reports instead of guessing when:
+
+- a task requires a product decision rather than an implementation: present the options and wait;
+- `scripts/verify.sh` fails and the cause is not obviously part of the current task;
+- the change needed turns out to be materially larger than the acceptance criteria describe, which means the finding was misjudged and should be re-scoped in the backlog first.
+
+Never start a task while the previous one is unverified.
+
+## Finishing
+
+1. Never run `git commit` or `git push`.
+2. Print one ready-to-paste command covering the tasks just completed:
+
+   `git add -A && git commit -m $'<concise imperative subject>\n\n<one sentence per task, each on its own line>'`
+
+   Use a single `-m` with an ANSI-C quoted string so the whole message is visible in the command.
+   Do not use a heredoc and do not write the message to a file.
+3. Do not add `Co-Authored-By` or any AI-attribution footer.
+4. End with which tasks are now `Done`, how each was verified, and the next open task ID so the following run has an obvious starting point.
+```
+
+One severity group is one commit, so a group run stops at the end of its severity.
 
 ## Skill: the decision log
 
@@ -547,7 +770,7 @@ So this skill runs before the code.
 
 ## Codex: the same mechanisms
 
-`AGENTS.md` in the root is the same as `CLAUDE.md` and is built from the same [template](#claudemd).
+Codex reads [`AGENTS.md`](#agentsmd-and-claudemd) directly; Claude Code reads the same file through `CLAUDE.md`.
 
 `.codex/config.toml`:
 
@@ -617,6 +840,7 @@ The syntax of Codex files changes faster than the principles; before copying, ch
 
 A hook nobody has checked can silently let through exactly what it was meant to block.
 A minimal test runs the hook with a prepared input and checks the decision.
+The test also proves that input the hook cannot read is blocked: broken JSON, a missing command, an unclosed quote and an empty command.
 
 `tests/test_guard_bash.py`:
 
@@ -632,9 +856,16 @@ from pathlib import Path
 HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "guard_bash.py"
 
 
+def run_hook(payload: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True)
+
+
 def decision(command: str) -> str:
-    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
-    result = subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True, check=True)
+    result = run_hook(json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
+    if result.returncode == 2:
+        return "deny"
+    if result.returncode != 0:
+        raise AssertionError(f"hook exited {result.returncode}: {result.stderr}")
     if not result.stdout.strip():
         return "allow"
     return json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"]
@@ -665,6 +896,17 @@ class GuardBashTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(decision(command), "allow")
 
+    def test_blocks_input_it_cannot_read(self):
+        cases = [
+            "not json",
+            json.dumps({"tool_name": "Bash", "tool_input": {}}),
+            json.dumps({"tool_name": "Bash", "tool_input": {"command": "git commit -m 'x"}}),
+            json.dumps({"tool_name": "Bash", "tool_input": {"command": ""}}),
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                self.assertEqual(run_hook(payload).returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -674,4 +916,4 @@ if __name__ == "__main__":
 python3 -m unittest tests/test_guard_bash.py
 ```
 
-The third test matters as much as the first two: a hook that blocks `grep "git commit"` gets in the way of work, and it is quickly turned off.
+The allow test matters as much as the block tests: a hook that blocks `grep "git commit"` gets in the way of work, and it is quickly turned off.

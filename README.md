@@ -166,7 +166,7 @@ mobile-team-handbook/
 │   │       └── ab-testing.md
 │   ├── ai/
 │   │   ├── README.md      ← article: Claude Code and Codex, six mechanisms, the work loop, checks
-│   │   └── recipes.md     ← ready-made files: CLAUDE.md, settings.json, hooks, commands, reviewer, Codex
+│   │   └── recipes.md     ← ready-made files: AGENTS.md and CLAUDE.md, settings.json, hooks, commands, reviewer and test writer, Codex
 │   ├── testing/
 │   │   ├── README.md      ← article: tools, mocks, CI, recommendation
 │   │   └── recipes.md     ← ready-made configurations and scripts
@@ -239,7 +239,7 @@ Details are in [ci/README.md](ci/README.md).
 | Shell | bash 3.2 as shipped with macOS; `shellcheck` with no warnings |
 | Python | 3.11+, **standard library only** — no third-party package |
 | GitHub | `gh` CLI for the board scripts and the PR chain |
-| AI agents | Claude Code (CLAUDE.md, hooks, skills, subagents) and Codex CLI (AGENTS.md, rules, agents) |
+| AI agents | Claude Code (AGENTS.md imported by CLAUDE.md, hooks, skills, subagents) and Codex CLI (AGENTS.md, rules, agents) |
 | CI | GitHub Actions on Ubuntu, [one script](ci/run-all.sh) locally and in CI |
 | Languages | English and Ukrainian, with a language switcher in every document and a [glossary of terms](docs/TERMINOLOGY.md) |
 | Dependencies | none |

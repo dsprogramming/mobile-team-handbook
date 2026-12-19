@@ -25,7 +25,7 @@ Ready files to copy are in the [recipes](recipes.md).
 
 | Mechanism | Where it lives (Claude Code) | Who runs it | Context |
 |---|---|---|---|
-| **Rules** | `CLAUDE.md` | Loaded at the start of every session | The main conversation |
+| **Rules** | `AGENTS.md`, imported by `CLAUDE.md` | Loaded at the start of every session | The main conversation |
 | **Skills** | `.claude/skills/<name>/SKILL.md` | The model itself, when the task matches the `description` | The main conversation |
 | **Commands** | `.claude/commands/<name>.md` | A person, as `/name` | The main conversation |
 | **Subagents** | `.claude/agents/<name>.md` | The model delegates a task | **Separate, clean** |
@@ -37,9 +37,12 @@ Rules, skills, commands and subagents are text for the model, and the model may 
 A hook is code that always runs, and a permission is a rule the model cannot get around.
 So an important rule is written down in text (so the model understands why) and in a mechanism (so it holds when the model makes a mistake).
 
-### Rules: `CLAUDE.md`
+### Rules: `AGENTS.md` and `CLAUDE.md`
 
-`CLAUDE.md` is loaded at the start of every session, so it has to be short and practical, not an encyclopaedia.
+`AGENTS.md` is the single contract every agent reads, whatever tool runs it.
+`CLAUDE.md` is the line `@AGENTS.md` and only what is specific to Claude Code, for example its commands, agents and hooks.
+A rule is never copied into both files: copies drift apart, and then nobody knows which one is true.
+Claude Code loads `CLAUDE.md` at the start of every session, so the rules have to be short and practical, not an encyclopaedia.
 
 | What to put in | What to move to `docs/` |
 |---|---|
@@ -71,10 +74,15 @@ A command is a script that only a person starts: `/next-step`, `/verify`, `/stat
 The difference from a skill is fundamental.
 If the project forbids moving on to the next step automatically, then the "do the next step" loop has to be a command: a skill the model starts by itself would break the very rule it serves.
 
-### Subagents: independent reviewers
+### Subagents: reviewers and writers
 
 A subagent works in a separate context and returns only the result to the main conversation.
-Its most useful role is **reviewer**, and two decisions make it useful:
+It has two roles: a **reviewer** reads and returns a verdict, and a **writer** writes tests in its own folders.
+Both are useful for the same reason: the subagent has not seen the conversation in which the code was written.
+
+#### Reviewer
+
+The first role is **reviewer**, and two decisions make it useful:
 
 1. **It has not seen the conversation in which the code was written.**
    The author knows why every line is the way it is and tends to count the intent as the result.
@@ -90,8 +98,23 @@ Four more rules worth giving every reviewer:
 - **Say what was not checked.** A report "everything passed" without a list of checks looks the same as a review in which nothing was done.
 - **Do not repeat expensive runs, read their logs.** But a missing log is a failed item: there is no evidence.
 
-A mobile project has one more practical rule: **do not run `xcodebuild` or a Gradle build while another agent is working**.
-A subagent has its own context, but not its own machine: two parallel runs on one simulator fail, and the failure looks like a bug in the code.
+#### Writer
+
+A test written by the same agent that wrote the code repeats the code's assumptions; a separate writer tests the stated behavior instead.
+A writer agent writes only tests, and four rules keep it useful:
+
+- **It writes only in its own folders**, such as `Tests/` or `tests/e2e/`, and never touches production code.
+- **It runs the tests it wrote** and returns their output; a test that was never run is not written.
+- **It never reviews its own work**; after the writer an independent reviewer runs.
+- **It receives the behavior description**, a behavior number `B-n` or acceptance criteria, not the conversation in which the code was written.
+
+#### Rules for delegation
+
+1. The main agent makes the production edits; reviewers only read.
+2. Writer agents write only in their own folders, and two writers never work on the same files in parallel.
+3. The number of child agents is limited: in Codex by `[agents] max_concurrent_threads_per_session = 3` in `.codex/config.toml` (see the example in the [recipes](recipes.md#codex-the-same-mechanisms)), in Claude Code by a rule in `AGENTS.md`.
+4. The main agent waits for every reviewer and only then reports.
+5. Only one agent at a time runs a build or simulator tests: two parallel runs on one simulator fail, and the failure looks like a bug in the code.
 
 ### Hooks: checks that do not depend on the model
 
@@ -119,6 +142,15 @@ A `Stop` hook receives the `stop_hook_active` field: if the agent has already be
 An attempt counter is even more reliable: after two failed attempts the hook stops blocking and shows the problem to a person.
 Otherwise an agent that cannot fix the violation spins between "finish" and "blocked".
 
+**Fail closed.**
+A guard refuses the action rather than allowing it when it cannot be sure what is about to run:
+
+- the input is broken JSON or has no `command` field;
+- the command cannot be parsed, for example an unclosed quote, a nested `bash -c` or `$(…)`;
+- the file path cannot be determined.
+
+A guard that guesses is a green light that means nothing.
+
 ### Permissions: policy, not convenience
 
 | Level | What to put there | Why |
@@ -134,6 +166,17 @@ Four decisions here are policy:
 - **Bare `xcodebuild` in ask, and the test script in allow.** Then runs go through the script, which fixes the simulator, turns off parallel clones and writes the log to disk: the permission does not only forbid, it also directs the work.
 - **`.claude/settings.local.json` is in `.gitignore`.** The shared policy lives in Git, and a permission one person gave themselves with the "don't ask again" button must not silently become team policy.
 - **`disableBypassPermissionsMode`.** A project can forbid the mode in which the agent runs everything without asking.
+
+#### Two modes of handing a change to Git
+
+| Mode | What the agent does | When |
+|---|---|---|
+| Ordinary | Prints `git add -A && git commit -m …` | A personal project, where the working tree contains only this step's changes |
+| Strict | Stages nothing; prints `git add -- <files>` with the list and the commit command separately | A team or regulated project, and any working tree with unrelated changes |
+
+The strict mode is safer because `git add -A` takes everything into the commit, including a file the agent created by accident or someone else's uncommitted work.
+In the strict mode `git add` moves from `allow` to `ask`, so the person confirms which files are staged.
+The [recipes](recipes.md#the-status-and-commit-message-commands) show both commit-message commands.
 
 Permissions do not catch commands wrapped in a chain or in `bash -c`.
 So the most important prohibitions are duplicated with a `PreToolUse` hook that parses the whole command: [an example in the recipes](recipes.md).
@@ -168,6 +211,14 @@ What remains after the second round goes into the plan or the tech debt table in
 The agent does not remember the previous session.
 The state has to be in files and checked against Git: "the item is ticked, but there is no PR" is a stop, not a guess.
 
+### Review findings as a backlog
+
+A large review produces more findings than one change can answer.
+They go into `docs/REVIEW-TODO.md`, each with a number R-n, a severity, the files it touches and acceptance criteria.
+The backlog lives in Git, not in the memory of a session, so the findings survive the conversation in which they appeared.
+`/fix-review` takes the first open finding, `/fix-review R3` takes a specific one, and `/fix-review all` takes the whole highest-severity group.
+One severity group is one commit.
+
 ## Checks that check themselves
 
 The strongest setups rest not on the AI layer but on ordinary scripts the AI layer calls.
@@ -192,13 +243,30 @@ Two techniques make an architecture guard reliable:
 The same scripts are worth plugging in twice: as a hook for the agent and as a build phase or CI.
 Then the rule works regardless of who wrote the code and with what.
 
+## Documents an agent can work from
+
+An agent starts each session with no memory, so the repository itself has to answer the questions it would otherwise ask a person.
+The minimum set below is enough for it to find the purpose, the next step, the rules and the proof that the work is done.
+
+| Document | What is in it | Example |
+|---|---|---|
+| `README.md` | Purpose, how to run it, results, known limitations, a map of the documentation | RouteReady-web |
+| `docs/README.md` | Index: which document answers which question | RouteReady |
+| `docs/PLAN.md` | Plan with checkboxes, decisions D-n, deliberate shortcuts TD-n | RouteReady |
+| `docs/ARCHITECTURE.md` | Layers, direction of dependencies, invariants | RouteReady |
+| `docs/TESTING.md` | What is checked with what, a behavior-to-test map | RouteReady-web |
+| `docs/DEFINITION-OF-DONE.md` | Checklist for a step and a release | RouteReady |
+| `docs/AI-WORKFLOW.md` | How the agent works: skills, commands, agents, hooks | RouteReady |
+| `docs/DELIVERY.md` | CI, releases, publishing, what to do when it fails | RouteReady-web |
+| `CHANGELOG.md` | The Keep a Changelog format, an `[Unreleased]` section | RouteReady |
+
 ## Claude Code and Codex
 
 The mechanisms are almost the same in both tools; the files and details differ.
 
 | What | Claude Code | Codex CLI |
 |---|---|---|
-| Project rules | `CLAUDE.md` | `AGENTS.md` |
+| Project rules | `AGENTS.md`, imported by `CLAUDE.md` | `AGENTS.md` |
 | Configuration | `.claude/settings.json` | `.codex/config.toml` |
 | Command permissions | `permissions` in `settings.json`: deny, ask, allow | `.codex/rules/*.rules`: allow, prompt, forbidden |
 | Hooks | `hooks` in `settings.json` | `.codex/hooks.json` and scripts |
@@ -221,6 +289,16 @@ It is the same principle as the guard's `--self-test`.
 Hooks and permissions are safety catches, not a complete security system.
 Some actions can slip past a tool's filter, and no hook replaces a sandbox, confirmations and human review.
 
+What each mechanism enforces depends on where it runs:
+
+| Mechanism | Claude Code | Codex | A person without an agent | CI |
+|---|---|---|---|---|
+| `permissions` and Claude hooks | ✅ | ❌ | ❌ | ❌ |
+| `.codex/rules` and Codex hooks | ❌ | ✅ | ❌ | ❌ |
+| Scripts (`verify.sh`, guards) | ✅ | ✅ | ✅ | ✅ |
+
+The shared gate is the scripts and CI; hooks only return an error to the agent earlier.
+
 It is just as worth writing down **what the setup deliberately lacks**, and why:
 
 | What is missing | Why |
@@ -237,12 +315,12 @@ There is no need to start with all six mechanisms.
 1. **Permissions:** `git commit` and destructive commands in deny, viewing in allow.
    Five minutes and the biggest effect.
 2. **Build and test scripts** with a fixed simulator and a log on disk.
-3. **A short `CLAUDE.md`:** stack, commands, prohibitions, a table of documents.
+3. **A short `AGENTS.md`, imported by `CLAUDE.md`:** stack, commands, prohibitions, a table of documents.
 4. **A check of rules on added lines** and a `Stop` hook that runs it.
 5. **A `/verify` command**, then `/next-step` together with a plan with checkboxes.
 6. **A reviewer subagent** with read-only access.
 
-Until the team has agreed on a shared setup, it can be tried locally: `.claude/` and `CLAUDE.md` go into `.gitignore`.
+Until the team has agreed on a shared setup, it can be tried locally: `.claude/`, `AGENTS.md` and `CLAUDE.md` go into `.gitignore`.
 Then the shared documents, commits and PRs mention nothing of this setup and give the ordinary equivalent instead: `xcodebuild …` instead of a script, `gh pr list` instead of a custom command.
 When the team agrees, the setup is committed, and only `settings.local.json` stays personal.
 
@@ -270,12 +348,15 @@ The author's public learning projects in which these mechanisms work in real cod
 | A check without tests of itself | `--self-test` and hook tests |
 | Personal permissions in Git | `settings.local.json` in `.gitignore` |
 | The agent moves on to the next step by itself | A command that ends with a stop |
+| The same agent writes the code and its tests | A writer agent that sees the behavior, not the implementation |
 
 ## Checking the setup
 
 - [ ] The agent cannot commit, push, reset changes or read secrets
 - [ ] The prohibitions work inside command chains too
-- [ ] `CLAUDE.md` or `AGENTS.md` is shorter than a few screens and refers to `docs/`
+- [ ] `AGENTS.md` is shorter than a few screens and refers to `docs/`
+- [ ] Rules live in `AGENTS.md`; `CLAUDE.md` imports it and repeats nothing
+- [ ] Each document in the table exists or the README says why not
 - [ ] There is one command that checks everything: rules, build, tests, warnings
 - [ ] The reviewer has no tools for writing
 - [ ] A `Stop` hook cannot put the session into a loop

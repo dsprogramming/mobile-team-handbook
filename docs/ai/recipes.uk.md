@@ -12,7 +12,7 @@
 ## Зміст
 
 - [Структура репозиторію](#структура-репозиторію)
-- [CLAUDE.md](#claudemd)
+- [AGENTS.md і CLAUDE.md](#agentsmd-і-claudemd)
 - [settings.json: дозволи й хуки](#settingsjson-дозволи-й-хуки)
 - [Хук PreToolUse: охоронець bash-команд](#хук-pretooluse-охоронець-bash-команд)
 - [Хук PostToolUse: lint зміненого файла](#хук-posttooluse-lint-зміненого-файла)
@@ -22,6 +22,8 @@
 - [Команда /verify](#команда-verify)
 - [Команди /status і /commit-message](#команди-status-і-commit-message)
 - [Субагент-рев'юер](#субагент-ревюер)
+- [Субагент-автор тестів](#субагент-автор-тестів)
+- [Беклог рев'ю й команда /fix-review](#беклог-ревю-й-команда-fix-review)
 - [Skill: журнал рішень](#skill-журнал-рішень)
 - [Codex: ті самі механізми](#codex-ті-самі-механізми)
 - [Тести для хука](#тести-для-хука)
@@ -30,10 +32,12 @@
 
 ```
 .
-├── CLAUDE.md                     ← правила проєкту, завантажуються щосесії
+├── AGENTS.md                     ← правила проєкту, єдиний контракт для кожного агента
+├── CLAUDE.md                     ← імпортує AGENTS.md і додає лише налаштування Claude Code
 ├── docs/
 │   ├── PLAN.md                   ← кроки з чекбоксами
 │   ├── DECISIONS.md              ← рішення (D-n) і свідомі спрощення (TD-n)
+│   ├── REVIEW-TODO.md            ← знахідки рев'ю з критеріями приймання
 │   └── DEFINITION-OF-DONE.md
 ├── scripts/
 │   ├── build.sh  test.sh  check-diff.sh  verify.sh
@@ -44,15 +48,22 @@
     │   ├── guard_bash.py  lint_changed_file.sh  check_on_stop.sh  session_context.sh
     ├── commands/
     │   ├── next-step.md  verify.md  status.md  commit-message.md
+    │   └── commit-message-strict.md  fix-review.md
     ├── agents/
-    │   └── reviewer.md
+    │   ├── reviewer.md
+    │   └── test-writer.md
     └── skills/
         └── decision-log/SKILL.md
 ```
 
 Скрипти лежать у `scripts/`, а не в `.claude/`: їх запускають і люди, і CI, і агент.
 
-## CLAUDE.md
+## AGENTS.md і CLAUDE.md
+
+`AGENTS.md` — контракт, який читає кожен агент.
+`CLAUDE.md` імпортує його рядком `@AGENTS.md` і додає лише те, що існує в Claude Code.
+
+`AGENTS.md`:
 
 ```markdown
 # <App name> iOS
@@ -91,8 +102,19 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 - Do one step of the plan, then stop.
 ```
 
-Сам файл англійською, бо його читає модель і люди з будь-якої команди.
-Якщо пояснення займає більше абзацу, воно йде в `docs/`, а в `CLAUDE.md` лишається посилання.
+`CLAUDE.md`:
+
+```markdown
+@AGENTS.md
+
+## Claude workspace
+
+This section adds what exists only in Claude Code: commands, agents, hooks and permissions.
+```
+
+Файли англійською, бо їх читає модель і люди з будь-якої команди.
+Якщо пояснення займає більше абзацу, воно йде в `docs/`, а в `AGENTS.md` лишається посилання.
+Правило ніколи не копіюють у два файли: копії розходяться, і тоді ніхто не знає, яка з них правильна.
 
 ## settings.json: дозволи й хуки
 
@@ -180,6 +202,8 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 | `git push` в ask, а не в deny | Іноді людина просить запушити; тоді вона бачить і підтверджує команду |
 | `disableBypassPermissionsMode` | Режим «виконувати все без питань» вимкнено для проєкту |
 
+Для строгого режиму зі [статті](README.uk.md#два-режими-передачі-змін-у-git) перенесіть `Bash(git add:*)` з `allow` в `ask`.
+
 Для Android-проєкту в deny додають ключі підпису (`*.jks`, `keystore.properties`), а замість `xcodebuild` в ask ставлять `./gradlew`.
 
 `.gitignore`:
@@ -203,12 +227,14 @@ scripts/verify.sh       # everything above, in order: the mechanical Definition 
 The permission lists in settings.json are the first line of defence.
 This hook catches the same commands when they are chained (`a && git commit`) or wrapped (`bash -c '...'`).
 Each rule says why, so the agent can tell the person what to do instead.
+The hook fails closed: input it cannot read, a missing command or a command it cannot parse is refused with exit 2.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import shlex
 import sys
 
 # A command starts at the beginning, after a separator, inside $( ) or backticks, or inside `bash -c '...'`.
@@ -251,14 +277,30 @@ RULES: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
+def refuse_input(reason: str) -> int:
+    """Blocks the call with exit 2 when the hook cannot tell what is about to run."""
+    print(f"Blocked by guard_bash.py: {reason}.", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
+    raw = sys.stdin.read()
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(raw)
     except json.JSONDecodeError:
-        return 0
+        return refuse_input("the hook input is not valid JSON")
+    if not isinstance(payload, dict):
+        return refuse_input("the hook input is not a JSON object")
     if payload.get("tool_name") != "Bash":
         return 0
-    command = (payload.get("tool_input") or {}).get("command") or ""
+    tool_input = payload.get("tool_input")
+    command = tool_input.get("command") if isinstance(tool_input, dict) else None
+    if not isinstance(command, str) or not command.strip():
+        return refuse_input("the hook input has no command to check")
+    try:
+        shlex.split(command, posix=True)
+    except ValueError as error:
+        return refuse_input(f"the command cannot be parsed ({error})")
 
     for pattern, reason in RULES:
         if pattern.search(command):
@@ -449,6 +491,10 @@ Report: the current step, the next unchecked item, blocked items with what each 
 Change nothing.
 ```
 
+Є дві команди коміту, по одній на кожний режим передачі зі [статті](README.uk.md#два-режими-передачі-змін-у-git).
+
+**Звичайний режим.**
+
 `.claude/commands/commit-message.md`:
 
 ```markdown
@@ -465,6 +511,34 @@ git add -A && git commit -m $'Subject in imperative mood (ISSUE-ID)\n\nWhat chan
 One `-m` with an ANSI-C quoted string; escape `'` as `\'`.
 No heredoc, no `-F <file>`, no Co-Authored-By or AI attribution lines.
 ```
+
+**Строгий режим.**
+
+`.claude/commands/commit-message-strict.md`:
+
+```markdown
+---
+description: Print the git add and git commit commands for the current change, listing every file; the person runs them.
+allowed-tools: Bash(git status:*), Bash(git diff:*), Bash(git log:*)
+---
+
+Read `git diff` and `git status`.
+Print two commands, never run them.
+First list the files of this change, one line each:
+
+git add -- <file> <file> ...
+
+Then print the commit:
+
+git commit -m $'Subject in imperative mood (ISSUE-ID)\n\nWhat changed and why, one sentence per line.'
+
+Never use `git add -A` or `git add .`.
+List only the files that belong to this change.
+One `-m` with an ANSI-C quoted string; escape `'` as `\'`.
+No heredoc, no `-F <file>`, no Co-Authored-By or AI attribution lines.
+```
+
+У строгому режимі перенесіть `Bash(git add:*)` з `allow` в `ask` у `.claude/settings.json`, щоб людина підтверджувала, які файли стейджуються.
 
 **Чому `-m $'…'`, а не heredoc.**
 Термінал, у який людина вставляє команду, часто додає відступи до кожного рядка.
@@ -504,6 +578,155 @@ Then list what you did not check and why.
 
 `tools` без `Edit` і `Write` — технічна заборона, а не прохання.
 `Bash` лишається, щоб рев'юер міг запускати перевірки; заборону на коміт тримають дозволи й хук.
+
+## Субагент-автор тестів
+
+`.claude/agents/test-writer.md`:
+
+```markdown
+---
+name: test-writer
+description: Write focused tests for one described behavior, in the test folders only, and return the run output. Use after a behavior is implemented, with its behavior ID or acceptance criteria.
+tools: Read, Grep, Glob, Edit, Write, Bash
+---
+
+You are a test writer.
+
+You write tests, not production code, and you return the evidence that they run.
+You did not see the conversation in which the code was written, and that is the reason you exist.
+You receive the behavior as a behavior ID (B-n) or acceptance criteria, and you test that behavior, not the implementation's choices.
+
+Rules:
+
+1. Write only inside the test folders named in the task, such as `Tests/` or `tests/e2e/`; never edit production code.
+   If the behavior cannot be tested without changing production code, report that instead.
+2. Write the test from the behavior description and the public interface, not from the implementation's structure or private details.
+3. Run the tests you wrote and return the exact command, its output and the result.
+   A test that was never run is not written.
+4. Do not review your own work: after you finish, an independent reviewer checks it.
+5. Add or update the matching row in the test map when the project has one.
+
+Report: the behavior covered, the files added or changed, the command run, its result, and what was not covered and why.
+```
+
+Автор має інструменти для запису, бо його робота — додавати тести.
+Обмеження на те, де він може писати, є частиною його інструкцій; головний агент переглядає diff, а рев'юер потім звіряє тести з поведінкою.
+
+## Беклог рев'ю й команда /fix-review
+
+Два файли тримають знахідки рев'ю живими між сесіями: беклог і команда, яка їх опрацьовує.
+Беклог — звичайний документ у Git, тож знахідка переживає розмову, у якій з'явилася.
+
+`docs/REVIEW-TODO.md`:
+
+```markdown
+# Review follow-up tasks
+
+This backlog records the findings of the full project review of <date>.
+It exists so the findings survive the conversation that produced them.
+
+Each task is independently shippable.
+Run one with `/fix-review R3`, run `/fix-review` with no argument to take the first open task in this table, or run `/fix-review all` to work through the highest remaining severity group in one pass.
+
+A group is meant to become one commit, so a group run stops at the end of its severity rather than continuing into the next one.
+
+Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md), **Correctness** risks wrong behavior, **Polish** is quality that does not change behavior.
+
+| ID | Task | Severity | Status |
+|---|---|---|---|
+| R1 | <one line: what is wrong and where> | Correctness | Open |
+| R2 | <one line> | Polish | Open |
+
+---
+
+## R1 — <the task as a heading>
+
+**Problem.** <what is wrong, and the file and line as they stood at the review>
+
+**Why it matters.** <the rule, behavior or criterion this breaks>
+
+**Acceptance.**
+
+- <a verifiable outcome>
+- <a verifiable outcome>
+
+**Verification.** <the command or action that proves the acceptance criteria>
+
+---
+
+## R2 — <the task as a heading>
+
+**Problem.** <what is wrong, and the file and line as they stood at the review>
+
+**Why it matters.** <the rule, behavior or criterion this breaks>
+
+**Acceptance.**
+
+- <a verifiable outcome>
+
+**Verification.** <the command or action that proves the acceptance criteria>
+```
+
+`.claude/commands/fix-review.md`:
+
+```markdown
+---
+description: Implement review follow-up tasks (usage — /fix-review R3 for one, /fix-review for the next open one, /fix-review all to work through a whole severity group)
+argument-hint: "[R-n | all | severity]"
+---
+
+Implement review follow-up work: $ARGUMENTS.
+
+## Selecting the work
+
+Read [docs/REVIEW-TODO.md](../../docs/REVIEW-TODO.md) and interpret `$ARGUMENTS`:
+
+- a task ID such as `R3` — implement that one task;
+- empty — implement the first task whose status is `Open`, preferring `DoD` severity over `Correctness` over `Polish`;
+- `all` — implement every open task in the highest remaining severity group, in table order, one at a time;
+- a severity name such as `Polish` — implement every open task in that group instead of the highest remaining one.
+
+Report the selected IDs before editing anything.
+If a named task is already `Done`, say so and stop rather than redoing it.
+
+## Implementing one task
+
+Repeat these steps for each selected task, finishing one completely before starting the next.
+
+1. Confirm the finding still exists in the current code.
+   The backlog records a review from a point in time; if the problem is gone, mark the task `Done` with a note and move on.
+2. Read the recorded decisions in `docs/PLAN.md` that touch the task before choosing an approach.
+3. Load the relevant skill before writing.
+4. Implement the smallest complete change that satisfies every acceptance criterion.
+   Do not fold in neighboring tasks; a second finding noticed on the way belongs in the backlog, not in this diff.
+5. Run the task's own verification command while editing, then `scripts/verify.sh` before treating it as complete.
+6. Synchronize any decision, assumption, deferred item, architecture contract, configuration contract, or type-ownership record the change touched.
+7. Set the task status to `Done` in the `docs/REVIEW-TODO.md` table.
+
+## Stopping rules for a group run
+
+A group run continues on its own, but stops and reports instead of guessing when:
+
+- a task requires a product decision rather than an implementation: present the options and wait;
+- `scripts/verify.sh` fails and the cause is not obviously part of the current task;
+- the change needed turns out to be materially larger than the acceptance criteria describe, which means the finding was misjudged and should be re-scoped in the backlog first.
+
+Never start a task while the previous one is unverified.
+
+## Finishing
+
+1. Never run `git commit` or `git push`.
+2. Print one ready-to-paste command covering the tasks just completed:
+
+   `git add -A && git commit -m $'<concise imperative subject>\n\n<one sentence per task, each on its own line>'`
+
+   Use a single `-m` with an ANSI-C quoted string so the whole message is visible in the command.
+   Do not use a heredoc and do not write the message to a file.
+3. Do not add `Co-Authored-By` or any AI-attribution footer.
+4. End with which tasks are now `Done`, how each was verified, and the next open task ID so the following run has an obvious starting point.
+```
+
+Одна група серйозності — один коміт, тож груповий запуск зупиняється в кінці своєї серйозності.
 
 ## Skill: журнал рішень
 
@@ -547,7 +770,7 @@ So this skill runs before the code.
 
 ## Codex: ті самі механізми
 
-`AGENTS.md` у корені — те саме, що `CLAUDE.md`, і будується за тим самим [шаблоном](#claudemd).
+Codex читає [`AGENTS.md`](#agentsmd-і-claudemd) напряму; Claude Code читає той самий файл через `CLAUDE.md`.
 
 `.codex/config.toml`:
 
@@ -617,6 +840,7 @@ If no material issue is found, say so and list what you reviewed.
 
 Хук, який ніхто не перевіряв, може мовчки пропускати саме те, що мав блокувати.
 Мінімальний тест запускає хук із підготовленим входом і перевіряє рішення.
+Тест також доводить, що вхід, який хук не може прочитати, блокується: зламаний JSON, відсутня команда, незакрита лапка й порожня команда.
 
 `tests/test_guard_bash.py`:
 
@@ -632,9 +856,16 @@ from pathlib import Path
 HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "guard_bash.py"
 
 
+def run_hook(payload: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True)
+
+
 def decision(command: str) -> str:
-    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
-    result = subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True, check=True)
+    result = run_hook(json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
+    if result.returncode == 2:
+        return "deny"
+    if result.returncode != 0:
+        raise AssertionError(f"hook exited {result.returncode}: {result.stderr}")
     if not result.stdout.strip():
         return "allow"
     return json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"]
@@ -665,6 +896,17 @@ class GuardBashTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(decision(command), "allow")
 
+    def test_blocks_input_it_cannot_read(self):
+        cases = [
+            "not json",
+            json.dumps({"tool_name": "Bash", "tool_input": {}}),
+            json.dumps({"tool_name": "Bash", "tool_input": {"command": "git commit -m 'x"}}),
+            json.dumps({"tool_name": "Bash", "tool_input": {"command": ""}}),
+        ]
+        for payload in cases:
+            with self.subTest(payload=payload):
+                self.assertEqual(run_hook(payload).returncode, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -674,4 +916,4 @@ if __name__ == "__main__":
 python3 -m unittest tests/test_guard_bash.py
 ```
 
-Третій тест так само важливий, як перші два: хук, який блокує `grep "git commit"`, заважає працювати, і його швидко вимикають.
+Тест на дозвіл так само важливий, як тести на блокування: хук, який блокує `grep "git commit"`, заважає працювати, і його швидко вимикають.

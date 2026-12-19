@@ -166,7 +166,7 @@ mobile-team-handbook/
 │   │       └── ab-testing.md
 │   ├── ai/
 │   │   ├── README.md      ← стаття: Claude Code і Codex, шість механізмів, робочий цикл, перевірки
-│   │   └── recipes.md     ← готові файли: CLAUDE.md, settings.json, хуки, команди, рев'юер, Codex
+│   │   └── recipes.md     ← готові файли: AGENTS.md і CLAUDE.md, settings.json, хуки, команди, рев'юер і автор тестів, Codex
 │   ├── testing/
 │   │   ├── README.md      ← стаття: інструменти, моки, CI, рекомендація
 │   │   └── recipes.md     ← готові конфігурації та скрипти
@@ -239,7 +239,7 @@ mobile-team-handbook/
 | Shell | bash 3.2, який є в macOS; `shellcheck` без попереджень |
 | Python | 3.11+, **лише стандартна бібліотека** — жодного стороннього пакета |
 | GitHub | `gh` CLI для скриптів борди й ланцюжка PR |
-| AI-агенти | Claude Code (CLAUDE.md, хуки, навички, субагенти) і Codex CLI (AGENTS.md, правила, агенти) |
+| AI-агенти | Claude Code (AGENTS.md, який імпортує CLAUDE.md, хуки, навички, субагенти) і Codex CLI (AGENTS.md, правила, агенти) |
 | CI | GitHub Actions на Ubuntu, [один скрипт](ci/run-all.sh) локально і в CI |
 | Мови | Англійська й українська, з перемикачем мови в кожному документі й [словником термінів](docs/TERMINOLOGY.md) |
 | Залежності | немає |
