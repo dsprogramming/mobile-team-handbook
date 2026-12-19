@@ -62,6 +62,8 @@ gh api repos/actions/checkout/commits/v7 --jq .sha
 ## Dependabot keeps the pins fresh
 
 Dependabot watches `github-actions` and the project's package manager and opens a pull request weekly.
+Dependabot opens a pull request for a pinned action when the same line carries its version comment.
+It does not create Dependabot alerts for actions pinned to a SHA, so version updates keep those pins current.
 
 **Check.** `.github/dependabot.yml` exists, and Dependabot pull requests appear for actions and dependencies.
 
@@ -93,3 +95,54 @@ The team accepts the remaining risks explicitly and names an owner and a date to
 The template is [threat-model.md](../templates/threat-model.md).
 
 **Check.** Each public repository has a threat model that names its assets, attackers, attack paths and controls, and every accepted risk has an owner.
+
+## Applying the settings
+
+Not every repository needs the full set at once.
+A solo documentation repository gains most from the cheap controls first: `SECURITY.md`, private vulnerability reporting, actions pinned to SHA and Dependabot.
+A ruleset with pull requests and signed commits matters when the repository becomes evidence of readiness, receives outside contributions or has several maintainers.
+
+The commands below assume the GitHub CLI is signed in as an administrator; replace `<owner>` and `<repo>` with the repository.
+Run one command at a time and check the result before the next.
+
+```bash
+# Dependabot alerts: warn about known vulnerabilities in dependencies.
+gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts
+
+# Dependabot security updates: open pull requests that fix those vulnerabilities.
+gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
+
+# Check the security updates setting; expect "enabled".
+gh api repos/<owner>/<repo> --jq '.security_and_analysis.dependabot_security_updates.status'
+
+# Private vulnerability reporting: a researcher can report without a public issue.
+gh api -X PUT repos/<owner>/<repo>/private-vulnerability-reporting
+
+# Check private vulnerability reporting; expect true.
+gh api repos/<owner>/<repo>/private-vulnerability-reporting --jq .enabled
+
+# Check the ruleset after creating it in Settings -> Rules -> Rulesets -> New branch ruleset.
+gh api repos/<owner>/<repo>/rulesets --jq '.[] | "\(.name) \(.enforcement)"'
+
+# Sign commits and tags with an SSH key, once per machine.
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+
+# After adding the public key to GitHub as a Signing Key, check a new commit; expect G.
+git log -1 --format='%G? %GS'
+```
+
+The `.github/dependabot.yml` file handles scheduled version updates; the commands above handle alerts and security updates.
+
+The ruleset in the browser uses these fields:
+
+- name `main`, enforcement Active, an empty bypass list and the default branch as the target;
+- Restrict deletions, Block force pushes, Require linear history and Require signed commits;
+- Require a pull request before merging, with 0 required approvals;
+- Require status checks to pass with the CI job name, and Require branches to be up to date.
+
+In this repository the job is named `Links, scripts and recipes` in [checks.yml](../../.github/workflows/checks.yml).
+Copy [pull_request_template.md](../templates/pull_request_template.md) to `.github/pull_request_template.md` so every pull request has the AI assistance section.
+The fields are described in more detail in [The main branch is protected by a ruleset](#the-main-branch-is-protected-by-a-ruleset).

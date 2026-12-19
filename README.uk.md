@@ -141,9 +141,12 @@
 
 ```
 mobile-team-handbook/
+├── AGENTS.md              ← правила для кожного агента
+├── CLAUDE.md              ← імпортує AGENTS.md
 ├── README.md              ← англійською; кожен документ має українську пару foo.uk.md поруч
 ├── README.uk.md
 ├── LICENSE                ← коротко: яка ліцензія для яких файлів
+├── SECURITY.md            ← як повідомити про вразливість
 ├── docs/                  ← документи: процес, вимоги й аналітика, AI, тести, шаблони
 │   ├── TERMINOLOGY.md     ← правила перекладу і словник термінів англійською та українською
 │   ├── ROADMAP.md         ← розділи, заплановані далі
@@ -214,7 +217,10 @@ mobile-team-handbook/
 │   ├── check_recipes.py
 │   ├── check_sentences.py
 │   └── check_translations.py
-└── .github/workflows/checks.yml
+└── .github/
+    ├── workflows/checks.yml
+    ├── dependabot.yml
+    └── pull_request_template.md
 ```
 
 Заплановані розділи — у [дорожній карті](docs/ROADMAP.uk.md).

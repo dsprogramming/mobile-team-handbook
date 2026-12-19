@@ -141,9 +141,12 @@ The author's public projects, where the approaches from the handbook work in rea
 
 ```
 mobile-team-handbook/
+├── AGENTS.md              ← rules for every coding agent
+├── CLAUDE.md              ← imports AGENTS.md
 ├── README.md              ← in English; every document has a Ukrainian pair foo.uk.md next to it
 ├── README.uk.md
 ├── LICENSE                ← which license covers which files, in short
+├── SECURITY.md            ← how to report a vulnerability
 ├── docs/                  ← documents: process, requirements and analytics, AI, tests, templates
 │   ├── TERMINOLOGY.md     ← translation rules and a glossary of terms in English and Ukrainian
 │   ├── ROADMAP.md         ← chapters planned next
@@ -214,7 +217,10 @@ mobile-team-handbook/
 │   ├── check_recipes.py
 │   ├── check_sentences.py
 │   └── check_translations.py
-└── .github/workflows/checks.yml
+└── .github/
+    ├── workflows/checks.yml
+    ├── dependabot.yml
+    └── pull_request_template.md
 ```
 
 Planned chapters are listed in the [roadmap](docs/ROADMAP.md).

@@ -9,7 +9,7 @@
 Цей документ описує налаштування репозиторію й звички рев'ю, які тримають зміни переглянутими, відстежуваними й достовірними, з AI-агентом або без нього.
 Кожен розділ закінчується перевіркою, яку людина може виконати.
 
-## Гілка `main` під ruleset
+## Гілка main під ruleset
 
 Мінімальний захист — це ruleset на `main`.
 Він забороняє видалення гілки й force push, тримає історію лінійною, пропускає зміни лише через pull request, вимагає пройдених перевірок CI і підписаних комітів.
@@ -62,6 +62,8 @@ gh api repos/actions/checkout/commits/v7 --jq .sha
 ## Dependabot тримає закріплення свіжими
 
 Dependabot стежить за `github-actions` і менеджером пакетів проєкту та щотижня відкриває pull request.
+Dependabot відкриває pull request для закріпленої дії, коли в тому самому рядку є коментар із версією.
+Він не створює Dependabot alerts для дій, закріплених на SHA, тож оновлення версій тримають ці закріплення свіжими.
 
 **Перевірка.** `.github/dependabot.yml` існує, а pull request-и Dependabot з'являються для actions і залежностей.
 
@@ -93,3 +95,54 @@ Ruleset вимагає перевірку за іменем, тож ім'я job 
 Шаблон — [threat-model.md](../templates/threat-model.md).
 
 **Перевірка.** Кожен публічний репозиторій має модель загроз, яка називає активи, тих, хто атакує, шляхи атаки й засоби захисту, а кожен прийнятий ризик має власника.
+
+## Застосування налаштувань
+
+Не кожному репозиторію потрібен одразу весь набір.
+Репозиторій-документація з одним супровідником найбільше виграє від дешевих засобів: `SECURITY.md`, приватного повідомлення про вразливості, actions, закріплених на SHA, і Dependabot.
+Ruleset із pull request і підписаними комітами має сенс, коли репозиторій стає доказом готовності, отримує зовнішні внески або має кількох супровідників.
+
+Команди нижче припускають, що GitHub CLI залогінений як адміністратор; замініть `<owner>` і `<repo>` на власника й назву репозиторію.
+Запускайте по одній команді й перевіряйте результат перед наступною.
+
+```bash
+# Dependabot alerts: warn about known vulnerabilities in dependencies.
+gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts
+
+# Dependabot security updates: open pull requests that fix those vulnerabilities.
+gh api -X PUT repos/<owner>/<repo>/automated-security-fixes
+
+# Check the security updates setting; expect "enabled".
+gh api repos/<owner>/<repo> --jq '.security_and_analysis.dependabot_security_updates.status'
+
+# Private vulnerability reporting: a researcher can report without a public issue.
+gh api -X PUT repos/<owner>/<repo>/private-vulnerability-reporting
+
+# Check private vulnerability reporting; expect true.
+gh api repos/<owner>/<repo>/private-vulnerability-reporting --jq .enabled
+
+# Check the ruleset after creating it in Settings -> Rules -> Rulesets -> New branch ruleset.
+gh api repos/<owner>/<repo>/rulesets --jq '.[] | "\(.name) \(.enforcement)"'
+
+# Sign commits and tags with an SSH key, once per machine.
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+
+# After adding the public key to GitHub as a Signing Key, check a new commit; expect G.
+git log -1 --format='%G? %GS'
+```
+
+Файл `.github/dependabot.yml` відповідає за планові оновлення версій; команди вище — за попередження й оновлення безпеки.
+
+Ruleset у браузері має такі поля:
+
+- ім'я `main`, enforcement Active, порожній bypass list і гілка за замовчуванням як ціль;
+- Restrict deletions, Block force pushes, Require linear history і Require signed commits;
+- Require a pull request before merging з 0 обов'язкових схвалень;
+- Require status checks to pass з ім'ям job із CI, а також Require branches to be up to date.
+
+У цьому репозиторії job називається `Links, scripts and recipes` у [checks.yml](../../.github/workflows/checks.yml).
+Скопіюйте [pull_request_template.md](../templates/pull_request_template.md) у `.github/pull_request_template.md`, щоб кожен pull request мав розділ AI assistance.
+Поля докладніше описано в розділі [Гілка main під ruleset](#гілка-main-під-ruleset).

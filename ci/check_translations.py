@@ -22,8 +22,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# English-only files: they are copied into other repositories or read by scripts, so they have no Ukrainian pair.
+# English-only files: they are copied into other repositories or read by scripts and agents, so they have no Ukrainian pair.
 SINGLE_LANGUAGE = {
+    ".github/pull_request_template.md",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "SECURITY.md",
     "docs/TERMINOLOGY.md",
     "docs/templates/bug-report.md",
     "docs/templates/pull_request_template.md",
