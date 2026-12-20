@@ -10,7 +10,6 @@ Each one continues chapters that already exist; when a chapter is published, it 
 | **Releases and delivery** | CI/CD from a merged PR to the stores: building and signing, fastlane, TestFlight and Google Play internal testing, version numbers, phased rollout, hotfixes and a release checklist | [Definition of Done per team](process/board-and-workflow.md#4-definition-of-done-per-team), [CI for tests](testing/README.md#7-ci) |
 | **Monitoring in production** | Crash reporting, alerts, what to do when crash-free sessions drop, and how a crash becomes a bug report | [Metrics](analysis/analytics/metrics.md), [bug reports](process/qa-bug-reports.md) |
 | **Code review** | What a reviewer checks, pull request size, response time and how to disagree in a review | [Stacked pull requests](process/stacked-prs.md) |
-| **Onboarding a developer** | A checklist for the first day and the first week: access, environment, the first task | [AI-assisted development](ai/README.md), [iOS scripts](../tools/ios/README.md) |
 | **Planning and estimation** | Iteration planning, estimates, team capacity and what to do when the plan slips | [Rituals](process/board-and-workflow.md#2-rituals) |
 | **Repository security for a solo maintainer** | Which settings protect a one-person repository, which can wait for a team, and a command checklist with what each command does | [Repository security](process/repository-security.md#applying-the-settings) |
 

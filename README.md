@@ -103,6 +103,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 📊 Product analytics | [Funnels, cohorts and the dashboard after the release](docs/analysis/analytics/funnels-and-dashboards.md) | Analysts, PO, team leads |
 | 📊 Product analytics | [A/B tests in a mobile app](docs/analysis/analytics/ab-testing.md) | Analysts, PO, developers |
 | 🗂️ Process | [Running boards for several teams: the full process](docs/process/board-and-workflow.md) | Developers, team leads, QA |
+| 🗂️ Process | [Onboarding: from an empty computer to the first task, with git, gh, an AI assistant and the handbook scripts](docs/process/onboarding.md) | Every new team member: developers, QA, designers, team leads |
 | 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
 | 🗂️ Process | [Repository security and the review process: rulesets, pull requests, signed commits, pinned actions and a threat model](docs/process/repository-security.md) | Team leads, developers, whoever sets up a repository |
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
@@ -114,6 +115,7 @@ You can trace it from the epic on the board through the requirements, the API co
 
 ## 🚦 Where to start
 
+- **Everyone new to the team:** [onboarding.md](docs/process/onboarding.md) — tools, access to GitHub, the repositories, an AI assistant and the first safe run of a script.
 - **Developer:** [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md) and the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](docs/process/board-and-workflow.md).
 - **Analyst or PO:** the overview [analysis/README.md](docs/analysis/README.md), then [the specification](docs/analysis/requirements/feature-spec.md), [User Story and Use Case](docs/analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](docs/process/board-and-workflow.md).
@@ -153,6 +155,7 @@ mobile-team-handbook/
 │   ├── process/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
+│   │   ├── onboarding.md       ← the first day: tools, GitHub access, repositories, an AI assistant
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
 │   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
 │   │   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
