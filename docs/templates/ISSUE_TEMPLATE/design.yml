@@ -1,0 +1,53 @@
+name: Design
+description: Mockups for a feature or a design-system change; lives in the design team's repository.
+title: "[Design] "
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: The parent epic, for example "Part of org/product#12", or "none" for a design task without an epic.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Every screen and state to draw.
+      placeholder: |
+        - Promo code field: empty, entered, applied
+        - Three error texts
+    validations:
+      required: true
+
+  - type: input
+    id: platforms
+    attributes:
+      label: Platforms
+      description: Who implements it.
+      placeholder: iOS, Android, Web
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: The criteria the mockups must show, copied from the epic, or written here for a task without an epic.
+      placeholder: |
+        - [ ] …
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What is not drawn, so that nobody waits for it.
+
+  - type: input
+    id: figma
+    attributes:
+      label: Figma
+      description: Link to the frames, not to the whole file; required from In Review on, also in the board's Figma field.

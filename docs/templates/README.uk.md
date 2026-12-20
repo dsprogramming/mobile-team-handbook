@@ -10,6 +10,7 @@
 | [ISSUE_TEMPLATE/bug.yml](ISSUE_TEMPLATE/bug.yml) | `.github/ISSUE_TEMPLATE/bug.yml` | Форма бага: білд, середовище, пристрій, передумови, кроки, очікувано / фактично, відтворюваність, останній робочий білд, скриншот, логи, серйозність |
 | [bug-report.md](bug-report.md) | Нікуди: QA копіює його для кожного тестового прогону | Шаблон файлу, з якого [create_issues.py](../../tools/board/create_issues.py) заводить багато багів однією командою; поля ті самі, що в `bug.yml` |
 | [ISSUE_TEMPLATE/feature.yml](ISSUE_TEMPLATE/feature.yml) | `.github/ISSUE_TEMPLATE/feature.yml` | Форма фічі: що і навіщо, критерії приймання, дизайн, залежність від бекенду, epic |
+| [ISSUE_TEMPLATE/design.yml](ISSUE_TEMPLATE/design.yml) | `.github/ISSUE_TEMPLATE/design.yml` у репозиторії дизайн-команди | Форма дизайн-задачі: epic, обсяг, платформи, критерії приймання, поза обсягом, Figma |
 | [ISSUE_TEMPLATE/config.yml](ISSUE_TEMPLATE/config.yml) | `.github/ISSUE_TEMPLATE/config.yml` | Посилання на репозиторії інших команд у меню New issue; замініть `<org>` і назви репозиторіїв |
 | [pull_request_template.md](pull_request_template.md) | `.github/pull_request_template.md` | `Closes #` першим рядком, розділ «How to test» для QA, розділ про допомогу AI, чекліст |
 | [threat-model.md](threat-model.md) | Поруч із документацією архітектури кожного публічного репозиторію | Одна сторінка для всього, що відкрите в інтернет: активи, хто атакує, шляхи атаки, засоби захисту й прийняті ризики |

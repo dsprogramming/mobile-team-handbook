@@ -402,6 +402,10 @@ Its text answers five questions.
 
 When the issue moves to In Review, the `Figma` field holds a link to the frames, not to the whole file.
 
+The same sections make the issue form [design.yml](../templates/ISSUE_TEMPLATE/design.yml), which goes into the design repository's `.github/ISSUE_TEMPLATE/`.
+It lets a designer file a task in the browser, and a task without an epic, such as a design-system change, gets `none` in the Epic field.
+Many such tasks are filed from one file with `form: design` by [create_issues.py](../../tools/board/README.md#create-issues-from-a-file), which checks the required fields against the form.
+
 ### 5. Definition of Ready and Done for design
 
 **Ready** when:
