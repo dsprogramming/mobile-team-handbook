@@ -129,6 +129,24 @@ tools/git/chain.py --merge-plan
 
 Якщо червона й верхівка, злиття не починайте.
 
+### Злити лише схвалену частину
+
+Відкрито десять PR, нижні п'ять схвалені, а верхні п'ять мають почекати.
+Нижні п'ять можна злити, бо PR ніколи не залежить від тих, що над ним.
+Навпаки не можна: кожен PR містить усе, що під ним, тож несхвалений PR затримує і схвалені над ним.
+
+`chain.py` позначає кожен PR як `[approved]` або `[changes requested]` і називає схвалений низ ланцюжка.
+План лише для цієї частини:
+
+```bash
+tools/git/chain.py --merge-plan --up-to 14
+```
+
+- Перевіряйте останній PR частини, тут #14, а не верхівку: саме таким стане `main`.
+- Після останнього злиття план переводить на `main` і наступний PR; без цього його пізніше злили б у стару гілку.
+- PR вище лишаються відкритими й далі стоять один на одному, і нікому не треба їх перебазовувати.
+- Тут теж зливайте через merge commit: [squash](#squash-злиття) зламав би кожен PR, який лишається відкритим.
+
 ### Squash-злиття
 
 Squash робить з усіх комітів #12 один новий коміт у `main`.
@@ -151,14 +169,13 @@ Squash робить з усіх комітів #12 один новий комі�
 - Задача з ланцюжка йде в тест, коли її PR злито в `main` **і** є збірка для тестувальників, як і будь-яка інша: див. [статуси](board-and-workflow.uk.md#2-колонки-статуси).
 - Якщо тестувальник перевіряє функцію на збірці з верхівки, це пишуть у задачі, щоб «перевірено» не сплутали з «злито».
 
-Статус на борді можна змінити з командного рядка:
+Статус на борді можна змінити з командного рядка, за номером або за адресою:
 
 ```bash
-gh project item-list <номер борди> --owner <org> --format json --jq '.items[] | select(.content.number == 14) | .id'
-gh project item-edit --project-id <id борди> --id <id картки> --field-id <id поля Status> --single-select-option-id <id статусу>
+tools/board/set_status.py "In Review" 14 15
 ```
 
-Ідентифікатори борди, поля і статусів показують `gh project view` і `gh project field-list`; [скрипти для борди](../../tools/board/README.uk.md) отримують їх самі.
+Скрипт сам читає статуси з борди: див. [Перевести картки в інший статус](../../tools/board/README.uk.md#перевести-картки-в-інший-статус).
 
 ## Ланцюжок і AI-агент
 
@@ -192,6 +209,7 @@ tools/git/chain.py --repo <owner>/<name>  # іншого
 tools/git/chain.py --trunk develop        # якщо ланцюжок іде від develop
 tools/git/chain.py --tip                  # лише назва верхівки, для хуків і скриптів
 tools/git/chain.py --merge-plan           # команди, які зливають ланцюжок, по порядку
+tools/git/chain.py --merge-plan --up-to 14  # лише низ ланцюжка до #14
 tools/git/chain.py --self-test            # перевірка логіки на вбудованих прикладах
 ```
 
@@ -199,7 +217,7 @@ tools/git/chain.py --self-test            # перевірка логіки на
 
 ```
 main
-└─ #12 feature/12-promo-field  Show the promo field
+└─ #12 feature/12-promo-field [approved]  Show the promo field
    └─ #14 feature/14-promo-validate  Validate the code on the server
       └─ #15 feature/15-promo-events [draft]  Track promo events
 
@@ -209,6 +227,7 @@ Tip: feature/15-promo-events (#15). New work starts from it, and its PR targets 
   gh pr create --base feature/15-promo-events
 
 Merge order, bottom first: #12 → #14 → #15
+Approved from the bottom: #12. The plan for them: --merge-plan --up-to 12
 ```
 
 Скрипт лише читає з GitHub.

@@ -90,6 +90,15 @@ python3 handbook.py init --modules git,ci --dry-run
 The command takes the repository and the main branch from `origin` and shows every file it would add.
 Nothing is written yet.
 
+What is filled in by itself and what is not:
+
+| What | Where it comes from |
+|---|---|
+| Repository | `origin`; a new project without it first needs a repository on GitHub, or `--repo <owner>/<name>` |
+| Main branch | `origin` of a cloned project, otherwise `main`; another one is given with `--trunk` |
+| Your name and access | Not written anywhere: the scripts work as the person signed in with `gh auth login`, and being signed in to Git is not enough |
+| Board | Not guessed: give its number with `--board` if you take the `board` module |
+
 **Step 3. Connect.**
 The same command without `--dry-run` shows the plan again and asks before writing:
 
@@ -167,8 +176,10 @@ A team member runs these from the project's folder and does not need a clone of 
 |---|---|
 | Where to start a new branch | `python3 scripts/handbook/git/chain.py` |
 | In what order to merge the chain | `python3 scripts/handbook/git/chain.py --merge-plan` |
+| Merge only the lower, approved part | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
 | Which tests failed | `python3 scripts/handbook/ci/junit_failures.py "ci-reports/$run_id"` |
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
+| Move a task or a PR to another status | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |
 | Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
 | Check an Android project before a PR | `scripts/handbook/android/verify.sh` |
@@ -284,6 +295,7 @@ The scripts change nothing outside these files, so nothing else is left.
 | `gh is not installed` | Install it from https://cli.github.com and run `gh auth login` |
 | `The project has …, which is newer than …` | Your clone of the handbook is old, or the newer version was not released: update the clone, or go back on purpose with `--release` |
 | `This is not a Git repository` | The command was run from the wrong folder: go to the project's folder |
+| `The project has no origin remote yet` | Create the repository on GitHub and connect it, or pass `--repo <owner>/<name>` |
 | `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci`, `ios` or `android`, or give the GitHub repository with `--repo` |
 | `handbook.toml already exists` | The project is already connected: use `update` |
 | `handbook.toml: line …` | A typo in the settings: text goes in double quotes, a list on one line |

@@ -7,7 +7,7 @@
 #   . "$(dirname "$0")/common.sh"
 #
 # The config is a plain shell file, android-tools.config in the repository root by default.
-# ANDROID_TOOLS_CONFIG points to another file.
+# ANDROID_TOOLS_CONFIG points to another file; every variable except the lists can also be set in the environment for one run.
 # Written for the bash 3.2 that ships with macOS, so it uses no associative arrays or mapfile.
 
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,7 +16,12 @@ if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
     ROOT="$(pwd)"
 fi
 
-# Lists, so that a value may contain spaces; the config fills them in.
+# A value given for one run wins over the config, so it is remembered before the config is read.
+one_run=()
+for name in ${!ANDROID_@}; do one_run+=("$name=${!name}"); done
+
+# Lists, so that a value may contain spaces; only the config fills them in, because the environment cannot hold a list.
+unset ANDROID_CHECKS ANDROID_DEBUG_ONLY ANDROID_MAESTRO_FILES
 ANDROID_CHECKS=()
 ANDROID_DEBUG_ONLY=()
 ANDROID_MAESTRO_FILES=()
@@ -26,6 +31,13 @@ if [[ -f "$ANDROID_TOOLS_CONFIG" ]]; then
     # shellcheck source=/dev/null
     . "$ANDROID_TOOLS_CONFIG" || { echo "Cannot read $ANDROID_TOOLS_CONFIG." >&2; exit 1; }
 fi
+for pair in ${one_run[@]+"${one_run[@]}"}; do
+    case "${pair%%=*}" in
+        ANDROID_CHECKS | ANDROID_DEBUG_ONLY | ANDROID_MAESTRO_FILES) ;;
+        *) printf -v "${pair%%=*}" '%s' "${pair#*=}" ;;
+    esac
+done
+unset one_run name pair
 
 # Gradle: what the fast gate runs, and the options of every call, separated by spaces.
 ANDROID_GRADLE_TASKS="${ANDROID_GRADLE_TASKS:-lint test assembleDebug}"

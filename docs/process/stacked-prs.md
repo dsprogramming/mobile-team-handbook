@@ -129,6 +129,24 @@ If the failure is already fixed higher in the chain and the tip is green, there 
 
 If the tip is red too, do not start merging.
 
+### Merging only the approved part
+
+Ten PRs are open, the lower five are approved, and the upper five have to wait.
+The lower five can be merged, because a PR never depends on the ones above it.
+The reverse is impossible: each PR contains everything below it, so a PR that is not approved also holds back the approved ones above it.
+
+`chain.py` marks every PR as `[approved]` or `[changes requested]` and names the approved bottom of the chain.
+The plan for that part only:
+
+```bash
+tools/git/chain.py --merge-plan --up-to 14
+```
+
+- Check the last PR of the part, here #14, and not the tip: `main` will be like that PR.
+- After the last merge the plan retargets the next PR to `main` too; without this it would later be merged into an old branch.
+- The PRs above stay open and keep standing on each other, and nobody has to rebase them.
+- Merge with merge commits here as well: [squash](#squash-merging) would break every PR that stays open.
+
 ### Squash merging
 
 Squash turns all the commits of #12 into one new commit in `main`.
@@ -151,14 +169,13 @@ A team is better off choosing one way and writing it into the repository rules t
 - A task from the chain goes to testing when its PR is merged into `main` **and** there is a build for testers, like any other: see [statuses](board-and-workflow.md#2-columns-statuses).
 - If a tester checks the feature on a build from the tip, the task says so, so that "tested" is not confused with "merged".
 
-The status on the board can be changed from the command line:
+The status on the board can be changed from the command line, by number or by address:
 
 ```bash
-gh project item-list <board number> --owner <org> --format json --jq '.items[] | select(.content.number == 14) | .id'
-gh project item-edit --project-id <board id> --id <card id> --field-id <Status field id> --single-select-option-id <status id>
+tools/board/set_status.py "In Review" 14 15
 ```
 
-The ids of the board, the field and the statuses are shown by `gh project view` and `gh project field-list`; the [board scripts](../../tools/board/README.md) look them up themselves.
+The script reads the statuses from the board itself: see [Move cards to another status](../../tools/board/README.md#move-cards-to-another-status).
 
 ## The chain and an AI agent
 
@@ -192,6 +209,7 @@ tools/git/chain.py --repo <owner>/<name>  # of another one
 tools/git/chain.py --trunk develop        # if the chain starts from develop
 tools/git/chain.py --tip                  # only the tip's name, for hooks and scripts
 tools/git/chain.py --merge-plan           # the commands that merge the chain, in order
+tools/git/chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14
 tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```
 
@@ -199,7 +217,7 @@ Example output:
 
 ```
 main
-└─ #12 feature/12-promo-field  Show the promo field
+└─ #12 feature/12-promo-field [approved]  Show the promo field
    └─ #14 feature/14-promo-validate  Validate the code on the server
       └─ #15 feature/15-promo-events [draft]  Track promo events
 
@@ -209,6 +227,7 @@ Tip: feature/15-promo-events (#15). New work starts from it, and its PR targets 
   gh pr create --base feature/15-promo-events
 
 Merge order, bottom first: #12 → #14 → #15
+Approved from the bottom: #12. The plan for them: --merge-plan --up-to 12
 ```
 
 The script only reads from GitHub.

@@ -215,6 +215,7 @@ mobile-team-handbook/
 │   │   ├── create_board.py
 │   │   ├── import_issues.py
 │   │   ├── board_report.py
+│   │   ├── set_status.py
 │   │   ├── create_issues.py
 │   │   ├── create_epic.py
 │   │   ├── example-backlog.md
@@ -235,6 +236,7 @@ mobile-team-handbook/
 │   ├── README.md
 │   ├── run-all.sh
 │   ├── check_android_tools.py
+│   ├── check_ios_settings.sh
 │   ├── check_links.py
 │   ├── check_recipes.py
 │   ├── check_sentences.py

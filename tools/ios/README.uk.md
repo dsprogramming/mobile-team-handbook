@@ -55,6 +55,7 @@ scripts/ios/verify.sh
 ```
 
 Будь-яку змінну конфігу можна перевизначити для одного запуску: `IOS_SIMULATOR="iPhone Air" scripts/ios/test.sh`.
+Інше середовище збирається так само: `IOS_SCHEME=Prod IOS_CONFIGURATION=Release scripts/ios/build.sh`.
 
 ## Скрипти по черзі
 

@@ -90,6 +90,15 @@ python3 handbook.py init --modules git,ci --dry-run
 Команда бере репозиторій і головну гілку з `origin` та показує кожен файл, який додала б.
 Поки що нічого не записано.
 
+Що заповнюється саме, а що ні:
+
+| Що | Звідки береться |
+|---|---|
+| Репозиторій | З `origin`; новому проєкту без нього спершу потрібен репозиторій на GitHub або `--repo <owner>/<name>` |
+| Головна гілка | З `origin` склонованого проєкту, інакше `main`; іншу задають через `--trunk` |
+| Ваше ім'я і доступ | Ніде не записуються: скрипти працюють від імені того, хто увійшов через `gh auth login`, і входу в Git для цього замало |
+| Борда | Не вгадується: вкажіть її номер через `--board`, якщо берете модуль `board` |
+
 **Крок 3. Підключіть.**
 Та сама команда без `--dry-run` ще раз показує план і питає перед записом:
 
@@ -167,8 +176,10 @@ board_owner = "example-org"
 |---|---|
 | Звідки починати нову гілку | `python3 scripts/handbook/git/chain.py` |
 | У якому порядку зливати ланцюжок | `python3 scripts/handbook/git/chain.py --merge-plan` |
+| Злити лише нижню, схвалену частину | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
 | Які тести впали | `python3 scripts/handbook/ci/junit_failures.py "ci-reports/$run_id"` |
 | Перевірити файл із багами, перш ніж їх завести | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
+| Перевести задачу або PR в інший статус | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | Стан борди | `python3 scripts/handbook/board/board_report.py` |
 | Перевірити iOS-проєкт перед PR | `scripts/handbook/ios/verify.sh` |
 | Перевірити Android-проєкт перед PR | `scripts/handbook/android/verify.sh` |
@@ -284,6 +295,7 @@ gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
 | `gh is not installed` | Встановіть його з https://cli.github.com і виконайте `gh auth login` |
 | `The project has …, which is newer than …` | Ваш клон довідника застарів або новішу версію ще не випустили: оновіть клон чи свідомо поверніться назад через `--release` |
 | `This is not a Git repository` | Команду запущено не з тієї папки: перейдіть у папку проєкту |
+| `The project has no origin remote yet` | Створіть репозиторій на GitHub і підключіть його або передайте `--repo <owner>/<name>` |
 | `origin is on …, and the modules git and board work only with GitHub` | Проєкт на GitLab або іншому сервісі: беріть `ci`, `ios` чи `android` або вкажіть репозиторій GitHub через `--repo` |
 | `handbook.toml already exists` | Проєкт уже підключено: використовуйте `update` |
 | `handbook.toml: line …` | Помилка в налаштуваннях: текст пишуть у подвійних лапках, список — одним рядком |

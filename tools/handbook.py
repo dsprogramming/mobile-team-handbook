@@ -73,9 +73,10 @@ LOCK = "handbook.lock.json"
 STARTERS = {"ios": {"config.example.sh": "ios-tools.config", "check-diff.rules": "check-diff.rules", "layers.rules": "layers.rules"},
             "android": {"config.example.sh": "android-tools.config"}}
 COMMANDS = {
-    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan"],
+    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan", "python3 {folder}/git/chain.py --merge-plan --up-to <PR>"],
     "ci": ["python3 {folder}/ci/junit_failures.py <folder with reports>"],
-    "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py"],
+    "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py",
+              "python3 {folder}/board/set_status.py \"In Review\" <issue or PR>"],
     "ios": ["{folder}/ios/verify.sh"],
     "android": ["{folder}/android/verify.sh", "{folder}/android/device-tests.sh", "{folder}/android/maestro.sh"],
 }
@@ -376,6 +377,8 @@ def init(root, args, source):
     host, repo = detect_repo(root)
     repo = args.repo or repo
     if not args.repo and host != "github.com" and NEEDS_GITHUB & set(modules):
+        if not git_out(root, "remote", "get-url", "origin"):
+            raise Stop("The project has no origin remote yet: create the repository on GitHub first, or name it with --repo <owner>/<name>")
         raise Stop(f"origin is on {host or 'an unknown host'}, and the modules git and board work only with GitHub.\n"
                    "Install the others, or name the GitHub repository with --repo <owner>/<name>")
     if repo and not REPO.match(repo) and (args.repo or host == "github.com"):
@@ -694,6 +697,11 @@ def self_test():
         expect("GitLab is refused for the chain", "only with GitHub" in str(run("init", "--modules", "git", "--yes")))
         expect("GitLab is fine for reports", run("init", "--modules", "ci", "--yes") == 0)
 
+        shutil.rmtree(root / "scripts")
+        subprocess.run(["git", "-C", str(root), "remote", "remove", "origin"], check=True)
+        (root / "handbook.toml").unlink()
+        expect("a project without origin is told what to do", "no origin remote yet" in str(run("init", "--modules", "git", "--yes")))
+        expect("a project without origin can name its repository", run("init", "--modules", "git", "--repo", "example-org/shop", "--yes") == 0)
         shutil.rmtree(root / "scripts")
         (root / "handbook.toml").unlink()
         (root / "Scripts").mkdir()

@@ -23,8 +23,10 @@ Nothing talks to GitHub or needs a token.
 | Shell syntax and `shellcheck` | Mistakes in the scripts in `tools/` and `ci/` |
 | Python syntax | Scripts that do not compile |
 | `tools/ios` self-tests | A rule in `check-diff.rules` or `layers.rules` that does not catch its own example |
+| `tools/ios` settings | A value given for one run that loses to the config |
+| `tools/board/set_status.py` self-test | A card moved to a wrong status, or a partial change after a wrong number |
 | `tools/android` in a throwaway project with a made-up Gradle, adb and Maestro | A failed or unset step that looks like a success, a test run on the wrong device, a green run without tests, a Maestro download with a wrong checksum |
-| `tools/git/chain.py` self-test | Broken PR chain logic |
+| `tools/git/chain.py` self-test | Broken PR chain logic, a merge plan that hides a missing approval or leaves the next PR on an old branch |
 | `tools/handbook.py` self-test | Connecting a project from one downloaded file, or updating it from a release, that loses its changes, takes a damaged or older file, writes outside its folder or leaves a script that does not start |
 | `tools/ci/junit_failures.py` self-test | A failed test or an unreadable report that looks like a success |
 | Board scripts start | A script that fails before doing any work, for example on an import |

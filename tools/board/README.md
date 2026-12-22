@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md)
 
-Five scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, file an epic with its sub-issues, and show the state of the board.
+Six scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, file an epic with its sub-issues, move cards between statuses, and show the state of the board.
 
 > The scripts are generic: they contain no names of organisations, repositories or boards.
 > Everything specific is passed as arguments (`--owner`, `--repo`, the board number) or set once in `handbook.toml`: see [connecting a project](../../docs/process/connect-a-project.md).
@@ -23,6 +23,7 @@ Each is safe to rerun: the scripts do not touch code, skip what already exists, 
 | 4 | [board_report.py](board_report.py) | A Markdown snapshot of the board, grouped by status |
 | — | [create_issues.py](create_issues.py) | One or many bugs or tasks from a Markdown file, straight onto the board with the Status, Work type, Area and Blocked by fields |
 | — | [create_epic.py](create_epic.py) | An epic with sub-issues in the teams' repositories, the links, the "Attached tasks" table, priority and dates for the Roadmap |
+| — | [set_status.py](set_status.py) | Issues and pull requests moved to another status, in one call |
 
 Steps 1–3 are a one-time setup per repository.
 Step 4 is run whenever a report is needed.
@@ -46,7 +47,7 @@ gh auth refresh -s project
 
 Three things need access, and each has its own path:
 
-- `create_board.py` and `board_report.py` work through `gh`, so they need the `project` scope, which `gh auth refresh -s project` adds.
+- `create_board.py`, `set_status.py` and `board_report.py` work through `gh`, so they need the `project` scope, which `gh auth refresh -s project` adds.
 - `import_issues.py` does **not** use `gh`.
   It takes the token from the system credential store through `git credential fill` and talks to the REST API directly, so it needs a token with the `repo` scope, the same one `git push` already uses.
   The script asks you to paste nothing and stores nothing.
@@ -175,6 +176,21 @@ python3 create_issues.py --file example-bugs.md --repo <org>/<repo> --project <n
 The full guide — the file format, every key, screenshots, errors and a checklist — is in [process/qa-bug-reports.md](../../docs/process/qa-bug-reports.md).
 The example file is [example-bugs.md](example-bugs.md), and the blank template is [templates/bug-report.md](../../docs/templates/bug-report.md).
 The script needs `gh` with the `project` scope (`gh auth refresh -s project`).
+
+## Move cards to another status
+
+[set_status.py](set_status.py) takes a status and any number of issues or pull requests, by number or by address:
+
+```bash
+python3 set_status.py "In Review" 64 https://github.com/example-org/shop/pull/166
+```
+
+The repository and the board come from `handbook.toml`; without it add `--repo <owner>/<name> --project <board number>`.
+
+- An item that is not on the board yet is added first.
+- The statuses are read from the board, so a renamed status needs no change in the script; `--list` prints them.
+- Everything is checked before the first change: with an unknown status or a missing issue nothing moves.
+- `--dry-run` checks the same and changes nothing.
 
 ## File an epic with sub-issues
 

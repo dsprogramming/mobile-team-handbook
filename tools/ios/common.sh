@@ -16,11 +16,17 @@ if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
     ROOT="$(pwd)"
 fi
 
+# A value given for one run wins over the config, so it is remembered before the config is read.
+one_run=()
+for name in ${!IOS_@}; do one_run+=("$name=${!name}"); done
+
 IOS_TOOLS_CONFIG="${IOS_TOOLS_CONFIG:-$ROOT/ios-tools.config}"
 if [[ -f "$IOS_TOOLS_CONFIG" ]]; then
     # shellcheck source=/dev/null
     . "$IOS_TOOLS_CONFIG"
 fi
+for pair in ${one_run[@]+"${one_run[@]}"}; do printf -v "${pair%%=*}" '%s' "${pair#*=}"; done
+unset one_run name pair
 
 # Exactly one of the two: a workspace when the project uses CocoaPods or several projects, otherwise the project.
 IOS_WORKSPACE="${IOS_WORKSPACE:-}"

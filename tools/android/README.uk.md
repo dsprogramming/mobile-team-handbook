@@ -52,6 +52,8 @@ ANDROID_GRADLE_TASKS="ktlintCheck lint test assembleDebug assembleRelease"
 ANDROID_DEBUG_ONLY=("debug.server.url")
 ```
 
+Будь-яке налаштування, крім списків, можна змінити на один запуск: `ANDROID_GRADLE_TASKS="lint" scripts/handbook/android/verify.sh`.
+
 ### Якщо в проєкті вже є такі скрипти
 
 Залиште назви файлів, якими вже користуються люди, CI й документи, і нехай кожен файл викликає модуль:

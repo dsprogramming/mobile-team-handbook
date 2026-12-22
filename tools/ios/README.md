@@ -55,6 +55,7 @@ scripts/ios/verify.sh
 ```
 
 Any config variable can be overridden for one run: `IOS_SIMULATOR="iPhone Air" scripts/ios/test.sh`.
+Another environment is built the same way: `IOS_SCHEME=Prod IOS_CONFIGURATION=Release scripts/ios/build.sh`.
 
 ## The scripts one by one
 

@@ -52,6 +52,8 @@ ANDROID_GRADLE_TASKS="ktlintCheck lint test assembleDebug assembleRelease"
 ANDROID_DEBUG_ONLY=("debug.server.url")
 ```
 
+Any setting except the lists can be changed for one run: `ANDROID_GRADLE_TASKS="lint" scripts/handbook/android/verify.sh`.
+
 ### If the project already has such scripts
 
 Keep the file names that people, CI and documents already use, and make each file call the module:

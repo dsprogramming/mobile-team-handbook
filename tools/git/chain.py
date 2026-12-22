@@ -14,6 +14,7 @@ Usage:
   ./chain.py --trunk develop          # a trunk other than main
   ./chain.py --tip                    # print only the tip branch, for scripts and hooks
   ./chain.py --merge-plan             # print the commands that merge the chain, in order; runs none of them
+  ./chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14; the PRs above stay open
   ./chain.py --from-json prs.json     # read the PRs from a file instead of GitHub
   ./chain.py --self-test              # prove the chain logic on built-in examples
 """
@@ -29,7 +30,8 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 sys.dont_write_bytecode = True  # no __pycache__ in the project
 import handbook_config  # noqa: E402
 
-FIELDS = "number,title,headRefName,baseRefName,isDraft"
+FIELDS = "number,title,headRefName,baseRefName,isDraft,reviewDecision,reviews"
+APPROVED, CHANGES = "approved", "changes requested"
 
 
 def fetch_prs(repo):
@@ -55,13 +57,53 @@ def fetch_merge_settings(repo):
         sys.exit(f"gh repo view failed; check `gh auth status`.\n{error.stderr.strip()}")
 
 
-def merge_plan(result, trunk, settings):
+def review(pr):
+    """What the reviewers decided: approved, changes requested, or an empty string while there is no decision."""
+    decision = pr.get("reviewDecision")
+    if decision:  # GitHub decides only where the branch rules require a review
+        return {"APPROVED": APPROVED, "CHANGES_REQUESTED": CHANGES}.get(decision, "")
+    # Otherwise the last word of every reviewer counts; a plain comment does not change it.
+    last = {}
+    for item in sorted(pr.get("reviews") or [], key=lambda i: i.get("submittedAt") or ""):
+        if item["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            last[(item.get("author") or {}).get("login")] = item["state"]
+    if "CHANGES_REQUESTED" in last.values():
+        return CHANGES
+    return APPROVED if "APPROVED" in last.values() else ""
+
+
+def approved_bottom(order):
+    """The approved PRs from the bottom of a single chain up to the first one that is not approved."""
+    ready = []
+    for pr in order:
+        if review(pr) != APPROVED or pr.get("isDraft"):
+            break
+        ready.append(pr)
+    return ready
+
+
+def path_to(result, number):
+    """The PRs from the trunk up to the given one, or nothing when it is not in the chain."""
+    by_head = {pr["headRefName"]: pr for pr in result["order"]}
+    pr = next((pr for pr in result["order"] if pr["number"] == number), None)
+    path = []
+    while pr and pr not in path:
+        path.insert(0, pr)
+        pr = by_head.get(pr["baseRefName"])
+    return path
+
+
+def merge_plan(result, trunk, settings, up_to=None):
     """Returns the lines of the plan and True, or the reason why there is no plan and False."""
-    order, repo = result["order"], settings["nameWithOwner"]
-    if not order:
+    chain, repo = result["order"], settings["nameWithOwner"]
+    if not chain:
         return [f"Nothing to merge: no open pull request leads to {trunk}."], False
-    if len(result["tips"]) > 1:
-        return ["The chain has branched, so there is no single merge order; see the chain without --merge-plan."], False
+    if up_to is None and len(result["tips"]) > 1:
+        return ["The chain has branched, so there is no single merge order; see the chain without --merge-plan.",
+                "To merge one line of it, name its last PR: --merge-plan --up-to <number>."], False
+    order = chain if up_to is None else path_to(result, up_to)
+    if not order:
+        return [f"#{up_to} is not an open pull request of the chain from {trunk}."], False
     if not settings["mergeCommitAllowed"]:
         return ["The repository does not allow merge commits, and squash or rebase merging rewrites the commits the next PR stands on.",
                 "Allow merge commits for the chain, or rebase every next branch by hand."], False
@@ -69,25 +111,44 @@ def merge_plan(result, trunk, settings):
     if drafts:
         return [f"Still a draft: {', '.join(drafts)}. Mark it as ready for review first."], False
 
-    tip = order[-1]["number"]
-    lines = [f"Merge plan for {repo}: {len(order)} PR(s) into {trunk}. Nothing has been run.", "",
-             f"First make sure the tip, #{tip}, is green: it holds the whole chain.", "",
-             f"  gh pr checks {tip} --repo {repo} --watch"]
-    if len(order) > 1:
+    last = order[-1]["number"]
+    staying = [pr for pr in chain if pr not in order]
+    lines = [f"Merge plan for {repo}: {len(order)} PR(s) into {trunk}. Nothing has been run."]
+    if staying:
+        lines.append(f"Stay open: {', '.join(numbers(staying))}.")
+
+    # A repository where nobody reviews gets no warning; where somebody does, a missing approval is worth a stop.
+    waiting = [pr for pr in order if review(pr) != APPROVED]
+    if waiting and any(review(pr) for pr in chain):
+        lines += ["", "NOT APPROVED: " + ", ".join(f'#{pr["number"]}' + (f" ({CHANGES})" if review(pr) == CHANGES else "") for pr in waiting) + "."]
+        ready = approved_bottom(order)
+        lines.append(f'Approved from the bottom: up to #{ready[-1]["number"]}. For these only: --merge-plan --up-to {ready[-1]["number"]}'
+                     if ready else "The lowest PR is not approved, so nothing can be merged yet.")
+
+    lines += ["", f"First make sure #{last} is green: it holds everything this plan merges, so {trunk} will be like it."
+              " Without CI, build and test its branch.", "",
+              f"  gh pr checks {last} --repo {repo} --watch"]
+    following = {pr["number"]: [child for child in chain if child["baseRefName"] == pr["headRefName"]] for pr in order}
+    if any(following.values()):
         lines += ["", "GitHub retargets the next PR itself, because merged branches are deleted automatically."
                   if settings["deleteBranchOnMerge"] else
                   "Merged branches are not deleted automatically here, so the plan retargets every next PR by hand."]
     for index, pr in enumerate(order):
         lines += ["", f'{index + 1}. #{pr["number"]} {pr["title"]}', "", f'  gh pr merge {pr["number"]} --repo {repo} --merge']
-        if index + 1 < len(order):
-            following = order[index + 1]["number"]
+        for child in following[pr["number"]]:
             if not settings["deleteBranchOnMerge"]:
-                lines.append(f"  gh pr edit {following} --repo {repo} --base {trunk}")
-            lines.append(f"  gh pr view {following} --repo {repo} --json baseRefName,changedFiles,mergeable")
-    if len(order) > 1:
+                lines.append(f'  gh pr edit {child["number"]} --repo {repo} --base {trunk}')
+            lines.append(f'  gh pr view {child["number"]} --repo {repo} --json baseRefName,changedFiles,mergeable')
+    if any(following.values()):
         lines += ["", f"Go on only when the last command of a step shows {trunk} as the base and the same number of files as before."]
+    if following[last]:
+        lines.append(f"After #{last} stop: the PRs above it keep standing on each other, and the lowest of them now targets {trunk}.")
     lines += ["", f"At the end check {trunk}:", "", f"  gh run list --repo {repo} --branch {trunk} --limit 3"]
     return lines, True
+
+
+def numbers(prs):
+    return [f'#{pr["number"]}' for pr in prs]
 
 
 def analyse(prs, trunk):
@@ -111,8 +172,8 @@ def analyse(prs, trunk):
             if pr["number"] in seen:
                 continue
             seen.add(pr["number"])
-            draft = " [draft]" if pr.get("isDraft") else ""
-            lines.append(f'{"   " * depth}└─ #{pr["number"]} {pr["headRefName"]}{draft}  {pr["title"]}')
+            marks = "".join(f" [{mark}]" for mark in ("draft" if pr.get("isDraft") else "", review(pr)) if mark)
+            lines.append(f'{"   " * depth}└─ #{pr["number"]} {pr["headRefName"]}{marks}  {pr["title"]}')
             order.append(pr)
             walk(pr["headRefName"], depth + 1)
 
@@ -149,7 +210,10 @@ def report(result, trunk):
         print(f"  git fetch origin && git switch -c <type>/<issue>-<short> origin/{tip}")
         print(f"  gh pr create --base {tip}")
         print()
-        print("Merge order, bottom first: " + " → ".join(f'#{pr["number"]}' for pr in result["order"]))
+        print("Merge order, bottom first: " + " → ".join(numbers(result["order"])))
+        ready = approved_bottom(result["order"])
+        if ready:
+            print(f'Approved from the bottom: {", ".join(numbers(ready))}. The plan for them: --merge-plan --up-to {ready[-1]["number"]}')
     elif tips:
         names = ", ".join(f'{pr["headRefName"]} (#{pr["number"]})' for pr in tips)
         print(f"Several tips: {names}.")
@@ -221,9 +285,60 @@ def self_test():
         if ok != expected or (retarget in lines) != retargets or merges != (["1", "2"] if expected else []):
             failed += 1
             print(f"FAIL merge plan {name}: {lines}")
+
+    def said(*states):
+        """Reviews in the order of time: (author, state)."""
+        return [{"author": {"login": who}, "state": state, "submittedAt": f"2026-01-0{day}"} for day, (who, state) in enumerate(states, 1)]
+
+    yes, no = ("ann", "APPROVED"), ("ann", "CHANGES_REQUESTED")
+    reviews = [
+        ("no review", {}, ""),
+        ("an approval", {"reviews": said(yes)}, APPROVED),
+        ("an approval after requested changes", {"reviews": said(no, yes)}, APPROVED),
+        ("requested changes after an approval", {"reviews": said(yes, no)}, CHANGES),
+        ("another reviewer still waits for changes", {"reviews": said(no, ("bob", "APPROVED"))}, CHANGES),
+        ("a comment does not take an approval back", {"reviews": said(yes, ("ann", "COMMENTED"))}, APPROVED),
+        ("a dismissed approval does not count", {"reviews": said(yes, ("ann", "DISMISSED"))}, ""),
+        ("the rules of the branch win", {"reviewDecision": "REVIEW_REQUIRED", "reviews": said(yes)}, ""),
+    ]
+    for name, fields, expected in reviews:
+        if review(dict(pr(1, "a", "main"), **fields)) != expected:
+            failed += 1
+            print(f"FAIL review: {name}")
+
+    # Five PRs: two approved, one with requested changes, one approved above it, one without a review.
+    five = [dict(pr(n, f"fix/{n}", f"fix/{n - 1}" if n > 1 else "main"), reviews=said(*state))
+            for n, state in enumerate(([yes], [yes], [no], [yes], []), 1)]
+    fork = pr(6, "fix/6", "fix/2")
+
+    def partial(prs, up_to, settings=manual):
+        lines, ok = merge_plan(analyse(prs, "main"), "main", settings, up_to)
+        text = "\n".join(lines)
+        return ok, [line.split()[3] for line in lines if line.startswith("  gh pr merge")], [line.split()[3] for line in lines if line.startswith("  gh pr edit")], text
+
+    ok, merges, edits, text = partial(five, 2)
+    checks = [
+        ("only the bottom is merged", ok and merges == ["1", "2"] and "Stay open: #3, #4, #5." in text),
+        ("the first PR that stays is retargeted too", edits == ["2", "3"]),
+        ("the last merged PR is checked, not the tip", "gh pr checks 2 " in text),
+        ("an approved bottom has no warning", "NOT APPROVED" not in text),
+        ("a gap in approvals is named", "NOT APPROVED: #3 (changes requested)." in partial(five, 4)[3] and "--up-to 2" in partial(five, 4)[3]),
+        ("the whole plan names every missing approval", "NOT APPROVED: #3 (changes requested), #5." in partial(five, None)[3]),
+        ("a repository without reviews has no warning", "NOT APPROVED" not in partial(chain, None)[3]),
+        ("an unapproved lowest PR is named", "nothing can be merged yet" in partial([dict(five[0], reviews=[])] + five[1:], None)[3]),
+        ("an unknown number is refused", partial(five, 77)[0] is False),
+        ("a draft above does not block the bottom", partial(five[:4] + [dict(five[4], isDraft=True)], 2)[0]),
+        ("one line of a branched chain can be merged", partial(five + [fork], 2)[:3] == (True, ["1", "2"], ["2", "3", "6"])),
+        ("GitHub retargets when it deletes branches", partial(five, 2, dict(manual, deleteBranchOnMerge=True))[2] == []),
+        ("the approved bottom ends at the first gap", [p["number"] for p in approved_bottom(five)] == [1, 2]),
+    ]
+    for name, good in checks:
+        if not good:
+            failed += 1
+            print(f"FAIL partial merge: {name}")
     if failed:
         return 1
-    print(f"chain self-test: all {len(cases) + len(plans)} cases pass")
+    print(f"chain self-test: all {len(cases) + len(plans) + len(reviews) + len(checks)} cases pass")
     return 0
 
 
@@ -233,12 +348,16 @@ def main():
     parser.add_argument("--trunk", help="the branch the chain starts from; from handbook.toml or main by default")
     parser.add_argument("--tip", action="store_true", help="print only the tip branch, or the trunk when the chain is empty")
     parser.add_argument("--merge-plan", action="store_true", help="print the commands that merge the chain, bottom first; runs none of them")
+    parser.add_argument("--up-to", type=int, metavar="PR", help="with --merge-plan: merge only the bottom of the chain up to this PR")
     parser.add_argument("--from-json", metavar="FILE", help=f"read PRs from a file with the fields {FIELDS}")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")
     args = parser.parse_args()
 
     if args.self_test:
         return self_test()
+
+    if args.up_to is not None and not args.merge_plan:
+        parser.error("--up-to needs --merge-plan")
 
     settings = handbook_config.project(args.repo)
     repo = args.repo or settings.get("repo")
@@ -261,7 +380,7 @@ def main():
         return 0
 
     if args.merge_plan:
-        lines, ok = merge_plan(result, trunk, fetch_merge_settings(repo))
+        lines, ok = merge_plan(result, trunk, fetch_merge_settings(repo), args.up_to)
         print("\n".join(lines), file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 1
 

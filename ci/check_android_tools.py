@@ -83,6 +83,9 @@ def main():
         code, text, log = run("verify.sh")
         expect("a full gate passes", code == 0 and "SKIP" not in text and "gradle --offline lint" in log)
 
+        log = run("verify.sh", ANDROID_GRADLE_ARGS="--info -Pname=a", ANDROID_CHECKS="false")
+        expect("a value for one run wins over the config", log[0] == 0 and "gradle --info -Pname=a lint" in log[2])
+
         (root / "gradle-fails").touch()
         code, text, _ = run("verify.sh")
         expect("a failed build fails the gate", code == 1 and "FAIL   Gradle" in text)
