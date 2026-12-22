@@ -165,7 +165,8 @@ mobile-team-handbook/
 │   │   ├── onboarding.md       ← перший день: інструменти, доступ до GitHub, репозиторії, AI-асистент
 │   │   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
 │   │   ├── repository-security.md  ← rulesets, PR з позначкою AI, підписані коміти, закріплені actions, моделі загроз
-│   │   └── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
+│   │   ├── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
+│   │   └── images/             ← скриншоти для гайдів
 │   ├── analysis/
 │   │   ├── README.md      ← огляд: аналіз вимог і продуктова аналітика, шлях однієї функції
 │   │   ├── requirements/

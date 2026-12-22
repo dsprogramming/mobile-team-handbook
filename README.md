@@ -165,7 +165,8 @@ mobile-team-handbook/
 │   │   ├── onboarding.md       ← the first day: tools, GitHub access, repositories, an AI assistant
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
 │   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
-│   │   └── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
+│   │   ├── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
+│   │   └── images/             ← screenshots for the guides
 │   ├── analysis/
 │   │   ├── README.md      ← overview: requirements analysis and product analytics, the path of one feature
 │   │   ├── requirements/

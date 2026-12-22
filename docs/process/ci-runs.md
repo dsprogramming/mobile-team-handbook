@@ -400,6 +400,11 @@ Waiting for CI, 2m 21s. Ctrl+C stops waiting, not the run.
 
 The list takes the whole window and is redrawn every second; in a low window the finished jobs and steps are folded.
 When the run ends, your earlier commands come back, with the final list below them.
+
+This is what stays in the terminal when the run has passed, here for the handbook itself:
+
+![The terminal after runs.py --watch: the command, a green run, its only job and eight finished steps with their times](images/runs-watch.png)
+
 `--compact` leaves only the running and failed steps, and `--run 1234567890` waits for a certain run instead of the current branch.
 In a file or a pipe, where nothing can be redrawn, every new step becomes a line.
 
