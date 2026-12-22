@@ -56,10 +56,12 @@ python3 tools/git/chain.py --repo example-org/shop
 | `ci` | [Тести, що впали](ci-runs.uk.md#список-тестів-що-впали), із завантажених звітів | Будь-який проєкт, чиї тести пишуть JUnit XML |
 | `board` | [Борду GitHub](../../tools/board/README.uk.md), задачі й баги з файлу | Будь-який проєкт із GitHub Projects |
 | `ios` | [Збирання, тести, правила й межі шарів](../../tools/ios/README.uk.md) | Проєкти з Xcode |
+| `android` | [Швидка перевірка, тести на пристрої, Maestro](../../tools/android/README.uk.md) | Проєкти з Gradle та Android-застосунком |
 
 Модулі поділено за роботою, а не за платформою: `git`, `ci` і `board` працюють однаково для iOS, Android, вебу й бекенду.
 Проєкт, для платформи якого немає модуля, підключається так само й лишає власні скрипти збирання.
-Якщо проєкт уже має власні скрипти збирання, порівняйте їх із модулем `ios`, перш ніж його додавати: два скрипти для однієї роботи заплутують людей.
+Якщо проєкт уже має власні скрипти збирання, порівняйте їх із модулем `ios` або `android`, перш ніж його додавати: два скрипти для однієї роботи заплутують людей.
+Старі назви можуть лишитися й викликати модуль, як показують [скрипти для Android](../../tools/android/README.uk.md#якщо-в-проєкті-вже-є-такі-скрипти).
 
 ## 3. Підключення за п'ять хвилин
 
@@ -114,6 +116,7 @@ shop/
 
 Якщо в проєкті вже є папка з назвою `Scripts`, нова потрапить у неї.
 Модуль `ios` також створює в корені `ios-tools.config`, `check-diff.rules` і `layers.rules`: вони належать проєкту, тож заповніть їх, а оновлення їх ніколи не чіпають.
+Модуль `android` робить те саме з `android-tools.config`.
 
 **Крок 4. Перевірте.**
 
@@ -168,6 +171,7 @@ board_owner = "example-org"
 | Перевірити файл із багами, перш ніж їх завести | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Стан борди | `python3 scripts/handbook/board/board_report.py` |
 | Перевірити iOS-проєкт перед PR | `scripts/handbook/ios/verify.sh` |
+| Перевірити Android-проєкт перед PR | `scripts/handbook/android/verify.sh` |
 | Чи є новіша версія | `python3 scripts/handbook/handbook.py status` |
 
 > **`create_issues.py` без `--dry-run` створює справжні issues.**
@@ -195,7 +199,7 @@ python3 scripts/handbook/handbook.py update
 ```
 
 Скрипт сам знаходить останній випуск і оновлює себе разом з іншими файлами.
-Якщо він каже, що `handbook.py` тепер новіший, запустіть ту саму команду ще раз: перший запуск працював за старими правилами.
+Якщо змінився сам `handbook.py`, далі вже новий перевіряє решту за своїми правилами, показує свій список і питає ще раз.
 Щоб узяти певний випуск або повернутися до нього, додайте `--release v0.2.0`.
 
 Команда показує список і питає перед записом:
@@ -269,7 +273,7 @@ gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
 ## 8. Відключення
 
 Видаліть папку, вказану у `folder`, і `handbook.toml` та приберіть рядки з `AGENTS.md`.
-Якщо був підключений модуль `ios`, видаліть також `ios-tools.config`, `check-diff.rules` і `layers.rules`.
+Якщо був підключений модуль `ios`, видаліть також `ios-tools.config`, `check-diff.rules` і `layers.rules`; після модуля `android` видаліть `android-tools.config`.
 Поза цими файлами скрипти нічого не змінюють, тож більше нічого не лишиться.
 
 ## 9. Якщо щось пішло не так
@@ -280,7 +284,7 @@ gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
 | `gh is not installed` | Встановіть його з https://cli.github.com і виконайте `gh auth login` |
 | `The project has …, which is newer than …` | Ваш клон довідника застарів або новішу версію ще не випустили: оновіть клон чи свідомо поверніться назад через `--release` |
 | `This is not a Git repository` | Команду запущено не з тієї папки: перейдіть у папку проєкту |
-| `origin is on …, and the modules git and board work only with GitHub` | Проєкт на GitLab або іншому сервісі: беріть `ci` чи `ios` або вкажіть репозиторій GitHub через `--repo` |
+| `origin is on …, and the modules git and board work only with GitHub` | Проєкт на GitLab або іншому сервісі: беріть `ci`, `ios` чи `android` або вкажіть репозиторій GitHub через `--repo` |
 | `handbook.toml already exists` | Проєкт уже підключено: використовуйте `update` |
 | `handbook.toml: line …` | Помилка в налаштуваннях: текст пишуть у подвійних лапках, список — одним рядком |
 | `… is damaged: restore it from Git` | Lock-файл редагували або злили з конфліктом: `git checkout main -- scripts/handbook/handbook.lock.json`, потім `update` |

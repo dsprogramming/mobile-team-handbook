@@ -111,6 +111,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
 | 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
 | 🛠️ Tools | [Scripts for an iOS project: build, tests, rules, layer boundaries](tools/ios/README.md) | iOS developers, team leads, whoever sets up CI |
+| 🛠️ Tools | [Scripts for an Android project: checks, tests on a device, Maestro](tools/android/README.md) | Android developers, team leads, whoever sets up CI |
 | 📝 Templates | [Templates for issues, PRs and analysis documents](docs/templates/README.md) | Everyone who sets up a repository; analysts |
 
 ---
@@ -204,6 +205,11 @@ mobile-team-handbook/
 │   ├── handbook.py        ← connects a project to the scripts and updates them
 │   ├── handbook_config.py ← reads the project's handbook.toml
 │   ├── VERSION
+│   ├── android/           ← the fast gate, tests on a device, Maestro, debug code in the release
+│   │   ├── README.md
+│   │   ├── config.example.sh  common.sh
+│   │   ├── verify.sh  check-apk.sh
+│   │   └── device-tests.sh  maestro.sh
 │   ├── board/
 │   │   ├── README.md
 │   │   ├── create_board.py
@@ -228,6 +234,7 @@ mobile-team-handbook/
 ├── ci/                    ← checks of the handbook itself: links, script self-tests, recipes
 │   ├── README.md
 │   ├── run-all.sh
+│   ├── check_android_tools.py
 │   ├── check_links.py
 │   ├── check_recipes.py
 │   ├── check_sentences.py

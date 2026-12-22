@@ -56,10 +56,12 @@ Take only what the project needs; another module can be added at any time.
 | `ci` | [The failed tests](ci-runs.md#listing-the-failed-tests) from downloaded reports | Any project whose tests write JUnit XML |
 | `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
 | `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
+| `android` | [The fast gate, tests on a device, Maestro](../../tools/android/README.md) | Projects with Gradle and an Android app |
 
 Modules are divided by job, not by platform: `git`, `ci` and `board` work the same for iOS, Android, web and backend.
 A project without a module for its platform is connected the same way and keeps its own build scripts.
-If the project already has its own build scripts, compare them with the `ios` module before adding it: two scripts for one job confuse people.
+If the project already has its own build scripts, compare them with the `ios` or `android` module before adding it: two scripts for one job confuse people.
+The old names can stay and call the module, as [the Android scripts](../../tools/android/README.md#if-the-project-already-has-such-scripts) show.
 
 ## 3. Connecting in five minutes
 
@@ -114,6 +116,7 @@ Only the chosen modules are downloaded, not the whole handbook.
 
 If the project already has a folder spelled `Scripts`, the new one goes into it.
 The `ios` module also creates `ios-tools.config`, `check-diff.rules` and `layers.rules` in the root: they belong to the project, so fill them in, and updates never touch them.
+The `android` module does the same with `android-tools.config`.
 
 **Step 4. Check.**
 
@@ -168,6 +171,7 @@ A team member runs these from the project's folder and does not need a clone of 
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |
 | Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
+| Check an Android project before a PR | `scripts/handbook/android/verify.sh` |
 | Is there a newer version | `python3 scripts/handbook/handbook.py status` |
 
 > **`create_issues.py` without `--dry-run` creates real issues.**
@@ -195,7 +199,7 @@ python3 scripts/handbook/handbook.py update
 ```
 
 It finds the latest release by itself and updates itself together with the other files.
-If it says that `handbook.py` itself is newer now, run the same command once more: the first run still followed the old rules.
+If `handbook.py` itself has changed, the new one then checks the rest by its own rules, shows its list and asks once more.
 To take a certain release, or to go back to one, add `--release v0.2.0`.
 
 The command shows a list and asks before writing:
@@ -269,7 +273,7 @@ Moving to a package later is not a problem: `handbook.toml` stays the same, only
 ## 8. Disconnecting
 
 Delete the folder from `folder` and `handbook.toml`, and remove the lines from `AGENTS.md`.
-If the `ios` module was connected, also delete `ios-tools.config`, `check-diff.rules` and `layers.rules`.
+If the `ios` module was connected, also delete `ios-tools.config`, `check-diff.rules` and `layers.rules`; after the `android` module delete `android-tools.config`.
 The scripts change nothing outside these files, so nothing else is left.
 
 ## 9. If something goes wrong
@@ -280,7 +284,7 @@ The scripts change nothing outside these files, so nothing else is left.
 | `gh is not installed` | Install it from https://cli.github.com and run `gh auth login` |
 | `The project has …, which is newer than …` | Your clone of the handbook is old, or the newer version was not released: update the clone, or go back on purpose with `--release` |
 | `This is not a Git repository` | The command was run from the wrong folder: go to the project's folder |
-| `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci` or `ios`, or give the GitHub repository with `--repo` |
+| `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci`, `ios` or `android`, or give the GitHub repository with `--repo` |
 | `handbook.toml already exists` | The project is already connected: use `update` |
 | `handbook.toml: line …` | A typo in the settings: text goes in double quotes, a list on one line |
 | `… is damaged: restore it from Git` | The lock file was edited or merged with a conflict: `git checkout main -- scripts/handbook/handbook.lock.json`, then `update` |

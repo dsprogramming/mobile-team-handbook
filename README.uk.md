@@ -111,6 +111,7 @@
 | 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
 | 🛠️ Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
 | 🛠️ Інструменти | [Скрипти для iOS-проєкту: збирання, тести, правила, межі шарів](tools/ios/README.uk.md) | iOS-розробники, тімліди, хто налаштовує CI |
+| 🛠️ Інструменти | [Скрипти для Android-проєкту: перевірки, тести на пристрої, Maestro](tools/android/README.uk.md) | Android-розробники, тімліди, хто налаштовує CI |
 | 📝 Шаблони | [Шаблони issue, PR і документів аналізу](docs/templates/README.uk.md) | Усі, хто налаштовує репозиторій; аналітики |
 
 ---
@@ -204,6 +205,11 @@ mobile-team-handbook/
 │   ├── handbook.py        ← підключає проєкт до скриптів і оновлює їх
 │   ├── handbook_config.py ← читає handbook.toml проєкту
 │   ├── VERSION
+│   ├── android/           ← швидка перевірка, тести на пристрої, Maestro, debug-код у release
+│   │   ├── README.md
+│   │   ├── config.example.sh  common.sh
+│   │   ├── verify.sh  check-apk.sh
+│   │   └── device-tests.sh  maestro.sh
 │   ├── board/
 │   │   ├── README.md
 │   │   ├── create_board.py
@@ -228,6 +234,7 @@ mobile-team-handbook/
 ├── ci/                    ← перевірки самого довідника: посилання, самотести скриптів, рецепти
 │   ├── README.md
 │   ├── run-all.sh
+│   ├── check_android_tools.py
 │   ├── check_links.py
 │   ├── check_recipes.py
 │   ├── check_sentences.py
