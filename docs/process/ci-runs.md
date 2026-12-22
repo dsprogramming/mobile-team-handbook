@@ -98,6 +98,7 @@ Tests:
 ```
 
 - After a push, `--watch` waits until GitHub creates the run, so there is no need to count the seconds.
+- While it waits, it shows every new step, and in a terminal the last line keeps showing the time and the current step.
 - If a job got no machine, the report says that the code was not checked and prints the command that runs it again.
 - The script only reads: it never reruns or cancels anything.
 - The downloaded files go to a temporary folder, so they cannot get into a commit.
@@ -378,6 +379,14 @@ If the team gets used to pressing "rerun", it stops believing red checks, and on
 
 ```bash
 tools/ci/runs.py --watch
+```
+
+```
+example-org/shop, branch main, commit 5a0c5f5: waiting for CI
+       4s  CI: in progress
+       4s    UI tests: Build the app (3/8)
+   2m 15s    UI tests: Run Maestro (5/8)
+   2m 21s  … UI tests: Run Maestro (5/8)
 ```
 
 **All the checks of a PR,** until they finish:

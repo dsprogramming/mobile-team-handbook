@@ -22,6 +22,7 @@ import contextlib
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,7 +39,7 @@ import junit_failures  # noqa: E402
 
 FIELDS = "databaseId,status,conclusion,workflowName,event,headSha,displayTitle,createdAt,startedAt,updatedAt,url"
 GOOD = ("success", "skipped", "neutral")
-POLL_SECONDS = 15
+POLL_SECONDS = 10
 APPEAR_SECONDS = 120  # GitHub creates a run some seconds after a push
 BIG_ARTIFACT = 100 * 1024 * 1024
 LOG_LINES = 30
@@ -161,18 +162,65 @@ def overview(project, branch, now):
     return 0 if done else 2
 
 
+def progress(job):
+    """What a job is doing now, in a few words."""
+    name = clean(job["name"])
+    if job["status"] == "completed":
+        return f'{"✓" if job["conclusion"] in GOOD else "✗"} {name}  ({job["conclusion"]})'
+    if job["status"] != "in_progress":
+        return f"{name}: waiting for a machine"
+    steps = job.get("steps") or []
+    for number, step in enumerate(steps, 1):
+        if step["status"] != "completed":
+            return f'{name}: {clean(step["name"])} ({number}/{len(steps)})'
+    return f"{name}: starting" if not steps else f"{name}: finishing"
+
+
+def pause(text, start, sleep, clock):
+    """Waits until the next question to GitHub; in a terminal the last line keeps showing the time."""
+    if not sys.stdout.isatty():
+        sleep(POLL_SECONDS)
+        return
+    try:
+        for _ in range(POLL_SECONDS):
+            row = f"  {span(clock() - start):>7}  … {text}"
+            print("\r\x1b[K" + row[:shutil.get_terminal_size().columns - 1], end="", flush=True)
+            sleep(1)
+    finally:
+        print("\r\x1b[K", end="", flush=True)
+
+
 def watch(project, branch, minutes, sleep=time.sleep, clock=time.monotonic):
-    """Waits until every run of the pushed commit has finished; returns those runs."""
+    """Waits until every run of the pushed commit has finished and shows every new step; returns those runs."""
     commit = project.pushed_commit(branch)
     print(f"{project.repo}, branch {branch}, commit {commit[:7]}: waiting for CI", flush=True)
     start, seen, quiet = clock(), {}, False
+
+    def tell(key, text):
+        if seen.get(key) != text:
+            seen[key] = text
+            print(f"  {span(clock() - start):>7}  {text}", flush=True)
+
     while True:
         runs = newest(project.runs(branch, commit))
+        now = []
         for run in runs:
-            state = run["conclusion"] if run["status"] == "completed" else run["status"]
-            if seen.get(run["databaseId"]) != state:
-                seen[run["databaseId"]] = state
-                print(f'  {span(clock() - start):>7}  {run["workflowName"]}: {state.replace("_", " ")}', flush=True)
+            number, over = run["databaseId"], run["status"] == "completed"
+            state = run["conclusion"] if over else run["status"]
+            title = f'{run["workflowName"]}: {state.replace("_", " ")}'
+            if over and seen.get(number) == title:
+                continue
+            try:
+                jobs = project.view(number)["jobs"]
+            except Stop:
+                jobs = []  # only the progress is lost; the result comes from the list of runs
+            if not over:
+                tell(number, title)
+            for job in jobs:
+                tell(("job", job["databaseId"]), "  " + progress(job))
+            if over:
+                tell(number, title)
+            now += [progress(job) for job in jobs if job["status"] != "completed"]
         done = bool(runs) and all(run["status"] == "completed" for run in runs)
         # One more look, because a second workflow may appear a moment after the first one.
         if done and quiet:
@@ -183,7 +231,8 @@ def watch(project, branch, minutes, sleep=time.sleep, clock=time.monotonic):
             raise Stop(f"No run appeared for {commit[:7]} in {span(waited)}: the workflow may not run on this branch")
         if waited > minutes * 60:
             raise Stop(f"Still not finished after {minutes} min; look later without --watch, or give more time with --minutes")
-        sleep(POLL_SECONDS)
+        idle = "checking that nothing else starts" if done else "waiting for the next job" if runs else "waiting for GitHub to create the run"
+        pause("; ".join(now) or idle, start, sleep, clock)
 
 
 def reasons(project, job):
@@ -350,6 +399,20 @@ def self_test():
 
     result, text = waiting([[], [], [live], [live], [dict(live, status="completed", conclusion="success")]])
     expect("waiting survives the pause after a push", [r["databaseId"] for r in result] == [3] and text.count("in progress") == 1)
+    busy = [{"databaseId": 9, "name": "Gate", "status": "in_progress", "conclusion": "", "steps": [
+        {"name": "Set up", "status": "completed", "conclusion": "success"}, {"name": "Run tests", "status": "in_progress", "conclusion": ""}]}]
+    _, text = waiting([[live], [live], [live]], minutes=1, jobs=busy)
+    expect("the current step is shown once", text.count("Gate: Run tests (2/2)") == 1)
+    expect("a job without a machine is shown", "waiting for a machine" in progress(dict(busy[0], status="queued")))
+
+    class Terminal(io.StringIO):
+        def isatty(self):
+            return True
+
+    screen, ticks = Terminal(), [0]
+    with contextlib.redirect_stdout(screen):
+        pause("Gate: Run tests", 0, lambda seconds: ticks.__setitem__(0, ticks[0] + seconds), lambda: ticks[0])
+    expect("the time goes on in a terminal", "3s  … Gate" in screen.getvalue() and "9s  … Gate" in screen.getvalue() and screen.getvalue().endswith("\r\x1b[K"))
     late = made(6, "completed", "failure", "Lint", 4)
     result, _ = waiting([[green], [green, late]])
     expect("a workflow that appears later is waited for", {r["databaseId"] for r in result} == {2, 6})
