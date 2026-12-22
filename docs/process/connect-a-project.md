@@ -57,7 +57,8 @@ Take only what the project needs; another module can be added at any time.
 | `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
 | `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
 
-Git works the same for iOS, Android, web and backend, so `git` and `ci` suit almost everyone.
+Modules are divided by job, not by platform: `git`, `ci` and `board` work the same for iOS, Android, web and backend.
+A project without a module for its platform is connected the same way and keeps its own build scripts.
 If the project already has its own build scripts, compare them with the `ios` module before adding it: two scripts for one job confuse people.
 
 ## 3. Connecting in five minutes
@@ -100,8 +101,7 @@ The project gets:
 shop/
 ├── handbook.toml                  ← the settings of the project; you edit this file
 └── scripts/handbook/              ← the copied scripts; you do not edit these
-    ├── README.md                  ← what is here and how to run it
-    ├── LICENSE
+    ├── README.md                  ← what is here, how to run it, and links to the license
     ├── handbook.py                ← the file you downloaded; it updates all of this
     ├── handbook_config.py         ← reads handbook.toml
     ├── handbook.lock.json         ← the installed version and the hash of every file
@@ -195,6 +195,7 @@ python3 scripts/handbook/handbook.py update
 ```
 
 It finds the latest release by itself and updates itself together with the other files.
+If it says that `handbook.py` itself is newer now, run the same command once more: the first run still followed the old rules.
 To take a certain release, or to go back to one, add `--release v0.2.0`.
 
 The command shows a list and asks before writing:
@@ -287,4 +288,4 @@ The scripts change nothing outside these files, so nothing else is left.
 | `No module named 'handbook_config'` | Only one script was copied by hand: connect the project with `init` |
 
 The handbook is free for noncommercial use, including volunteer projects; regular commercial work needs a permission.
-The terms are in the `LICENSE` file, which is copied together with the scripts.
+The terms are in the [LICENSE](../../LICENSE) of the handbook, and the `README.md` next to the copied scripts links to it.

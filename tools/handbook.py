@@ -56,7 +56,7 @@ except ModuleNotFoundError:
 
 HANDBOOK = "dsprogramming/mobile-team-handbook"
 # What every project needs, whatever modules it chooses.
-BASE = ("LICENSE", "tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
+BASE = ("tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
 
 MODULES = {
     "git": "the chain of open pull requests and its merge plan",
@@ -193,7 +193,7 @@ def inside(root, relative):
     return path
 
 
-def readme(modules, folder):
+def readme(modules, folder, number):
     """The note that lies next to the copied scripts."""
     lines = ["# Handbook scripts", "",
              "These files are copied from the [Mobile Team Handbook](https://github.com/dsprogramming/mobile-team-handbook).",
@@ -202,7 +202,13 @@ def readme(modules, folder):
     for module in modules:
         lines += [f"**{module}**: {MODULES[module]}.", "", "```bash", *(c.format(folder=folder) for c in COMMANDS[module]), "```", ""]
     lines += ["How to take a newer version:", "", "```bash", f"python3 {folder}/handbook.py update", "```", "",
-              "More: [connecting a project](https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md)."]
+              "More: [connecting a project](https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md).", "",
+              "## License", "",
+              "Copyright (c) 2026 Oleksandr Abakumov.",
+              "The scripts are under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0), "
+              "the other files under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode).",
+              "They are free for noncommercial use, including volunteer projects; an organization's regular commercial work needs a permission.",
+              f"All the terms: [LICENSE of the handbook {number}](https://github.com/{HANDBOOK}/blob/v{number}/LICENSE)."]
     return "\n".join(lines) + "\n"
 
 
@@ -213,8 +219,8 @@ def wanted(modules, folder, source):
     files = {
         "handbook.py": ((tools / "handbook.py").read_bytes(), True),
         "handbook_config.py": ((tools / "handbook_config.py").read_bytes(), False),
-        "LICENSE": ((tools.parent / "LICENSE").read_bytes(), False),
-        "README.md": (readme(modules, folder).encode(), False),
+        # Links to the terms instead of a second LICENSE, which would look like the license of the project.
+        "README.md": (readme(modules, folder, source.number).encode(), False),
     }
     for module in modules:
         for path in sorted((tools / module).rglob("*")):
@@ -446,6 +452,9 @@ def update(root, args, source):
     elif confirm(args):
         apply(root, folder, files, lock, actions, source)
         print(f"\nWhat changed: https://github.com/{HANDBOOK}/releases")
+        if isinstance(source, Release) and actions.get("handbook.py") == "update":
+            # This run still followed the rules of the old handbook.py, and code nobody has accepted yet is never run.
+            print("handbook.py itself is newer now: run `update` once more to finish.")
         print("Done. Look through `git diff` and send the update as an ordinary pull request.")
     if kept:
         print("\nTo take the handbook version of a kept file, delete the file and run `update` again.")
@@ -536,8 +545,7 @@ def test_releases(temp, expect):
 
     def publish(number, changes):
         """Makes the current files, with some of them changed, the latest release."""
-        files = {"LICENSE": TOOLS.parent / "LICENSE", **{f"tools/{p.relative_to(TOOLS).as_posix()}": p for p in TOOLS.rglob("*")
-                                                         if p.is_file() and "__pycache__" not in p.parts}}
+        files = {f"tools/{p.relative_to(TOOLS).as_posix()}": p for p in TOOLS.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
         tree = []
         for name, path in files.items():
             data = {"tools/VERSION": f"{number}\n".encode(), **changes}.get(name, path.read_bytes())
@@ -572,7 +580,9 @@ def test_releases(temp, expect):
     newer = (TOOLS / "handbook.py").read_bytes() + b"# newer\n"
     publish("5.10.0", {"tools/git/chain.py": b"new\n", "tools/handbook.py": newer})
     expect("the installed copy sees a new release", run(installed, "status").returncode == 1)
-    expect("the installed copy updates the project", run(installed, "update", "--yes").returncode == 0 and chain.read_bytes() == b"new\n")
+    updated = run(installed, "update", "--yes")
+    expect("the installed copy updates the project", updated.returncode == 0 and chain.read_bytes() == b"new\n")
+    expect("a new handbook.py asks for a second run", "once more" in updated.stdout)
     expect("the installed copy updates itself", installed.read_bytes() == newer)
 
     publish("5.9.0", {})
@@ -621,6 +631,8 @@ def self_test():
         config = handbook_config.load(root)
         expect("the repository comes from origin", config["project"] == {"repo": "example-org/shop", "trunk": "main"})
         expect("only the chosen folders are installed", chain.is_file() and not (base / "ci").exists() and not (base / "board").exists())
+        note = (base / "README.md").read_text()
+        expect("the terms are linked, not copied", "/LICENSE)" in note and "polyformproject.org" in note and not (base / "LICENSE").exists())
         expect("scripts stay executable", os.access(base / "ios/verify.sh", os.X_OK))
         expect("starter settings are created", (root / "ios-tools.config").is_file())
         installed = subprocess.run([sys.executable, "-I", str(chain), "--self-test"], cwd=root, capture_output=True)
