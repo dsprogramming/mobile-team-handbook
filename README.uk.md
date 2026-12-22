@@ -135,6 +135,7 @@
 |---|---|
 | [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | iOS-клієнт тієї самої специфікації: Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
 | [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Одна задокументована специфікація на другому клієнті: порт iOS-застосунку на TypeScript, кожна задокументована поведінка простежена до свого Playwright-тесту в Chromium, Firefox і WebKit, керований робочий простір Claude Code і [живе демо](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) |
+| [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Та сама специфікація на третьому клієнті: Kotlin і Jetpack Compose у восьми модулях Gradle, з JVM-тестами, Compose-тестами та сценаріями Maestro у CI |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом однією командою |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Специфікація, доменна модель, журнал рішень і перевірка Definition of Done субагентом |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
@@ -191,6 +192,7 @@ mobile-team-handbook/
 │       ├── ISSUE_TEMPLATE/
 │       │   ├── bug.yml
 │       │   ├── feature.yml
+│       │   ├── design.yml
 │       │   └── config.yml
 │       └── analysis/      ← специфікація, журнал питань, план подій, картка A/B-тесту
 │           ├── epic.md

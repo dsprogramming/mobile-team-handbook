@@ -35,8 +35,8 @@ def slug(heading):
     return text.replace(" ", "-")
 
 
-def prose_lines(text):
-    """Yields (line number, line) outside fenced code blocks, with inline code removed."""
+def prose_lines(text, keep_code=False):
+    """Yields (line number, line) outside fenced code blocks, with inline code removed unless keep_code is set."""
     fence = None
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
@@ -47,12 +47,13 @@ def prose_lines(text):
             if stripped.startswith(fence):
                 fence = None
             continue
-        yield number, INLINE_CODE.sub("", line)
+        yield number, line if keep_code else INLINE_CODE.sub("", line)
 
 
 def anchors(text):
     result, seen = set(), {}
-    for _, line in prose_lines(text):
+    # GitHub keeps the text of inline code in the anchor: "## The `next` field" becomes #the-next-field.
+    for _, line in prose_lines(text, keep_code=True):
         match = re.match(r"^#{1,6}\s+(.*?)\s*#*\s*$", line)
         if not match:
             continue
@@ -97,13 +98,14 @@ def self_test():
         root = Path(tmp)
         (root / "docs").mkdir()
         (root / "docs/guide.md").write_text(
-            "# Guide\n\n## Що охоплює (коротко)\n\n## Repeated\n\n## Repeated\n", encoding="utf-8"
+            "# Guide\n\n## Що охоплює (коротко)\n\n## Repeated\n\n## Repeated\n\n## The `next` field\n", encoding="utf-8"
         )
         (root / "README.md").write_text(
             "\n".join([
                 "[ok file](docs/guide.md)",
                 "[ok anchor](docs/guide.md#що-охоплює-коротко)",
                 "[ok repeated](docs/guide.md#repeated-1)",
+                "[ok code in heading](docs/guide.md#the-next-field)",
                 "[ok external](https://example.org/missing)",
                 "`[in inline code](missing.md)`",
                 "```",
@@ -117,9 +119,9 @@ def self_test():
         )
         problems, _ = check(root)
         expected = [
-            "README.md:9: missing file docs/missing.md",
-            "README.md:10: missing anchor docs/guide.md#nowhere",
-            "README.md:11: missing file img/missing.png",
+            "README.md:10: missing file docs/missing.md",
+            "README.md:11: missing anchor docs/guide.md#nowhere",
+            "README.md:12: missing file img/missing.png",
         ]
         if problems != expected:
             print("FAIL link checker self-test")
