@@ -671,6 +671,9 @@ jobs:
         with:
           api-level: 34
           script: ./e2e/scripts/run-e2e.sh android
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: android-e2e-report, path: e2e-report.xml }
 ```
 
 To run only smoke on PRs and the full suite nightly, add a second workflow with `on: schedule` and pass `--smoke` only in the PR version.

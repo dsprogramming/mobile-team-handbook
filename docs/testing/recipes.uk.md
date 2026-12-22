@@ -671,6 +671,9 @@ jobs:
         with:
           api-level: 34
           script: ./e2e/scripts/run-e2e.sh android
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: android-e2e-report, path: e2e-report.xml }
 ```
 
 Щоб на PR ішов лише smoke, а повний набір — щоночі, додають другий workflow з `on: schedule` і передають `--smoke` лише в PR-версії.
