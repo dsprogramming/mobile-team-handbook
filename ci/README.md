@@ -28,6 +28,7 @@ Nothing talks to GitHub or needs a token.
 | `tools/android` in a throwaway project with a made-up Gradle, adb and Maestro | A failed or unset step that looks like a success, a test run on the wrong device, a green run without tests, a Maestro download with a wrong checksum |
 | `tools/git/chain.py` self-test | Broken PR chain logic, a merge plan that hides a missing approval or leaves the next PR on an old branch |
 | `tools/handbook.py` self-test | Connecting a project from one downloaded file, or updating it from a release, that loses its changes, takes a damaged or older file, writes outside its folder or leaves a script that does not start |
+| `tools/ci/runs.py` self-test | A failed, cancelled or missing run that looks like a success, a wait that never ends |
 | `tools/ci/junit_failures.py` self-test | A failed test or an unreadable report that looks like a success |
 | Board scripts start | A script that fails before doing any work, for example on an import |
 | Recipes from `docs/ai/recipes.md` | A file from the recipes that reads well but does not work |

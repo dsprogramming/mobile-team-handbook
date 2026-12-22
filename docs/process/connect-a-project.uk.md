@@ -53,7 +53,7 @@ python3 tools/git/chain.py --repo example-org/shop
 | Модуль | Що дає | Яким проєктам |
 |---|---|---|
 | `git` | [Ланцюжок PR](stacked-prs.uk.md), його верхівку й план злиття | Будь-який проєкт на GitHub |
-| `ci` | [Тести, що впали](ci-runs.uk.md#список-тестів-що-впали), із завантажених звітів | Будь-який проєкт, чиї тести пишуть JUnit XML |
+| `ci` | [Запуски CI](ci-runs.uk.md#короткий-шлях-runspy) гілки, очікування їх і причина падіння | Будь-який проєкт із GitHub Actions; для назв тестів, що впали, потрібні звіти JUnit XML |
 | `board` | [Борду GitHub](../../tools/board/README.uk.md), задачі й баги з файлу | Будь-який проєкт із GitHub Projects |
 | `ios` | [Збирання, тести, правила й межі шарів](../../tools/ios/README.uk.md) | Проєкти з Xcode |
 | `android` | [Швидка перевірка, тести на пристрої, Maestro](../../tools/android/README.uk.md) | Проєкти з Gradle та Android-застосунком |
@@ -117,7 +117,7 @@ shop/
     ├── handbook_config.py         ← читає handbook.toml
     ├── handbook.lock.json         ← встановлена версія і хеш кожного файлу
     ├── git/chain.py
-    └── ci/junit_failures.py
+    └── ci/runs.py, ci/junit_failures.py
 ```
 
 Завантажений файл переїжджає в цю папку, тож у корені нічого зайвого не лишається.
@@ -177,7 +177,9 @@ board_owner = "example-org"
 | Звідки починати нову гілку | `python3 scripts/handbook/git/chain.py` |
 | У якому порядку зливати ланцюжок | `python3 scripts/handbook/git/chain.py --merge-plan` |
 | Злити лише нижню, схвалену частину | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
-| Які тести впали | `python3 scripts/handbook/ci/junit_failures.py "ci-reports/$run_id"` |
+| Що зараз робить CI і чим закінчився останній запуск | `python3 scripts/handbook/ci/runs.py` |
+| Дочекатися CI після пушу | `python3 scripts/handbook/ci/runs.py --watch` |
+| Чому CI впав і які саме тести | `python3 scripts/handbook/ci/runs.py --report` |
 | Перевірити файл із багами, перш ніж їх завести | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Перевести задачу або PR в інший статус | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | Стан борди | `python3 scripts/handbook/board/board_report.py` |

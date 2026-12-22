@@ -222,6 +222,7 @@ mobile-team-handbook/
 │   │   ├── example-bugs.md
 │   │   └── example-epic.md
 │   ├── ci/
+│   │   ├── runs.py            ← запуски гілки: поточний, останній і чому він упав
 │   │   └── junit_failures.py  ← тести, що впали, із завантажених JUnit-звітів
 │   ├── git/
 │   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, порядок злиття

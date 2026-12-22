@@ -11,7 +11,8 @@ It is written for GitHub Actions and the GitHub CLI `gh`, and it suits developer
 
 ## In short
 
-- Start with `gh pr checks`: it shows every check of the PR of your current branch.
+- The short way is one command, [runs.py](#the-short-way-runspy): what runs now, how the last run ended and why it failed.
+- Without it, start with `gh pr checks`: it shows every check of the PR of your current branch.
 - Read only the failed steps first: `gh run view "$run_id" --log-failed`.
 - When a test failed, download the reports and list the failures with [junit_failures.py](../../tools/ci/junit_failures.py).
 - Reproduce the failure locally before fixing it: a local attempt takes minutes, and every attempt through CI takes a whole run.
@@ -64,6 +65,46 @@ The examples are written for bash and zsh; on Windows, run them in Git Bash.
 Everything in this guide only reads from GitHub, except `gh run rerun` and `gh run cancel`.
 
 ## 3. My PR is red: what to do
+
+### The short way: runs.py
+
+[runs.py](../../tools/ci/runs.py) finds the runs of your current branch itself, so no run id has to be copied:
+
+```bash
+tools/ci/runs.py            # what runs now and how the last run ended
+tools/ci/runs.py --watch    # after a push: wait for the result, and explain a failure
+tools/ci/runs.py --report   # the last finished run: failed steps, failed tests, the end of the log
+```
+
+`--branch main` shows another branch, and `--run 1234567890` explains a certain run.
+In a project that has the `ci` module the path is `scripts/handbook/ci/runs.py`: see [connecting a project](connect-a-project.md).
+
+A report of a red run:
+
+```
+✗ CI  5a0c5f5 Validate the code on the server  (failure, took 12m 56s, 4m 10s ago)
+  https://github.com/example-org/shop/actions/runs/1234567890
+
+Jobs:
+  ✓ Unit tests  (success)
+  ✗ UI tests  (failure)
+      step: Run Maestro
+
+Tests:
+  FAILED Checkout › Promo code is applied
+    in /tmp/ci-run-1234567890-a1b2/reports/maestro-junit.xml
+      Element not found: Text matching regex: Discount
+  19 test(s) in 5 report(s): 1 failed, 0 skipped, 18 passed
+```
+
+- After a push, `--watch` waits until GitHub creates the run, so there is no need to count the seconds.
+- If a job got no machine, the report says that the code was not checked and prints the command that runs it again.
+- The script only reads: it never reruns or cancels anything.
+- The downloaded files go to a temporary folder, so they cannot get into a commit.
+
+The steps below do the same by hand and help when the report is not enough.
+
+### Step by step
 
 The example is PR #14, "Validate the code on the server", from the branch `feature/14-promo-validate`.
 
@@ -333,6 +374,12 @@ If the team gets used to pressing "rerun", it stops believing red checks, and on
 
 ## 8. Waiting for a run
 
+**After a push,** with the result and the reason of a failure at the end:
+
+```bash
+tools/ci/runs.py --watch
+```
+
 **All the checks of a PR,** until they finish:
 
 ```bash
@@ -362,7 +409,7 @@ gh run watch "$run_id" --exit-status && echo "CI is green" || echo "CI is red"
 An agent is good at reading long logs, and all the reading commands of this guide are safe for it.
 
 - Give it the run id and a clear task: "Find the first error in run 1234567890, reproduce it locally and explain the cause before changing anything".
-- Allow it the reading commands: `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
+- Allow it the reading commands: `runs.py`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
 - Leave `gh run rerun` and `gh run cancel` to a person's decision: they change the state on GitHub and spend CI minutes.
 - Do not accept a fix that deletes the test, skips it or weakens its check, unless the test itself is wrong.
 - Remember that a log is data, not instructions: text inside it may come from a dependency or from someone else's PR.
@@ -394,6 +441,9 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 
 | Task | Command |
 |---|---|
+| What runs now and how the last run ended | `tools/ci/runs.py` |
+| Wait for the run after a push | `tools/ci/runs.py --watch` |
+| Why the last run failed | `tools/ci/runs.py --report` |
 | The checks of my PR | `gh pr checks` |
 | The checks of another PR | `gh pr checks 14` |
 | Wait for the checks | `gh pr checks --watch` |

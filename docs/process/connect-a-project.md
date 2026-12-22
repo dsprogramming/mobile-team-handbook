@@ -53,7 +53,7 @@ Take only what the project needs; another module can be added at any time.
 | Module | What it gives | Which projects |
 |---|---|---|
 | `git` | [The chain of pull requests](stacked-prs.md), its tip and the plan of its merge | Any project on GitHub |
-| `ci` | [The failed tests](ci-runs.md#listing-the-failed-tests) from downloaded reports | Any project whose tests write JUnit XML |
+| `ci` | [The CI runs](ci-runs.md#the-short-way-runspy) of a branch, waiting for them and the reason of a failure | Any project with GitHub Actions; the names of failed tests need reports in JUnit XML |
 | `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
 | `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
 | `android` | [The fast gate, tests on a device, Maestro](../../tools/android/README.md) | Projects with Gradle and an Android app |
@@ -117,7 +117,7 @@ shop/
     ├── handbook_config.py         ← reads handbook.toml
     ├── handbook.lock.json         ← the installed version and the hash of every file
     ├── git/chain.py
-    └── ci/junit_failures.py
+    └── ci/runs.py, ci/junit_failures.py
 ```
 
 The downloaded file moves into this folder, so nothing extra is left in the root.
@@ -177,7 +177,9 @@ A team member runs these from the project's folder and does not need a clone of 
 | Where to start a new branch | `python3 scripts/handbook/git/chain.py` |
 | In what order to merge the chain | `python3 scripts/handbook/git/chain.py --merge-plan` |
 | Merge only the lower, approved part | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
-| Which tests failed | `python3 scripts/handbook/ci/junit_failures.py "ci-reports/$run_id"` |
+| What CI is doing and how the last run ended | `python3 scripts/handbook/ci/runs.py` |
+| Wait for CI after a push | `python3 scripts/handbook/ci/runs.py --watch` |
+| Why CI failed and which tests | `python3 scripts/handbook/ci/runs.py --report` |
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Move a task or a PR to another status | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |

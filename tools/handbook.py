@@ -8,7 +8,7 @@ Nothing is committed or sent anywhere: the result is ordinary changed files that
 
 Modules, each of them a folder:
   git      the chain of open pull requests and its merge plan
-  ci       the failed tests from downloaded reports
+  ci       the CI runs of a branch, why they failed, and the failed tests
   board    the GitHub board, tasks and bugs from a file
   ios      build, tests and guards for a project with Xcode
   android  build, tests on a device and guards for a project with Gradle
@@ -61,7 +61,7 @@ BASE = ("tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
 
 MODULES = {
     "git": "the chain of open pull requests and its merge plan",
-    "ci": "the failed tests from downloaded reports",
+    "ci": "the CI runs of a branch, why they failed, and the failed tests",
     "board": "the GitHub board, tasks and bugs from a file",
     "ios": "build, tests and guards for a project with Xcode",
     "android": "build, tests on a device and guards for a project with Gradle",
@@ -74,7 +74,7 @@ STARTERS = {"ios": {"config.example.sh": "ios-tools.config", "check-diff.rules":
             "android": {"config.example.sh": "android-tools.config"}}
 COMMANDS = {
     "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan", "python3 {folder}/git/chain.py --merge-plan --up-to <PR>"],
-    "ci": ["python3 {folder}/ci/junit_failures.py <folder with reports>"],
+    "ci": ["python3 {folder}/ci/runs.py", "python3 {folder}/ci/runs.py --watch", "python3 {folder}/ci/runs.py --report"],
     "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py",
               "python3 {folder}/board/set_status.py \"In Review\" <issue or PR>"],
     "ios": ["{folder}/ios/verify.sh"],

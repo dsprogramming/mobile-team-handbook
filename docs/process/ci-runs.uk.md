@@ -11,7 +11,8 @@
 
 ## Коротко
 
-- Почніть з `gh pr checks`: команда показує всі перевірки PR вашої поточної гілки.
+- Короткий шлях — одна команда, [runs.py](#короткий-шлях-runspy): що запущено зараз, чим закінчився останній запуск і чому він упав.
+- Без неї почніть з `gh pr checks`: команда показує всі перевірки PR вашої поточної гілки.
 - Спершу читайте лише кроки, що впали: `gh run view "$run_id" --log-failed`.
 - Якщо впав тест, завантажте звіти й виведіть список падінь скриптом [junit_failures.py](../../tools/ci/junit_failures.py).
 - Відтворіть падіння локально, перш ніж виправляти: локальна спроба займає хвилини, а кожна спроба через CI — цілий запуск.
@@ -64,6 +65,46 @@ run_id=1234567890
 Усе в цьому посібнику лише читає з GitHub, крім `gh run rerun` і `gh run cancel`.
 
 ## 3. Мій PR червоний: що робити
+
+### Короткий шлях: runs.py
+
+[runs.py](../../tools/ci/runs.py) сам знаходить запуски вашої поточної гілки, тож id запуску копіювати не треба:
+
+```bash
+tools/ci/runs.py            # what runs now and how the last run ended
+tools/ci/runs.py --watch    # after a push: wait for the result, and explain a failure
+tools/ci/runs.py --report   # the last finished run: failed steps, failed tests, the end of the log
+```
+
+`--branch main` показує іншу гілку, а `--run 1234567890` пояснює певний запуск.
+У проєкті з модулем `ci` шлях такий: `scripts/handbook/ci/runs.py`, див. [підключення проєкту](connect-a-project.uk.md).
+
+Звіт про червоний запуск:
+
+```
+✗ CI  5a0c5f5 Validate the code on the server  (failure, took 12m 56s, 4m 10s ago)
+  https://github.com/example-org/shop/actions/runs/1234567890
+
+Jobs:
+  ✓ Unit tests  (success)
+  ✗ UI tests  (failure)
+      step: Run Maestro
+
+Tests:
+  FAILED Checkout › Promo code is applied
+    in /tmp/ci-run-1234567890-a1b2/reports/maestro-junit.xml
+      Element not found: Text matching regex: Discount
+  19 test(s) in 5 report(s): 1 failed, 0 skipped, 18 passed
+```
+
+- Після пушу `--watch` чекає, поки GitHub створить запуск, тож рахувати секунди не треба.
+- Якщо для job не знайшлося машини, звіт каже, що код не перевірено, і друкує команду, яка запустить її ще раз.
+- Скрипт лише читає: він нічого не перезапускає й не скасовує.
+- Завантажені файли йдуть у тимчасову папку, тож не можуть потрапити в коміт.
+
+Кроки нижче роблять те саме вручну й допомагають, коли звіту замало.
+
+### Крок за кроком
 
 Приклад — PR #14 «Validate the code on the server» з гілки `feature/14-promo-validate`.
 
@@ -333,6 +374,12 @@ gh run cancel "$run_id"
 
 ## 8. Як дочекатися запуску
 
+**Після пушу,** з результатом і причиною падіння наприкінці:
+
+```bash
+tools/ci/runs.py --watch
+```
+
 **Усі перевірки PR,** доки вони не завершаться:
 
 ```bash
@@ -362,7 +409,7 @@ gh run watch "$run_id" --exit-status && echo "CI is green" || echo "CI is red"
 Агент добре читає довгі логи, і всі команди читання з цього посібника для нього безпечні.
 
 - Дайте йому id запуску й чітку задачу: «Знайди першу помилку в запуску 1234567890, відтвори її локально й поясни причину, перш ніж щось змінювати».
-- Дозвольте йому команди читання: `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
+- Дозвольте йому команди читання: `runs.py`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
 - Рішення про `gh run rerun` і `gh run cancel` лишіть людині: вони змінюють стан на GitHub і витрачають хвилини CI.
 - Не приймайте виправлення, яке видаляє тест, пропускає його або послаблює його перевірку, якщо сам тест не хибний.
 - Пам'ятайте, що лог — це дані, а не інструкції: текст у ньому може походити із залежності або з чужого PR.
@@ -394,6 +441,9 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 
 | Завдання | Команда |
 |---|---|
+| Що запущено зараз і чим закінчився останній запуск | `tools/ci/runs.py` |
+| Дочекатися запуску після пушу | `tools/ci/runs.py --watch` |
+| Чому впав останній запуск | `tools/ci/runs.py --report` |
 | Перевірки мого PR | `gh pr checks` |
 | Перевірки іншого PR | `gh pr checks 14` |
 | Дочекатися перевірок | `gh pr checks --watch` |
