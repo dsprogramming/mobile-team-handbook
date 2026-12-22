@@ -13,6 +13,8 @@ so nothing has to be pasted or stored anywhere.
 Severity emoji map onto the organization-wide `Priority` field vocabulary (Urgent / High / Medium / Low),
 which is why the labels say `priority: urgent` and not `priority: critical`.
 
+With handbook.toml in the project, `--repo` comes from there and can be left out.
+
 Usage:
   ./import_issues.py --file example-backlog.md --repo <org>/<repo> --dry-run
   ./import_issues.py --file example-backlog.md --repo <org>/<repo> --dry-run --show-body --limit 1
@@ -29,6 +31,12 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+# handbook_config.py lies one folder above, both in the handbook and in a project the scripts are installed into.
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.dont_write_bytecode = True  # no __pycache__ in the project
+import handbook_config  # noqa: E402
 
 API = "https://api.github.com"
 
@@ -136,7 +144,7 @@ def labels_for(item, source_label):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--file", required=True)
-    ap.add_argument("--repo", required=True, help="owner/name of the repository to create issues in")
+    ap.add_argument("--repo", help="owner/name of the repository to create issues in; from handbook.toml by default")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--create-labels", action="store_true")
     ap.add_argument("--labels-only", action="store_true",
@@ -150,6 +158,9 @@ def main():
                     help="label marking where the items came from; "
                          "ignored for REVIEW.md and IMPROVEMENTS.md, which have their own")
     a = ap.parse_args()
+    a.repo = a.repo or handbook_config.project().get("repo")
+    if not a.repo:
+        ap.error("--repo is required when there is no handbook.toml with a repo")
 
     fname = a.file.rsplit("/", 1)[-1]
     source_label, source_colour = SOURCE.get(fname, (a.source_label, SOURCE_COLOUR))

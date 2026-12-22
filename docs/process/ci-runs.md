@@ -264,7 +264,7 @@ FAILED DemoShopUITests.PromoCodeTests › testExpiredCodeShowsError
 24 test(s) in 1 report(s): 1 failed, 2 skipped, 21 passed
 ```
 
-The script needs only Python 3, so you can copy it into your project, for example into `tools/ci/`, or run it from a clone of the handbook by its full path.
+The script needs only Python 3: [connect it to your project](connect-a-project.md) or run it from a clone of the handbook by its full path.
 
 | Option | What it does |
 |---|---|

@@ -66,6 +66,7 @@ step "Python syntax" python3 -I -m py_compile $(python_scripts)
 step "tools/ios check-diff self-test" env IOS_TOOLS_CONFIG=/dev/null IOS_DIFF_RULES="$ROOT/tools/ios/check-diff.rules" tools/ios/check-diff.sh --self-test
 step "tools/ios check-layers self-test" env IOS_TOOLS_CONFIG=/dev/null IOS_LAYERS_RULES="$ROOT/tools/ios/layers.rules" tools/ios/check-layers.sh --self-test
 step "tools/git chain self-test" python3 -I tools/git/chain.py --self-test
+step "tools/handbook self-test" python3 -I tools/handbook.py --self-test
 step "tools/ci junit self-test" python3 -I tools/ci/junit_failures.py --self-test
 step "Board scripts start" bash -c 'for f in tools/board/*.py; do python3 -I "$f" --help >/dev/null || { echo "$f --help failed"; exit 1; }; done'
 

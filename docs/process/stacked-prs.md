@@ -97,6 +97,38 @@ Do it only if the team agreed to it and nobody but the author works on those bra
 4. Close by hand the issues the chain marked as `Related`.
 5. Repeat for the next PR.
 
+### Merging a long chain
+
+With nine open PRs it is easy to merge the wrong one or to miss a base that did not change.
+The script prints the whole plan with ready commands and runs none of them:
+
+```bash
+tools/git/chain.py --merge-plan
+```
+
+1. **Make sure the tip is green.**
+   It holds every change of the chain, so its result says what `main` will be like at the end.
+2. **Check that the branches do not lag behind.**
+   If a lower PR got a fix, first merge it up the chain, as described [above](#when-a-pr-at-the-bottom-changes).
+3. **Look at how the next PR gets its new base.**
+   When "Automatically delete head branches" is off, GitHub does not retarget it: `gh pr edit <number> --base main` does.
+   Without this step the PR is merged into the old branch, and its changes never reach `main`.
+4. **Merge one PR with a merge commit and check the next one.**
+   Its base must be `main`, and the number of changed files must be the same as before.
+   GitHub needs a few seconds to recalculate, so `mergeable` may be `UNKNOWN` at first.
+5. **After the last PR, wait for CI on `main`.**
+
+**If the PRs in the middle are red.**
+Find the cause first, as described in [CI runs](ci-runs.md).
+If the failure is already fixed higher in the chain and the tip is green, there are two ways:
+
+| Way | What it costs | When |
+|---|---|---|
+| Merge the whole chain in one go | `main` is red until the last merge, so nobody should branch from it or release in between | One author or a short agreed window |
+| Move the fix down to the PR where the problem appeared, then merge it up | Every branch above gets one more merge and one more CI run | Several people work from `main`, or PRs are merged on different days |
+
+If the tip is red too, do not start merging.
+
 ### Squash merging
 
 Squash turns all the commits of #12 into one new commit in `main`.
@@ -152,11 +184,14 @@ How to set this up is described in the [chapter on AI-assisted development](../a
 
 ## The chain.py script
 
+To have the script and its settings inside your own project, [connect it](connect-a-project.md).
+
 ```bash
 tools/git/chain.py                        # the chain of the current repository
 tools/git/chain.py --repo <owner>/<name>  # of another one
 tools/git/chain.py --trunk develop        # if the chain starts from develop
 tools/git/chain.py --tip                  # only the tip's name, for hooks and scripts
+tools/git/chain.py --merge-plan           # the commands that merge the chain, in order
 tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```
 

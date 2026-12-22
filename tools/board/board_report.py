@@ -5,6 +5,8 @@ Fetches each board itself, so it needs no prepared input.
 
 Needs `gh` signed in with the `read:project` scope.
 
+With handbook.toml in the project, the owner and the board come from there and can be left out.
+
 Usage:
   ./board_report.py --owner <org> 2             # one board
   ./board_report.py --owner <org> 2 1           # several boards
@@ -16,6 +18,12 @@ import collections
 import json
 import subprocess
 import sys
+from pathlib import Path
+
+# handbook_config.py lies one folder above, both in the handbook and in a project the scripts are installed into.
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.dont_write_bytecode = True  # no __pycache__ in the project
+import handbook_config  # noqa: E402
 
 # Column order across teams; anything unknown sinks to the bottom, "no status" last.
 ORDER = [
@@ -80,11 +88,17 @@ def render(owner, number):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--owner", required=True, help="organization or user that owns the boards")
-    ap.add_argument("numbers", nargs="+", type=int, help="board numbers from the project URL")
+    ap.add_argument("--owner", help="organization or user that owns the boards; from handbook.toml by default")
+    ap.add_argument("numbers", nargs="*", type=int, help="board numbers from the project URL; from handbook.toml by default")
     a = ap.parse_args()
-    for number in a.numbers:
-        render(a.owner, number)
+    settings = handbook_config.project()
+    owner = a.owner or settings.get("board_owner") or str(settings.get("repo", "")).split("/")[0]
+    # The board of the project belongs to its own owner, so with another --owner the numbers must be given.
+    numbers = a.numbers or ([settings["board"]] if "board" in settings and not a.owner else [])
+    if not owner or not numbers:
+        ap.error("--owner and a board number are required when handbook.toml does not set them")
+    for number in numbers:
+        render(owner, number)
 
 
 if __name__ == "__main__":

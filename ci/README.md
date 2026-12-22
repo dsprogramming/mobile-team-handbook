@@ -24,6 +24,7 @@ Nothing talks to GitHub or needs a token.
 | Python syntax | Scripts that do not compile |
 | `tools/ios` self-tests | A rule in `check-diff.rules` or `layers.rules` that does not catch its own example |
 | `tools/git/chain.py` self-test | Broken PR chain logic |
+| `tools/handbook.py` self-test | Connecting or updating a project that loses its changes, writes outside its folder or leaves a script that does not start |
 | `tools/ci/junit_failures.py` self-test | A failed test or an unreadable report that looks like a success |
 | Board scripts start | A script that fails before doing any work, for example on an import |
 | Recipes from `docs/ai/recipes.md` | A file from the recipes that reads well but does not work |

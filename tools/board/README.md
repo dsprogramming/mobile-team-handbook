@@ -5,7 +5,7 @@
 Five scripts that create a GitHub board following the process in this handbook, fill it with tasks from a Markdown document, file bugs and tasks from a Markdown file, file an epic with its sub-issues, and show the state of the board.
 
 > The scripts are generic: they contain no names of organisations, repositories or boards.
-> Everything specific is passed as arguments (`--owner`, `--repo`, the board number).
+> Everything specific is passed as arguments (`--owner`, `--repo`, the board number) or set once in `handbook.toml`: see [connecting a project](../../docs/process/connect-a-project.md).
 > The example backlog [example-backlog.md](example-backlog.md) is written for an invented "Demo Shop" app.
 
 The process itself — statuses, fields, automations — is described in [process/board-and-workflow.md](../../docs/process/board-and-workflow.md).
@@ -32,7 +32,7 @@ Step 4 is run whenever a report is needed.
 
 Everything runs in an ordinary terminal: Python 3 and the GitHub CLI, without any IDE or AI tools.
 
-- `python3` 3.8 or newer; on macOS it comes with the Xcode command line tools (`xcode-select --install`).
+- `python3` 3.9 or newer; on macOS it comes with the Xcode command line tools (`xcode-select --install`).
 - `gh`, the GitHub CLI, signed in.
 - `git` that already pushes to the repository, because `import_issues.py` takes the same token.
 - **Write access to the repository** (to create issues and labels) and **permission to create projects in the organisation** (to create the board).

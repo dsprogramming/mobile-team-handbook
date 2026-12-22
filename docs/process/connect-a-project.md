@@ -1,0 +1,247 @@
+# Connecting a project: the handbook scripts in your repository
+
+**English** · [Українська](connect-a-project.uk.md)
+
+> **This is a general process, not the rules of a particular project.**
+> The organisation and repository in the examples are invented: replace `example-org/shop` with your own.
+
+The handbook has ready scripts: they show a chain of pull requests, list failed tests, file bugs and build an iOS app.
+This guide shows how to add only the ones you need to your project, set them up once and get their updates later.
+One person connects the project; everyone else gets the scripts with an ordinary `git pull` and installs nothing extra.
+
+## In short
+
+- Try a script without connecting anything: [section 1](#1-try-it-without-connecting).
+- Connect: `handbook.py init --modules git,ci` copies the chosen folders and creates `handbook.toml`.
+- The settings live in one file, `handbook.toml`, so nobody types the repository name in every command.
+- Update: `handbook.py update` brings the newer files, and they go through a pull request like any other change.
+- Do not edit the copied scripts: improve them in the handbook, and every project gets the improvement.
+
+## Contents
+
+1. [Try it without connecting](#1-try-it-without-connecting)
+2. [Choosing the modules](#2-choosing-the-modules)
+3. [Connecting in five minutes](#3-connecting-in-five-minutes)
+4. [The settings: handbook.toml](#4-the-settings-handbooktoml)
+5. [Everyday commands](#5-everyday-commands)
+6. [Updating](#6-updating)
+7. [Why copies and not a submodule or a package](#7-why-copies-and-not-a-submodule-or-a-package)
+8. [Disconnecting](#8-disconnecting)
+9. [If something goes wrong](#9-if-something-goes-wrong)
+
+## 1. Try it without connecting
+
+Clone the handbook next to your project, if you have not done it during [onboarding](onboarding.md#5-the-handbook-scripts):
+
+```bash
+gh repo clone dsprogramming/mobile-team-handbook
+```
+
+Then, from the handbook's folder, look at the open pull requests of any repository you can read:
+
+```bash
+python3 tools/git/chain.py --repo example-org/shop
+```
+
+The script only reads, so it is a safe way to see whether it is useful to you.
+
+## 2. Choosing the modules
+
+A module is one folder with scripts.
+Take only what the project needs; another module can be added at any time.
+
+| Module | What it gives | Which projects |
+|---|---|---|
+| `git` | [The chain of pull requests](stacked-prs.md), its tip and the plan of its merge | Any project on GitHub |
+| `ci` | [The failed tests](ci-runs.md#listing-the-failed-tests) from downloaded reports | Any project whose tests write JUnit XML |
+| `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
+| `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
+
+Git works the same for iOS, Android, web and backend, so `git` and `ci` suit almost everyone.
+If the project already has its own build scripts, compare them with the `ios` module before adding it: two scripts for one job confuse people.
+
+## 3. Connecting in five minutes
+
+One person does this, on a separate branch of the project.
+You need `git`, `gh` and `python3` 3.9 or newer, which macOS already has with the command line tools.
+
+**Step 1. Look at the plan.**
+From the project's folder:
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci --dry-run
+```
+
+The command takes the repository and the main branch from `origin` and shows every file it would add.
+Nothing is written yet.
+
+**Step 2. Connect.**
+The same command without `--dry-run` shows the plan again and asks before writing:
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci
+```
+
+The project gets:
+
+```
+shop/
+├── handbook.toml                  ← the settings of the project; you edit this file
+└── scripts/handbook/              ← the copied scripts; you do not edit these
+    ├── README.md                  ← what is here and how to run it
+    ├── LICENSE
+    ├── handbook_config.py         ← reads handbook.toml
+    ├── handbook.lock.json         ← the installed version and the hash of every file
+    ├── git/chain.py
+    └── ci/junit_failures.py
+```
+
+If the project already has a folder spelled `Scripts`, the new one goes into it.
+The `ios` module also creates `ios-tools.config`, `check-diff.rules` and `layers.rules` in the root: they belong to the project, so fill them in, and updates never touch them.
+
+**Step 3. Check.**
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py doctor
+```
+
+Every line should say `ok`; next to a `FAIL` there is a hint on how to fix it.
+
+**Step 4. Tell the team.**
+At the end `init` prints a few lines for `AGENTS.md` or the project's README: where the scripts came from and when to run them.
+Add them, commit everything and open an ordinary pull request.
+
+## 4. The settings: handbook.toml
+
+```toml
+[handbook]
+modules = ["git", "ci", "board"]
+folder = "scripts/handbook"
+
+[project]
+repo = "example-org/shop"
+trunk = "main"
+board = 1
+board_owner = "example-org"
+```
+
+| Key | What it means | When it is needed |
+|---|---|---|
+| `modules` | The folders to install | Always |
+| `folder` | Where they lie in the project | Always; `init` fills it in |
+| `repo` | The repository on GitHub, `owner/name` | For `git` and `board` |
+| `trunk` | The branch the work starts from and is merged into | When it is not `main` |
+| `board` | The number from the board's address | For `board` |
+| `board_owner` | Who owns the board | When it is not the owner of the repository |
+
+An option in the command always wins over the file.
+With `--repo` of another repository the project's settings are not used at all, so the board of one project never gets the tasks of another.
+
+There are no passwords or tokens here, and there must not be: access comes from each person's own `gh auth login`.
+
+## 5. Everyday commands
+
+A team member runs these from the project's folder and does not need a clone of the handbook.
+
+| Task | Command |
+|---|---|
+| Where to start a new branch | `python3 scripts/handbook/git/chain.py` |
+| In what order to merge the chain | `python3 scripts/handbook/git/chain.py --merge-plan` |
+| Which tests failed | `python3 scripts/handbook/ci/junit_failures.py "ci-reports/$run_id"` |
+| Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
+| The state of the board | `python3 scripts/handbook/board/board_report.py` |
+| Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
+
+> **`create_issues.py` without `--dry-run` creates real issues.**
+> Always look at the dry run first.
+
+## 6. Updating
+
+The handbook keeps improving, but a project changes only when its team decides so.
+Nothing updates by itself: a new version of a script cannot break the project overnight.
+
+**Get the latest handbook:**
+
+```bash
+git -C ../mobile-team-handbook pull
+```
+
+**See whether there is something new for this project:**
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py status
+```
+
+**Update on a separate branch:**
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py update
+```
+
+The command shows a list and asks before writing:
+
+```
+Installed: 0.1.0 1a2b3c4
+Handbook:  0.2.0 5d6e7f8
+
+  ~ update scripts/handbook/git/chain.py
+  + add    scripts/handbook/git/stats.py
+  ! keep   scripts/handbook/ci/junit_failures.py  changed in this project, not touched
+```
+
+| Sign | What it means |
+|---|---|
+| `+` | A new file, or one that was deleted in the project |
+| `~` | The handbook has a newer version, and nobody changed the file here |
+| `-` | The handbook no longer has this file |
+| `!` | The file was changed in the project, so the update leaves it alone |
+
+Look through `git diff`, let CI run and merge the pull request.
+If the new version does not suit you, close the pull request: the project stays on the old one.
+
+**A module is added or removed the same way:** change `modules` in `handbook.toml` and run `update`.
+
+### If a script needs a change
+
+- **The change is useful to everyone:** make it in the handbook with a pull request, then run `update` in the project.
+- **The change is only for this project:** first see whether a setting can solve it.
+  If not, copy the script out of `scripts/handbook/` under another name, and it becomes the project's own.
+- **The script was already edited in place:** `update` shows it with `!` and keeps it.
+  To return to the handbook's version, delete the file and run `update` again.
+
+### Several projects
+
+Each project has its own `handbook.lock.json`, so projects can stay on different versions.
+An update goes to one project first, and to the others after it has worked there for a while.
+
+## 7. Why copies and not a submodule or a package
+
+| Way | Good | Bad | When |
+|---|---|---|---|
+| **Copied folders with a lock file** | Works right after `git clone`, in CI too; the change is visible in the pull request; only the needed folders | An update has to be started by a person | The default |
+| Git submodule | An exact version of the source | Brings the whole repository, not one folder; everybody needs `--recursive`, and CI needs an extra setting; the pull request shows only a changed commit id | One closed team that already uses submodules |
+| Package | An ordinary version number, an ordinary update command | Has to be published and installed on every computer; iOS shell scripts and rules do not fit well | Many projects and a stable set of commands |
+| Download on every run | Always the latest | Somebody else's change runs in your project without a review, and nothing works without a network | Never |
+
+Moving to a package later is not a problem: `handbook.toml` stays the same, only the way the scripts arrive changes.
+
+## 8. Disconnecting
+
+Delete the folder from `folder` and `handbook.toml`, and remove the lines from `AGENTS.md`.
+If the `ios` module was connected, also delete `ios-tools.config`, `check-diff.rules` and `layers.rules`.
+The scripts change nothing outside these files, so nothing else is left.
+
+## 9. If something goes wrong
+
+| Message | Cause and fix |
+|---|---|
+| `This is not a Git repository` | The command was run from the wrong folder: go to the project's folder |
+| `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci` or `ios`, or give the GitHub repository with `--repo` |
+| `handbook.toml already exists` | The project is already connected: use `update` |
+| `handbook.toml: line …` | A typo in the settings: text goes in double quotes, a list on one line |
+| `… is damaged: restore it from Git` | The lock file was edited or merged with a conflict: `git checkout main -- scripts/handbook/handbook.lock.json`, then `update` |
+| `there is nobody to ask, so repeat with --yes` | The command runs without a person, for example from an agent: look at `--dry-run`, then add `--yes` |
+| `No module named 'handbook_config'` | Only one script was copied by hand: connect the project with `init` |
+
+The handbook is free for noncommercial use, including volunteer projects; regular commercial work needs a permission.
+The terms are in the `LICENSE` file, which is copied together with the scripts.

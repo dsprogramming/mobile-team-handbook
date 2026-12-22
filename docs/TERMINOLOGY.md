@@ -54,6 +54,7 @@ The CI check `ci/check_translations.py` keeps the pairs in step.
 | layer boundary | межа шарів |
 | merge bottom up | злиття знизу вгору |
 | mock | мок |
+| module (of the handbook scripts) | модуль |
 | open questions log | журнал відкритих питань |
 | permission (agent) | дозвіл |
 | product analytics | продуктова аналітика |

@@ -106,6 +106,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 🗂️ Process | [Onboarding: from an empty computer to the first task, with git, gh, an AI assistant and the handbook scripts](docs/process/onboarding.md) | Every new team member: developers, QA, designers, team leads |
 | 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
 | 🗂️ Process | [CI runs: from a red check to its cause, with logs, test reports and reruns](docs/process/ci-runs.md) | Developers, QA, team leads |
+| 🗂️ Process | [Connecting a project: the handbook scripts in your repository, with one settings file and updates](docs/process/connect-a-project.md) | Whoever sets up a repository, team leads |
 | 🗂️ Process | [Repository security and the review process: rulesets, pull requests, signed commits, pinned actions and a threat model](docs/process/repository-security.md) | Team leads, developers, whoever sets up a repository |
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
 | 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
@@ -117,6 +118,7 @@ You can trace it from the epic on the board through the requirements, the API co
 ## 🚦 Where to start
 
 - **Everyone new to the team:** [onboarding.md](docs/process/onboarding.md) — tools, access to GitHub, the repositories, an AI assistant and the first safe run of a script.
+- **Want the scripts in your own project:** [connect-a-project.md](docs/process/connect-a-project.md) — one command copies the folders you choose, and another one updates them.
 - **Developer:** [the API contract](docs/analysis/requirements/api-contract.md), [tests](docs/testing/README.md) and [AI-assisted development](docs/ai/README.md), then the naming rules in [board-and-workflow.md](docs/process/board-and-workflow.md), [stacked pull requests](docs/process/stacked-prs.md), [what to do when CI is red](docs/process/ci-runs.md) and the section "Working on tasks" in [trello-to-github.md](docs/process/trello-to-github.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.md) — how to write a bug report and how to file every bug of a regression run with one command, then "Instructions for QA" in [board-and-workflow.md](docs/process/board-and-workflow.md).
 - **Analyst or PO:** the overview [analysis/README.md](docs/analysis/README.md), then [the specification](docs/analysis/requirements/feature-spec.md), [User Story and Use Case](docs/analysis/requirements/user-story-and-use-case.md) and the epic example in [board-and-workflow.md](docs/process/board-and-workflow.md).
@@ -157,6 +159,7 @@ mobile-team-handbook/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
 │   │   ├── ci-runs.md          ← a red check: finding the run, logs, test reports, rerun or fix
+│   │   ├── connect-a-project.md  ← the scripts in your own repository: modules, settings, updates
 │   │   ├── onboarding.md       ← the first day: tools, GitHub access, repositories, an AI assistant
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
 │   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
@@ -196,6 +199,9 @@ mobile-team-handbook/
 │           ├── tracking-plan.md
 │           └── ab-test.md
 ├── tools/
+│   ├── handbook.py        ← connects a project to the scripts and updates them
+│   ├── handbook_config.py ← reads the project's handbook.toml
+│   ├── VERSION
 │   ├── board/
 │   │   ├── README.md
 │   │   ├── create_board.py
@@ -253,7 +259,7 @@ Details are in [ci/README.md](ci/README.md).
 | Web tests | Playwright with `page.route` mocks on the same fixtures |
 | Xcode | 27.2, on which the [iOS scripts](tools/ios/README.md) were verified on a real project |
 | Shell | bash 3.2 as shipped with macOS; `shellcheck` with no warnings |
-| Python | 3.11+, **standard library only** — no third-party package |
+| Python | 3.11+ for the checks in `ci/`, 3.9+ for the scripts in `tools/`; **standard library only** — no third-party package |
 | GitHub | `gh` CLI for the board scripts, the PR chain and CI runs |
 | AI agents | Claude Code (AGENTS.md imported by CLAUDE.md, hooks, skills, subagents) and Codex CLI (AGENTS.md, rules, agents) |
 | CI | GitHub Actions on Ubuntu, [one script](ci/run-all.sh) locally and in CI |

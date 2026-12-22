@@ -40,6 +40,8 @@ with a note, and the run ends with a list of issues to attach those files to in 
 
 Needs `gh` signed in; `--project` also needs the `project` scope:  gh auth refresh -s project
 
+With handbook.toml in the project, `--repo` and `--project` come from there and can be left out.
+
 Usage:
   ./create_issues.py --file bugs.md --repo <org>/<repo> --project <number> --dry-run
   ./create_issues.py --file bugs.md --repo <org>/<repo> --project <number> --dry-run --show-body --only 2
@@ -53,6 +55,12 @@ import re
 import subprocess
 import sys
 import time
+from pathlib import Path
+
+# handbook_config.py lies one folder above, both in the handbook and in a project the scripts are installed into.
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.dont_write_bytecode = True  # no __pycache__ in the project
+import handbook_config  # noqa: E402
 
 # Front matter keys that are not form fields.
 ISSUE_KEYS = {"title", "labels", "assignees", "form", "parent"}
@@ -519,8 +527,8 @@ def summary(rows, repo):
 def main():
     ap = argparse.ArgumentParser(description="Create GitHub issues from one Markdown file and put them on a board.")
     ap.add_argument("--file", required=True, help="Markdown file with one or more issues")
-    ap.add_argument("--repo", required=True, help="owner/name of the repository")
-    ap.add_argument("--project", type=int, help="board number from github.com/orgs/<owner>/projects/<number>")
+    ap.add_argument("--repo", help="owner/name of the repository; from handbook.toml by default")
+    ap.add_argument("--project", type=int, help="board number from github.com/orgs/<owner>/projects/<number>; from handbook.toml by default")
     ap.add_argument("--owner", help="board owner; defaults to the repository owner")
     ap.add_argument("--forms-dir", help="folder with issue forms; defaults to .github/ISSUE_TEMPLATE of the current "
                                         "folder, else the handbook's docs/templates/ISSUE_TEMPLATE")
@@ -530,7 +538,12 @@ def main():
     ap.add_argument("--report", help="also write the result table to this Markdown file")
     args = ap.parse_args()
 
-    owner = args.owner or args.repo.split("/")[0]
+    settings = handbook_config.project(args.repo)
+    args.repo = args.repo or settings.get("repo")
+    if not args.repo:
+        ap.error("--repo is required when there is no handbook.toml with a repo")
+    args.project = args.project or settings.get("board")
+    owner = args.owner or settings.get("board_owner") or args.repo.split("/")[0]
     forms_dir = os.path.abspath(args.forms_dir or default_forms_dir())
 
     if not os.path.exists(args.file):

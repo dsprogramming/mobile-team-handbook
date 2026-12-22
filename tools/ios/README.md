@@ -40,6 +40,9 @@ Why checks should be programs and not only rules in text is explained in the [se
 
 ## How to add it
 
+The short way is [connecting the project](../../docs/process/connect-a-project.md) with the `ios` module: it does steps 1–3 and brings updates later.
+By hand:
+
 1. Copy the folder into the repository, for example into `scripts/ios/`.
 2. Copy `config.example.sh` to the root as `ios-tools.config` and set the project and the scheme.
 3. Copy `check-diff.rules` and `layers.rules` to the root and adapt them to your project: folders, modules, rules.

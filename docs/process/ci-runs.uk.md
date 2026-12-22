@@ -264,7 +264,7 @@ FAILED DemoShopUITests.PromoCodeTests › testExpiredCodeShowsError
 24 test(s) in 1 report(s): 1 failed, 2 skipped, 21 passed
 ```
 
-Скрипту потрібен лише Python 3, тож його можна скопіювати у свій проєкт, наприклад у `tools/ci/`, або запускати з клону довідника за повним шляхом.
+Скрипту потрібен лише Python 3: [підключіть його до проєкту](connect-a-project.uk.md) або запускайте з клону довідника за повним шляхом.
 
 | Параметр | Що робить |
 |---|---|
