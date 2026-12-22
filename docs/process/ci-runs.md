@@ -98,7 +98,7 @@ Tests:
 ```
 
 - After a push, `--watch` waits until GitHub creates the run, so there is no need to count the seconds.
-- While it waits, it shows every new step, and in a terminal the last line keeps showing the time and the current step.
+- While it waits, it shows every job and step with its time: see [Waiting for a run](#8-waiting-for-a-run).
 - If a job got no machine, the report says that the code was not checked and prints the command that runs it again.
 - The script only reads: it never reruns or cancels anything.
 - The downloaded files go to a temporary folder, so they cannot get into a commit.
@@ -382,12 +382,26 @@ tools/ci/runs.py --watch
 ```
 
 ```
-example-org/shop, branch main, commit 5a0c5f5: waiting for CI
-       4s  CI: in progress
-       4s    UI tests: Build the app (3/8)
-   2m 15s    UI tests: Run Maestro (5/8)
-   2m 21s  … UI tests: Run Maestro (5/8)
+… CI  5a0c5f5 Validate the code on the server  (in progress, 2m 37s)
+  https://github.com/example-org/shop/actions/runs/1234567890
+
+  ✓ Unit tests  1m 12s
+      ✓ Set up job  3s
+      ✓ Run the tests  1m 09s
+  ▸ UI tests  2m 13s
+      ✓ Set up job  3s
+      ✓ Build the app  1m 02s
+      ▸ Run Maestro  1m 08s
+      · Upload the report
+  · Release  waiting for a machine
+
+Waiting for CI, 2m 21s. Ctrl+C stops waiting, not the run.
 ```
+
+The list takes the whole window and is redrawn every second; in a low window the finished jobs and steps are folded.
+When the run ends, your earlier commands come back, with the final list below them.
+`--compact` leaves only the running and failed steps, and `--run 1234567890` waits for a certain run instead of the current branch.
+In a file or a pipe, where nothing can be redrawn, every new step becomes a line.
 
 **All the checks of a PR,** until they finish:
 
@@ -452,6 +466,8 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 |---|---|
 | What runs now and how the last run ended | `tools/ci/runs.py` |
 | Wait for the run after a push | `tools/ci/runs.py --watch` |
+| Watch only the running and failed steps | `tools/ci/runs.py --watch --compact` |
+| Wait for a certain run | `tools/ci/runs.py --watch --run "$run_id"` |
 | Why the last run failed | `tools/ci/runs.py --report` |
 | The checks of my PR | `gh pr checks` |
 | The checks of another PR | `gh pr checks 14` |

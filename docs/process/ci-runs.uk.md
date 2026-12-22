@@ -98,7 +98,7 @@ Tests:
 ```
 
 - Після пушу `--watch` чекає, поки GitHub створить запуск, тож рахувати секунди не треба.
-- Поки чекає, він показує кожен новий крок, а в терміналі останній рядок весь час показує час і поточний крок.
+- Поки чекає, він показує кожен job і крок із його часом: див. [Як дочекатися запуску](#8-як-дочекатися-запуску).
 - Якщо для job не знайшлося машини, звіт каже, що код не перевірено, і друкує команду, яка запустить її ще раз.
 - Скрипт лише читає: він нічого не перезапускає й не скасовує.
 - Завантажені файли йдуть у тимчасову папку, тож не можуть потрапити в коміт.
@@ -382,12 +382,26 @@ tools/ci/runs.py --watch
 ```
 
 ```
-example-org/shop, branch main, commit 5a0c5f5: waiting for CI
-       4s  CI: in progress
-       4s    UI tests: Build the app (3/8)
-   2m 15s    UI tests: Run Maestro (5/8)
-   2m 21s  … UI tests: Run Maestro (5/8)
+… CI  5a0c5f5 Validate the code on the server  (in progress, 2m 37s)
+  https://github.com/example-org/shop/actions/runs/1234567890
+
+  ✓ Unit tests  1m 12s
+      ✓ Set up job  3s
+      ✓ Run the tests  1m 09s
+  ▸ UI tests  2m 13s
+      ✓ Set up job  3s
+      ✓ Build the app  1m 02s
+      ▸ Run Maestro  1m 08s
+      · Upload the report
+  · Release  waiting for a machine
+
+Waiting for CI, 2m 21s. Ctrl+C stops waiting, not the run.
 ```
+
+Список займає все вікно й перемальовується щосекунди; у низькому вікні завершені jobs і кроки згортаються.
+Коли запуск завершиться, повернуться ваші попередні команди, а під ними буде підсумковий список.
+`--compact` лишає тільки поточні кроки й ті, що впали, а `--run 1234567890` чекає на певний запуск замість поточної гілки.
+У файлі чи pipe, де перемалювати нічого не можна, кожен новий крок стає окремим рядком.
 
 **Усі перевірки PR,** доки вони не завершаться:
 
@@ -452,6 +466,8 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 |---|---|
 | Що запущено зараз і чим закінчився останній запуск | `tools/ci/runs.py` |
 | Дочекатися запуску після пушу | `tools/ci/runs.py --watch` |
+| Стежити лише за поточними кроками й тими, що впали | `tools/ci/runs.py --watch --compact` |
+| Дочекатися певного запуску | `tools/ci/runs.py --watch --run "$run_id"` |
 | Чому впав останній запуск | `tools/ci/runs.py --report` |
 | Перевірки мого PR | `gh pr checks` |
 | Перевірки іншого PR | `gh pr checks 14` |

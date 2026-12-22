@@ -9,9 +9,10 @@ Needs `gh` signed in; the repository comes from handbook.toml or from the clone 
 Usage:
   ./runs.py                  # the current branch: what runs now and how the last run ended
   ./runs.py --watch          # wait for the runs of the pushed commit, then show the result and the report
+  ./runs.py --watch --compact   # the same with only the running and failed steps
   ./runs.py --report         # the last finished run: failed steps, failed tests, the end of the log
   ./runs.py --branch main    # another branch, with any of the commands above
-  ./runs.py --run 123456789  # the report of a certain run
+  ./runs.py --run 123456789  # the report of a certain run; with --watch, wait for it first
   ./runs.py --self-test      # check the logic without GitHub
 
 Exit code: 0 when the runs passed, 1 when something failed, 2 when there is nothing to show or the waiting time is over.
@@ -21,6 +22,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -176,34 +178,136 @@ def progress(job):
     return f"{name}: starting" if not steps else f"{name}: finishing"
 
 
-def pause(text, start, sleep, clock):
-    """Waits until the next question to GitHub; in a terminal the last line keeps showing the time."""
-    if not sys.stdout.isatty():
+def lasted(item, now):
+    """How long a job or a step took, or takes so far; GitHub writes the year 1 for a time that is not known yet."""
+    begin, end = item.get("startedAt") or "", item.get("completedAt") or ""
+    if not begin or begin.startswith("0001"):
+        return ""
+    finish = when(end) if item["status"] == "completed" and end and not end.startswith("0001") else now
+    return span((finish - when(begin)).total_seconds())
+
+
+def sign(item):
+    if item["status"] == "completed":
+        return "-" if item["conclusion"] == "skipped" else "✓" if item["conclusion"] in GOOD else "✗"
+    return "▸" if item["status"] == "in_progress" else "·"
+
+
+def board(views, now, height=None, compact=False):
+    """The rows with every run, job and step; with a height, the least interesting rows are folded until it fits."""
+    def rows(level):
+        result = []
+        for run, jobs in views:
+            result += [line(run, now), f'  {run["url"]}'] + ([""] if jobs else [])
+            passed = [job for job in jobs if job["status"] == "completed" and job["conclusion"] in GOOD]
+            if level >= 3 and passed:
+                result.append(f"  ✓ {len(passed)} job(s) passed or skipped")
+            for job in jobs:
+                if level >= 3 and job in passed:
+                    continue
+                note = lasted(job, now) if job["status"] in ("completed", "in_progress") else "waiting for a machine"
+                result.append(f'  {sign(job)} {clean(job["name"])}' + (f"  {note}" if note else ""))
+                steps = job.get("steps") or []
+                if job in passed and level >= 1:
+                    continue
+                shown = steps if level < 2 else [step for step in steps if sign(step) in "▸✗"]
+                for step in shown:
+                    time_ = lasted(step, now) if sign(step) in "▸✓✗" else ""
+                    result.append(f'      {sign(step)} {clean(step["name"])}' + (f"  {time_}" if time_ else ""))
+                if len(shown) < len(steps):
+                    ready = sum(step["status"] == "completed" for step in steps)
+                    result.append(f"        {ready} of {len(steps)} steps are done")
+            result.append("")
+        return result[:-1]
+
+    first = 2 if compact else 0
+    result = rows(first)
+    for level in range(first + 1, 4):
+        if height is None or len(result) <= height:
+            return result
+        result = rows(level)
+    if len(result) > height:
+        result = result[:max(0, height - 1)] + [f"… {len(result) - height + 1} more row(s): make the window taller"]
+    return result
+
+
+class Screen:
+    """A separate screen of the terminal, as in `less`, where the list is redrawn from the top.
+
+    Moving up over the previous list instead would leave stray rows behind when the window is resized.
+    """
+
+    COLOURS = {"✓": "32", "✗": "31", "▸": "33", "…": "33", "·": "2", "-": "2"}
+
+    def __init__(self):
+        self.opened = False
+        self.colour = "NO_COLOR" not in os.environ
+
+    def paint(self, row):
+        mark = row.lstrip()[:1]
+        if not self.colour or mark not in self.COLOURS:
+            return row
+        return row.replace(mark, f"\x1b[{self.COLOURS[mark]}m{mark}\x1b[0m", 1)
+
+    def draw(self, rows):
+        size = shutil.get_terminal_size()
+        # Wrapping is off while drawing, so that a row never takes two lines.
+        begin = "\x1b[?7l\x1b[H" if self.opened else "\x1b[?1049h\x1b[?7l\x1b[H"
+        self.opened = True
+        body = "\r\n".join(f"{self.paint(row[:size.columns - 1])}\x1b[K" for row in rows[:size.lines])
+        print(f"{begin}{body}\x1b[J\x1b[?7h", end="", flush=True)
+
+    def close(self):
+        """Returns to the ordinary screen with everything that was there before."""
+        if self.opened:
+            print("\x1b[?7h\x1b[?1049l", end="", flush=True)
+            self.opened = False
+
+
+def pause(views, note, screen, compact, start, sleep, clock):
+    """Waits until the next question to GitHub; in a terminal the list is redrawn every second."""
+    if not screen:
         sleep(POLL_SECONDS)
         return
+    # GitHub allows 5000 questions an hour, and every running workflow costs one more.
+    active = sum(run["status"] != "completed" for run, _ in views)
+    for _ in range(5 if active <= 2 else POLL_SECONDS):
+        height = shutil.get_terminal_size().lines - 3
+        rows = board(views, datetime.now(timezone.utc), height, compact)
+        screen.draw(rows + ([""] if rows else []) + [f"{note}, {span(clock() - start)}. Ctrl+C stops waiting, not the run."])
+        sleep(1)
+
+
+def watch(project, branch, minutes, only=None, compact=False, sleep=time.sleep, clock=time.monotonic):
+    """Waits until every run of the pushed commit has finished, or only one run; returns those runs.
+
+    A terminal shows a living list of jobs and steps; a file or a pipe gets one line for every new step.
+    """
+    screen = Screen() if sys.stdout.isatty() else None
     try:
-        for _ in range(POLL_SECONDS):
-            row = f"  {span(clock() - start):>7}  … {text}"
-            print("\r\x1b[K" + row[:shutil.get_terminal_size().columns - 1], end="", flush=True)
-            sleep(1)
+        views = follow(project, branch, minutes, only, compact, screen, sleep, clock)
     finally:
-        print("\r\x1b[K", end="", flush=True)
+        if screen:
+            screen.close()
+    if screen:
+        print("\n".join(map(screen.paint, board(views, datetime.now(timezone.utc), compact=compact))))
+    return [run for run, _ in views]
 
 
-def watch(project, branch, minutes, sleep=time.sleep, clock=time.monotonic):
-    """Waits until every run of the pushed commit has finished and shows every new step; returns those runs."""
-    commit = project.pushed_commit(branch)
-    print(f"{project.repo}, branch {branch}, commit {commit[:7]}: waiting for CI", flush=True)
-    start, seen, quiet = clock(), {}, False
+def follow(project, branch, minutes, only, compact, screen, sleep, clock):
+    """Asks GitHub again and again until the runs have finished; returns the runs with their jobs."""
+    commit = None if only else project.pushed_commit(branch)
+    print(f"{project.repo}, " + (f"run {only}" if only else f"branch {branch}, commit {commit[:7]}") + ": waiting for CI", flush=True)
+    start, seen, quiet, known = clock(), {}, False, {}
 
     def tell(key, text):
         if seen.get(key) != text:
             seen[key] = text
-            print(f"  {span(clock() - start):>7}  {text}", flush=True)
+            if not screen:
+                print(f"  {span(clock() - start):>7}  {text}", flush=True)
 
     while True:
-        runs = newest(project.runs(branch, commit))
-        now = []
+        runs = [project.view(only)] if only else newest(project.runs(branch, commit))
         for run in runs:
             number, over = run["databaseId"], run["status"] == "completed"
             state = run["conclusion"] if over else run["status"]
@@ -213,26 +317,27 @@ def watch(project, branch, minutes, sleep=time.sleep, clock=time.monotonic):
             try:
                 jobs = project.view(number)["jobs"]
             except Stop:
-                jobs = []  # only the progress is lost; the result comes from the list of runs
+                jobs = known.get(number, [])  # only the progress is late; the result comes from the list of runs
+            known[number] = jobs
             if not over:
                 tell(number, title)
             for job in jobs:
                 tell(("job", job["databaseId"]), "  " + progress(job))
             if over:
                 tell(number, title)
-            now += [progress(job) for job in jobs if job["status"] != "completed"]
+        views = [(run, known.get(run["databaseId"], [])) for run in runs]
         done = bool(runs) and all(run["status"] == "completed" for run in runs)
         # One more look, because a second workflow may appear a moment after the first one.
-        if done and quiet:
-            return runs
+        if done and (quiet or only):
+            return views
         quiet = done
         waited = clock() - start
         if not runs and waited > APPEAR_SECONDS:
             raise Stop(f"No run appeared for {commit[:7]} in {span(waited)}: the workflow may not run on this branch")
         if waited > minutes * 60:
             raise Stop(f"Still not finished after {minutes} min; look later without --watch, or give more time with --minutes")
-        idle = "checking that nothing else starts" if done else "waiting for the next job" if runs else "waiting for GitHub to create the run"
-        pause("; ".join(now) or idle, start, sleep, clock)
+        note = "Checking that nothing else starts" if done else "Waiting for CI" if runs else "Waiting for GitHub to create the run"
+        pause(views, note, screen, compact, start, sleep, clock)
 
 
 def reasons(project, job):
@@ -409,10 +514,38 @@ def self_test():
         def isatty(self):
             return True
 
-    screen, ticks = Terminal(), [0]
-    with contextlib.redirect_stdout(screen):
-        pause("Gate: Run tests", 0, lambda seconds: ticks.__setitem__(0, ticks[0] + seconds), lambda: ticks[0])
-    expect("the time goes on in a terminal", "3s  … Gate" in screen.getvalue() and "9s  … Gate" in screen.getvalue() and screen.getvalue().endswith("\r\x1b[K"))
+    def job(name, status, conclusion="", steps=()):
+        return {"databaseId": name, "name": name, "status": status, "conclusion": conclusion, "startedAt": "2026-01-01T11:58:00Z",
+                "completedAt": "2026-01-01T11:59:00Z" if status == "completed" else "0001-01-01T00:00:00Z", "steps": list(steps)}
+
+    step_rows = [job("Set up", "completed", "success"), job("Run tests", "in_progress"), dict(job("Upload", "pending"), startedAt="0001-01-01T00:00:00Z")]
+    views = [(live, [job("Lint", "completed", "success", step_rows[:1]), job("Gate", "in_progress", steps=step_rows), job("Release", "queued")])]
+    rows = board(views, now)
+    expect("every job and step is on the screen", all(row in rows for row in (
+        "  ✓ Lint  1m 00s", "      ✓ Set up  1m 00s", "  ▸ Gate  2m 00s", "      ▸ Run tests  2m 00s", "      · Upload", "  · Release  waiting for a machine")))
+    for height in range(1, len(rows) + 1):
+        expect(f"the list fits into {height} rows", len(board(views, now, height)) <= height)
+    expect("the running step stays when rows are folded", any("▸ Run tests" in row for row in board(views, now, 8)))
+    short = board(views, now, compact=True)
+    expect("the compact list keeps the running step only", "      ▸ Run tests  2m 00s" in short and "      · Upload" not in short and "        1 of 3 steps are done" in short)
+    fake = Fake([[green]])
+    result, _ = said(watch, fake, "", 60, only=2)
+    expect("a certain run is watched without a branch", [r["databaseId"] for r in result] == [2] and all("--branch" not in c for c in fake.commands))
+    terminal, ticks = Terminal(), [0]
+
+    def tick(seconds):
+        ticks[0] += seconds
+
+    fake = Fake([[], [live], [live], [dict(live, status="completed", conclusion="success")]], jobs=views[0][1])
+    with contextlib.redirect_stdout(terminal):
+        result = watch(fake, "main", 60, sleep=tick, clock=lambda: ticks[0])
+    drawn = terminal.getvalue()
+    expect("a terminal gets a list redrawn in place", [r["databaseId"] for r in result] == [3] and "Run tests" in drawn and drawn.count("\x1b[H") > 5)
+    expect("the list stays on the ordinary screen afterwards", drawn.count("\x1b[?1049h") == 1 and "Run tests" in drawn.split("\x1b[?7h\x1b[?1049l")[-1])
+    terminal = Terminal()
+    with contextlib.redirect_stdout(terminal), contextlib.suppress(Stop):
+        watch(Fake([[live]]), "main", 1, sleep=tick, clock=lambda: ticks[0])
+    expect("the ordinary screen comes back after a stop", terminal.getvalue().endswith("\x1b[?1049l"))
     late = made(6, "completed", "failure", "Lint", 4)
     result, _ = waiting([[green], [green, late]])
     expect("a workflow that appears later is waited for", {r["databaseId"] for r in result} == {2, 6})
@@ -452,7 +585,8 @@ def main():
     what = parser.add_mutually_exclusive_group()
     what.add_argument("--watch", action="store_true", help="wait for the runs of the pushed commit, then show the report if they failed")
     what.add_argument("--report", action="store_true", help="explain the last finished run")
-    what.add_argument("--run", type=int, metavar="ID", help="explain a certain run")
+    parser.add_argument("--run", type=int, metavar="ID", help="explain a certain run, or wait for it with --watch")
+    parser.add_argument("--compact", action="store_true", help="with --watch: only the running and failed steps")
     parser.add_argument("--minutes", type=int, default=60, help="how long --watch waits (default 60)")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")
     args = parser.parse_args()
@@ -460,14 +594,16 @@ def main():
         return self_test()
 
     project = Project(args.repo or handbook_config.project().get("repo"))
-    if args.run:
+    if args.compact and not args.watch:
+        parser.error("--compact works with --watch")
+    if args.run and not args.watch:
         return report(project, args.run, datetime.now(timezone.utc))
     # With another repository the local branch means nothing, so the branch has to be named.
     branch = args.branch or ("" if args.repo else project.local("branch", "--show-current"))
-    if not branch:
+    if not branch and not args.run:
         parser.error("name the branch with --branch")
     if args.watch:
-        runs = watch(project, branch, args.minutes)
+        runs = watch(project, branch, args.minutes, args.run, args.compact)
     elif args.report:
         runs = newest([run for run in project.runs(branch) if run["status"] == "completed"])
         if not runs:
@@ -478,7 +614,8 @@ def main():
     now = datetime.now(timezone.utc)
     bad = [run for run in runs if failed(run)]
     if args.watch and not bad:
-        print("\n" + "\n".join(f'{line(run, now)}\n  {run["url"]}' for run in runs))
+        if not sys.stdout.isatty():
+            print("\n" + "\n".join(f'{line(run, now)}\n  {run["url"]}' for run in runs))
         return 0
     code = 0
     for run in bad or runs:
