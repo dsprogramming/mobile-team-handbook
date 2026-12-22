@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Connect a project to the handbook: copy the script folders it needs, and update them later.
 
-Run it from the project's repository; the scripts come from the handbook clone this file lies in.
+This one file is enough to start: it takes the other files it needs from the latest release of the handbook on GitHub.
+`init` copies it into the project, so later updates need neither a clone of the handbook nor another download.
+Inside a clone of the handbook it uses the files of the clone, which is how a change is tried before its release.
 Nothing is committed or sent anywhere: the result is ordinary changed files that go through a pull request.
 
 Modules, each of them a folder:
@@ -12,21 +14,27 @@ Modules, each of them a folder:
 
 The project gets:
   handbook.toml             its settings, edited by people and never changed by `update`
-  scripts/handbook/         the copied folders, replaced by `update`
+  scripts/handbook/         this file and the copied folders, replaced by `update`
   scripts/handbook/handbook.lock.json   which version is installed and the hash of every file
 
-Usage, from the root of the project:
-  python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci --dry-run
-  python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci
-  python3 ../mobile-team-handbook/tools/handbook.py status     # is there something newer; exit code 1 if so
-  python3 ../mobile-team-handbook/tools/handbook.py update     # take the newer files, keep the ones changed here
-  python3 ../mobile-team-handbook/tools/handbook.py doctor     # tools, access and settings
-  python3 tools/handbook.py --self-test                        # in the handbook itself
+The first time, from the root of the project:
+  gh release download --repo dsprogramming/mobile-team-handbook --pattern handbook.py
+  python3 handbook.py init --modules git,ci --dry-run
+  python3 handbook.py init --modules git,ci
+
+Later:
+  python3 scripts/handbook/handbook.py status     # is there something newer; exit code 1 if so
+  python3 scripts/handbook/handbook.py update     # take the newer files, keep the ones changed here
+  python3 scripts/handbook/handbook.py doctor     # tools, access and settings
+
+In the handbook itself:
+  python3 tools/handbook.py --self-test
 """
 
 import argparse
 import contextlib
 import hashlib
+import importlib
 import io
 import json
 import os
@@ -35,12 +43,20 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS))
 sys.dont_write_bytecode = True
-import handbook_config  # noqa: E402
+try:
+    import handbook_config
+except ModuleNotFoundError:
+    handbook_config = None  # only this file was downloaded, so main() takes the module from the release
+
+HANDBOOK = "dsprogramming/mobile-team-handbook"
+# What every project needs, whatever modules it chooses.
+BASE = ("LICENSE", "tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
 
 MODULES = {
     "git": "the chain of open pull requests and its merge plan",
@@ -65,6 +81,96 @@ BRANCH = re.compile(r"^[A-Za-z0-9_./-]+$")
 
 class Stop(Exception):
     """A problem the person has to solve; its text is the whole message."""
+
+
+# ---------------------------------------------------------------------------
+# Where the files come from
+
+
+def github(path, raw=False):
+    """Reads from GitHub through gh: the parsed answer, or the bytes of a file."""
+    accept = "application/vnd.github.raw+json" if raw else "application/vnd.github+json"
+    try:
+        out = subprocess.run(["gh", "api", path, "-H", f"Accept: {accept}"], capture_output=True)
+    except FileNotFoundError:
+        raise Stop("gh is not installed: take it from https://cli.github.com and run `gh auth login`") from None
+    if out.returncode != 0:
+        reason = out.stderr.decode(errors="replace").strip()
+        raise Stop(f"GitHub did not answer {path}\n{reason}\nCheck the network and `gh auth status`")
+    return out.stdout if raw else json.loads(out.stdout)
+
+
+def installable(name):
+    """Guides and examples stay in the handbook, and hidden files are never copied."""
+    return not name.startswith((".", "README", "example-"))
+
+
+class Clone:
+    """The clone of the handbook this file lies in."""
+
+    def __init__(self):
+        self.tools = TOOLS
+        self.number = (TOOLS / "VERSION").read_text(encoding="utf-8").strip()
+        out = subprocess.run(["git", "-C", str(TOOLS), "describe", "--always", "--dirty", "--exclude", "*"], capture_output=True, text=True)
+        self.commit = out.stdout.strip() or "unknown"
+
+    def take(self, modules):
+        """Everything is already here."""
+
+
+class Release:
+    """One release on GitHub: only the files the project needs are downloaded, into a temporary folder."""
+
+    def __init__(self, ref, temp):
+        ref = ref or github(f"repos/{HANDBOOK}/releases/latest")["tag_name"]
+        if not BRANCH.match(ref) or ".." in ref:
+            raise Stop(f"Not a release: {ref}")
+        # One exact commit, so a release that appears meanwhile cannot mix two versions.
+        sha = github(f"repos/{HANDBOOK}/commits/{ref}")["sha"]
+        tree = github(f"repos/{HANDBOOK}/git/trees/{sha}?recursive=1")["tree"]
+        self.blobs = {e["path"]: e for e in tree if e["type"] == "blob" and e["mode"] in ("100644", "100755")}
+        self.root = Path(temp)
+        self.tools = self.root / "tools"
+        missing = [name for name in BASE if name not in self.blobs]
+        if missing:
+            raise Stop(f"{ref} has no {', '.join(missing)}: choose another release")
+        self.download(BASE)
+        self.number = (self.tools / "VERSION").read_text(encoding="utf-8").strip()
+        self.commit = sha[:7]
+
+    def take(self, modules):
+        folders = tuple(f"tools/{m}/" for m in modules)
+        self.download([p for p in self.blobs if p.startswith(folders) and installable(PurePosixPath(p).name)])
+
+    def download(self, paths):
+        def one(path):
+            blob = self.blobs[path]
+            data = github(f"repos/{HANDBOOK}/git/blobs/{blob['sha']}", raw=True)
+            # Git names a file by the hash of its content, so a damaged download cannot get into the project.
+            if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != blob["sha"]:
+                raise Stop(f"{path} was damaged during the download: run the command again")
+            write(inside(self.root, path), data, blob["mode"] == "100755")
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(one, paths))
+
+
+def open_source(release, temp):
+    """The clone around this file, or a release when there is no clone or a release is asked for."""
+    if not release and TOOLS.name == "tools" and (TOOLS / "VERSION").is_file():
+        return Clone()
+    return Release(release, temp)
+
+
+def refuse_older(lock, source, release):
+    """An update must not quietly bring back an older version."""
+    def parts(text):
+        return [int(n) for n in text.split(".")] if re.fullmatch(r"\d+(\.\d+)*", text) else []
+
+    installed = str(lock.get("version", ""))
+    if not release and parts(installed) > parts(source.number):
+        raise Stop(f"The project has {installed}, which is newer than {source.number}.\n"
+                   f"Update your clone of the handbook, or go back on purpose with --release v{source.number}")
 
 
 # ---------------------------------------------------------------------------
@@ -95,21 +201,24 @@ def readme(modules, folder):
              "The settings of this project are in `handbook.toml` in the root of the repository.", ""]
     for module in modules:
         lines += [f"**{module}**: {MODULES[module]}.", "", "```bash", *(c.format(folder=folder) for c in COMMANDS[module]), "```", ""]
-    lines += ["How to update: see [connecting a project](https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md)."]
+    lines += ["How to take a newer version:", "", "```bash", f"python3 {folder}/handbook.py update", "```", "",
+              "More: [connecting a project](https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md)."]
     return "\n".join(lines) + "\n"
 
 
-def wanted(modules, folder, tools=TOOLS):
+def wanted(modules, folder, source):
     """Everything the handbook would install now: {path inside the folder: (content, executable)}."""
+    source.take(modules)
+    tools = source.tools
     files = {
+        "handbook.py": ((tools / "handbook.py").read_bytes(), True),
         "handbook_config.py": ((tools / "handbook_config.py").read_bytes(), False),
-        "LICENSE": ((TOOLS.parent / "LICENSE").read_bytes(), False),
+        "LICENSE": ((tools.parent / "LICENSE").read_bytes(), False),
         "README.md": (readme(modules, folder).encode(), False),
     }
     for module in modules:
         for path in sorted((tools / module).rglob("*")):
-            name = path.name
-            if not path.is_file() or "__pycache__" in path.parts or name.startswith((".", "README", "example-")):
+            if not path.is_file() or "__pycache__" in path.parts or not installable(path.name):
                 continue
             files[f"{module}/{path.relative_to(tools / module).as_posix()}"] = (path.read_bytes(), os.access(path, os.X_OK))
     return files
@@ -180,14 +289,7 @@ def compare(root, folder, files, lock):
     return actions
 
 
-def version():
-    """The version of the handbook clone: the number and the exact commit."""
-    number = (TOOLS / "VERSION").read_text(encoding="utf-8").strip()
-    out = subprocess.run(["git", "-C", str(TOOLS), "describe", "--always", "--dirty", "--exclude", "*"], capture_output=True, text=True)
-    return number, out.stdout.strip() or "unknown"
-
-
-def apply(root, folder, files, lock, actions):
+def apply(root, folder, files, lock, actions, source):
     """Writes the files and the lock."""
     known = dict(lock["files"])
     for name, (data, executable) in files.items():
@@ -201,8 +303,7 @@ def apply(root, folder, files, lock, actions):
             if actions.get(name) == "remove":
                 inside(root, f"{folder}/{name}").unlink()
             known.pop(name, None)
-    number, commit = version()
-    content = {"version": number, "commit": commit, "files": dict(sorted(known.items()))}
+    content = {"version": source.number, "commit": source.commit, "files": dict(sorted(known.items()))}
     write(inside(root, f"{folder}/{LOCK}"), (json.dumps(content, indent=2) + "\n").encode())
 
 
@@ -254,7 +355,7 @@ def default_folder(root):
     return f"{spelled[0]}/{rest}" if spelled and first not in spelled else FOLDER
 
 
-def init(root, args):
+def init(root, args, source):
     if (root / handbook_config.NAME).exists():
         raise Stop(f"{handbook_config.NAME} already exists: change the modules in it and run `update`")
     modules = list(dict.fromkeys(m.strip() for m in args.modules.split(",") if m.strip()))
@@ -291,15 +392,15 @@ def init(root, args):
     text = "\n".join(config) + "\n"
     handbook_config.parse(text)
 
-    files, lock = wanted(modules, folder), read_lock(root, folder)
+    files, lock = wanted(modules, folder, source), read_lock(root, folder)
     actions = compare(root, folder, files, lock)
     if "keep" in actions.values():
         show(folder, {n: a for n, a in actions.items() if a == "keep"})
         raise Stop(f"{folder} already has other files with these names: choose another --folder")
-    starters = {target: TOOLS / module / source for module in modules for source, target in STARTERS.get(module, {}).items()
+    starters = {target: source.tools / module / name for module in modules for name, target in STARTERS.get(module, {}).items()
                 if not inside(root, target).exists()}
 
-    print(f"Connecting {repo or root.name} to the handbook {' '.join(version())}\n")
+    print(f"Connecting {repo or root.name} to the handbook {source.number} {source.commit}\n")
     print(f"  + add    {handbook_config.NAME}")
     for target in starters:
         print(f"  + add    {target}  fill it in for this project")
@@ -307,14 +408,20 @@ def init(root, args):
     print("\n" + "\n".join("  | " + line for line in text.splitlines()))
     if not confirm(args):
         return 0
-    apply(root, folder, files, lock, actions)
-    for target, source in starters.items():
-        write(inside(root, target), source.read_bytes())
+    apply(root, folder, files, lock, actions, source)
+    for target, path in starters.items():
+        write(inside(root, target), path.read_bytes())
     write(inside(root, handbook_config.NAME), text.encode())
+
+    # The downloaded file has done its work: the project now has its own copy.
+    own = Path(__file__).resolve()
+    if own.parent == root.resolve() and not git_out(root, "ls-files", "--", own.name):
+        own.unlink()
+        print(f"\n{own.name} moved to {folder}/{own.name}")
 
     print("\nDone. Check the result with `git status` and send it as an ordinary pull request.")
     print("\nFor AGENTS.md or the README of the project:\n")
-    print(f"- The scripts in `{folder}` come from the Mobile Team Handbook: do not edit them here.")
+    print(f"- The scripts in `{folder}` come from the Mobile Team Handbook: do not edit them here, take a newer version with `python3 {folder}/handbook.py update`.")
     if "git" in modules:
         print(f"- Before a new branch run `python3 {folder}/git/chain.py`: the branch starts from the tip, and its PR targets the tip.")
         print("- Inside a chain write `Related: #N`, not `Closes #N`; the chain is merged from the bottom with merge commits.")
@@ -325,35 +432,39 @@ def init(root, args):
     return 0
 
 
-def update(root, args):
+def update(root, args, source):
     modules, folder = read_settings(root)
-    files, lock = wanted(modules, folder), read_lock(root, folder)
+    lock = read_lock(root, folder)
+    refuse_older(lock, source, args.release)
+    files = wanted(modules, folder, source)
     actions = compare(root, folder, files, lock)
-    print(f"Installed: {lock.get('version', 'nothing')} {lock.get('commit', '')}\nHandbook:  {' '.join(version())}\n")
+    print(f"Installed: {lock.get('version', 'nothing')} {lock.get('commit', '')}\nHandbook:  {source.number} {source.commit}\n")
     show(folder, actions)
     kept = "keep" in actions.values()
     if set(actions.values()) <= {"keep"}:
         print("Nothing new to install." if kept else "Everything is up to date.")
     elif confirm(args):
-        apply(root, folder, files, lock, actions)
-        print("\nDone. Look through `git diff` and send the update as an ordinary pull request.")
+        apply(root, folder, files, lock, actions, source)
+        print(f"\nWhat changed: https://github.com/{HANDBOOK}/releases")
+        print("Done. Look through `git diff` and send the update as an ordinary pull request.")
     if kept:
         print("\nTo take the handbook version of a kept file, delete the file and run `update` again.")
         print("If the change is useful to others, propose it in the handbook instead of keeping it here.")
     return 1 if kept else 0
 
 
-def status(root, _args):
+def status(root, args, source):
     modules, folder = read_settings(root)
     lock = read_lock(root, folder)
-    actions = compare(root, folder, wanted(modules, folder), lock)
-    print(f"Installed: {lock.get('version', 'nothing')} {lock.get('commit', '')}\nHandbook:  {' '.join(version())}\n")
+    refuse_older(lock, source, args.release)
+    actions = compare(root, folder, wanted(modules, folder, source), lock)
+    print(f"Installed: {lock.get('version', 'nothing')} {lock.get('commit', '')}\nHandbook:  {source.number} {source.commit}\n")
     show(folder, actions)
     print("There are differences: see them with `update --dry-run`." if actions else "Everything is up to date.")
     return 1 if actions else 0
 
 
-def doctor(root, _args):
+def doctor(root, _args, _source):
     modules, folder = read_settings(root)
     settings = handbook_config.load(root).get("project", {})
     failed = False
@@ -374,16 +485,15 @@ def doctor(root, _args):
     lock = read_lock(root, folder)
     missing = [n for n in lock["files"] if not inside(root, f"{folder}/{n}").is_file()]
     check("the installed files are in place", bool(lock["files"]) and not missing, "run `update`")
-    if set(modules) & (NEEDS_GITHUB | {"ci"}):
-        installed = shutil.which("gh") is not None
-        check("gh is installed", installed, "https://cli.github.com")
-        if installed:
-            signed = works("gh", "auth", "status")
-            check("gh is signed in", signed, "gh auth login")
-            repo = str(settings.get("repo", ""))
-            if signed and NEEDS_GITHUB & set(modules):
-                check(f"the repository {repo or '(not set)'} opens", bool(REPO.match(repo)) and works("gh", "repo", "view", repo),
-                      "check repo in handbook.toml and your access")
+    installed = shutil.which("gh") is not None
+    check("gh is installed", installed, "https://cli.github.com")
+    if installed:
+        signed = works("gh", "auth", "status")
+        check("gh is signed in", signed, "gh auth login")
+        repo = str(settings.get("repo", ""))
+        if signed and NEEDS_GITHUB & set(modules):
+            check(f"the repository {repo or '(not set)'} opens", bool(REPO.match(repo)) and works("gh", "repo", "view", repo),
+                  "check repo in handbook.toml and your access")
     if "board" in modules:
         check("the board number is set", isinstance(settings.get("board"), int), "add board = <number> to [project]")
     if "ios" in modules:
@@ -397,6 +507,86 @@ def doctor(root, _args):
 
 # ---------------------------------------------------------------------------
 # Self-test
+
+
+FAKE_GH = """#!{python}
+import json, pathlib, sys
+here = pathlib.Path(__file__).parent
+if sys.argv[1] != "api":
+    sys.exit(0)
+path = sys.argv[2]
+with open(here / "asked", "a") as log:
+    log.write(path + "\\n")
+answers = json.loads((here / "answers.json").read_text())
+if path not in answers:
+    sys.exit("HTTP 404")
+sys.stdout.buffer.write(bytes.fromhex(answers[path]))
+"""
+
+
+def test_releases(temp, expect):
+    """A computer that has only handbook.py: connects a project and updates it from releases of a made-up GitHub."""
+    fake, root = temp / "bin", temp / "app"
+    fake.mkdir()
+    write(fake / "gh", FAKE_GH.format(python=sys.executable).encode(), executable=True)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run(["git", "-C", str(root), "remote", "add", "origin", "git@github.com:example-org/shop.git"], check=True)
+    environment = {**os.environ, "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}"}
+    api, answers = f"repos/{HANDBOOK}", {}
+
+    def publish(number, changes):
+        """Makes the current files, with some of them changed, the latest release."""
+        files = {"LICENSE": TOOLS.parent / "LICENSE", **{f"tools/{p.relative_to(TOOLS).as_posix()}": p for p in TOOLS.rglob("*")
+                                                         if p.is_file() and "__pycache__" not in p.parts}}
+        tree = []
+        for name, path in files.items():
+            data = {"tools/VERSION": f"{number}\n".encode(), **changes}.get(name, path.read_bytes())
+            sha = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+            answers[f"{api}/git/blobs/{sha}"] = data.hex()
+            tree.append({"path": name, "type": "blob", "mode": "100755" if os.access(path, os.X_OK) else "100644", "sha": sha})
+        commit = digest(number.encode())[:40]
+        for path, answer in ((f"{api}/releases/latest", {"tag_name": f"v{number}"}), (f"{api}/commits/v{number}", {"sha": commit}),
+                             (f"{api}/git/trees/{commit}?recursive=1", {"tree": tree})):
+            answers[path] = json.dumps(answer).encode().hex()
+        (fake / "answers.json").write_text(json.dumps(answers))
+
+    def run(script, *command):
+        return subprocess.run([sys.executable, "-I", str(script), *command], cwd=root, env=environment, capture_output=True, text=True)
+
+    first, base = root / "handbook.py", root / FOLDER
+    installed, chain, lock_path = base / "handbook.py", base / "git/chain.py", base / LOCK
+    shutil.copy(TOOLS / "handbook.py", first)
+    (fake / "answers.json").write_text("{}")
+    expect("without a release nothing is written", run(first, "init", "--modules", "git", "--yes").returncode != 0 and not base.exists())
+
+    publish("5.0.0", {})
+    expect("a dry run keeps the downloaded file", run(first, "init", "--modules", "git", "--dry-run").returncode == 0 and first.exists())
+    expect("one file is enough to connect", run(first, "init", "--modules", "git", "--yes").returncode == 0 and chain.is_file())
+    expect("the downloaded file moves into the project", not first.exists() and os.access(installed, os.X_OK))
+    expect("the lock names the release", json.loads(lock_path.read_text())["version"] == "5.0.0")
+    asked = (fake / "asked").read_text().split()
+    boards = [e["sha"] for e in json.loads(bytes.fromhex(answers[next(a for a in answers if "/trees/" in a)]))["tree"] if "/board/" in e["path"]]
+    expect("files of other modules are not downloaded", not any(sha in path for sha in boards for path in asked))
+    expect("the installed copy sees no news", run(installed, "status").returncode == 0)
+
+    newer = (TOOLS / "handbook.py").read_bytes() + b"# newer\n"
+    publish("5.10.0", {"tools/git/chain.py": b"new\n", "tools/handbook.py": newer})
+    expect("the installed copy sees a new release", run(installed, "status").returncode == 1)
+    expect("the installed copy updates the project", run(installed, "update", "--yes").returncode == 0 and chain.read_bytes() == b"new\n")
+    expect("the installed copy updates itself", installed.read_bytes() == newer)
+
+    publish("5.9.0", {})
+    expect("an older release is refused", "newer than 5.9.0" in run(installed, "update", "--yes").stderr and chain.read_bytes() == b"new\n")
+    expect("an older release can be chosen", run(installed, "update", "--release", "v5.0.0", "--yes").returncode == 0
+           and json.loads(lock_path.read_text())["version"] == "5.0.0")
+
+    publish("6.0.0", {"tools/git/chain.py": b"good\n"})
+    before = chain.read_bytes()
+    for path in answers:
+        if answers[path] == b"good\n".hex():
+            answers[path] = b"evil\n".hex()
+    (fake / "answers.json").write_text(json.dumps(answers))
+    expect("a damaged download changes nothing", "damaged" in run(installed, "update", "--yes").stderr and chain.read_bytes() == before)
 
 
 def self_test():
@@ -485,6 +675,9 @@ def self_test():
         run("init", "--modules", "ci", "--yes")
         expect("an existing Scripts folder keeps its spelling", handbook_config.load(root)["handbook"]["folder"] == "Scripts/handbook")
 
+    with tempfile.TemporaryDirectory() as temp:
+        test_releases(Path(temp), expect)
+
     good = handbook_config.parse('[a] # note\nx = "1 # 2" # note\ny = 3\nz = ["p", "q"]\n')
     expect("the config parser reads its subset", good == {"a": {"x": "1 # 2", "y": 3, "z": ["p", "q"]}})
     for bad in ("x = 1", "[a]\nx = yes", '[a]\nx = "1', "[a]\nx = 1\nx = 2", "[a]\nx = 01"):
@@ -497,7 +690,7 @@ def self_test():
     for name in failed:
         print(f"FAIL {name}")
     if not failed:
-        print("handbook self-test: connecting, updating, local changes, unsafe paths and the config parser work")
+        print("handbook self-test: connecting, updating, releases, local changes, unsafe paths and the config parser work")
     return 1 if failed else 0
 
 
@@ -515,6 +708,8 @@ def main(argv=None):
             command.add_argument("--repo", help="owner/name; from the origin remote by default")
             command.add_argument("--trunk", help="the main branch; from the origin remote by default")
             command.add_argument("--board", type=int, help="board number from its address")
+        if name != "doctor":
+            command.add_argument("--release", help="a certain release, such as v0.2.0; the latest one by default")
         if name in ("init", "update"):
             command.add_argument("--dry-run", action="store_true", help="show what would change and write nothing")
             command.add_argument("--yes", action="store_true", help="do not ask before writing")
@@ -523,12 +718,26 @@ def main(argv=None):
         return self_test()
     if not args.command:
         parser.error("choose a command: init, status, update or doctor")
+    with tempfile.TemporaryDirectory() as temp:
+        return connect(args, temp)
+
+
+def connect(args, temp):
+    """Finds the project and the source of the files, and runs the command."""
+    global handbook_config
+    release, source = getattr(args, "release", None), None
+    if handbook_config is None:
+        source = open_source(release, temp)
+        sys.path.append(str(source.tools))
+        handbook_config = importlib.import_module("handbook_config")
     root = handbook_config.find_root(args.root or ".")
     if root is None:
         raise Stop("This is not a Git repository: run the command from the project's folder")
-    if root.resolve() == TOOLS.parent:
+    if source is None and args.command != "doctor":
+        source = open_source(release, temp)
+    if isinstance(source, Clone) and root.resolve() == TOOLS.parent:
         raise Stop("This is the handbook itself: run the command from the project's folder")
-    return {"init": init, "update": update, "status": status, "doctor": doctor}[args.command](root, args)
+    return {"init": init, "update": update, "status": status, "doctor": doctor}[args.command](root, args, source)
 
 
 if __name__ == "__main__":

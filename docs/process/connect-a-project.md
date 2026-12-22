@@ -12,9 +12,9 @@ One person connects the project; everyone else gets the scripts with an ordinary
 ## In short
 
 - Try a script without connecting anything: [section 1](#1-try-it-without-connecting).
-- Connect: `handbook.py init --modules git,ci` copies the chosen folders and creates `handbook.toml`.
+- Connect: download one file, `handbook.py`, and `init --modules git,ci` brings only the folders you choose and creates `handbook.toml`.
 - The settings live in one file, `handbook.toml`, so nobody types the repository name in every command.
-- Update: `handbook.py update` brings the newer files, and they go through a pull request like any other change.
+- Update: the project has its own copy of `handbook.py`, and `update` brings the latest release; the changes go through a pull request like any others.
 - Do not edit the copied scripts: improve them in the handbook, and every project gets the improvement.
 
 ## Contents
@@ -62,24 +62,36 @@ If the project already has its own build scripts, compare them with the `ios` mo
 
 ## 3. Connecting in five minutes
 
-One person does this, on a separate branch of the project.
-You need `git`, `gh` and `python3` 3.9 or newer, which macOS already has with the command line tools.
+One person does this once per project; a clone of the handbook is not needed.
 
-**Step 1. Look at the plan.**
-From the project's folder:
+**On a new computer first:** install `git`, `gh` and `python3` 3.9 or newer and sign in to GitHub, as [onboarding](onboarding.md#1-tools) describes.
+Then clone your project, go to its folder and start a branch:
 
 ```bash
-python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci --dry-run
+git switch -c add-handbook
+```
+
+**Step 1. Download one file.**
+It always comes from the latest release:
+
+```bash
+gh release download --repo dsprogramming/mobile-team-handbook --pattern handbook.py
+```
+
+**Step 2. Look at the plan.**
+
+```bash
+python3 handbook.py init --modules git,ci --dry-run
 ```
 
 The command takes the repository and the main branch from `origin` and shows every file it would add.
 Nothing is written yet.
 
-**Step 2. Connect.**
+**Step 3. Connect.**
 The same command without `--dry-run` shows the plan again and asks before writing:
 
 ```bash
-python3 ../mobile-team-handbook/tools/handbook.py init --modules git,ci
+python3 handbook.py init --modules git,ci
 ```
 
 The project gets:
@@ -90,26 +102,31 @@ shop/
 └── scripts/handbook/              ← the copied scripts; you do not edit these
     ├── README.md                  ← what is here and how to run it
     ├── LICENSE
+    ├── handbook.py                ← the file you downloaded; it updates all of this
     ├── handbook_config.py         ← reads handbook.toml
     ├── handbook.lock.json         ← the installed version and the hash of every file
     ├── git/chain.py
     └── ci/junit_failures.py
 ```
 
+The downloaded file moves into this folder, so nothing extra is left in the root.
+Only the chosen modules are downloaded, not the whole handbook.
+
 If the project already has a folder spelled `Scripts`, the new one goes into it.
 The `ios` module also creates `ios-tools.config`, `check-diff.rules` and `layers.rules` in the root: they belong to the project, so fill them in, and updates never touch them.
 
-**Step 3. Check.**
+**Step 4. Check.**
 
 ```bash
-python3 ../mobile-team-handbook/tools/handbook.py doctor
+python3 scripts/handbook/handbook.py doctor
 ```
 
 Every line should say `ok`; next to a `FAIL` there is a hint on how to fix it.
 
-**Step 4. Tell the team.**
+**Step 5. Tell the team.**
 At the end `init` prints a few lines for `AGENTS.md` or the project's README: where the scripts came from and when to run them.
 Add them, commit everything and open an ordinary pull request.
+After it is merged, everyone else gets the scripts with `git pull`.
 
 ## 4. The settings: handbook.toml
 
@@ -151,6 +168,7 @@ A team member runs these from the project's folder and does not need a clone of 
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |
 | Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
+| Is there a newer version | `python3 scripts/handbook/handbook.py status` |
 
 > **`create_issues.py` without `--dry-run` creates real issues.**
 > Always look at the dry run first.
@@ -160,23 +178,24 @@ A team member runs these from the project's folder and does not need a clone of 
 The handbook keeps improving, but a project changes only when its team decides so.
 Nothing updates by itself: a new version of a script cannot break the project overnight.
 
-**Get the latest handbook:**
-
-```bash
-git -C ../mobile-team-handbook pull
-```
+**How to learn about a new version.**
+On the [handbook's page](https://github.com/dsprogramming/mobile-team-handbook) choose Watch → Custom → Releases, and GitHub will write to you about every release.
+One person in the team is enough.
 
 **See whether there is something new for this project:**
 
 ```bash
-python3 ../mobile-team-handbook/tools/handbook.py status
+python3 scripts/handbook/handbook.py status
 ```
 
 **Update on a separate branch:**
 
 ```bash
-python3 ../mobile-team-handbook/tools/handbook.py update
+python3 scripts/handbook/handbook.py update
 ```
+
+It finds the latest release by itself and updates itself together with the other files.
+To take a certain release, or to go back to one, add `--release v0.2.0`.
 
 The command shows a list and asks before writing:
 
@@ -209,6 +228,27 @@ If the new version does not suit you, close the pull request: the project stays 
 - **The script was already edited in place:** `update` shows it with `!` and keeps it.
   To return to the handbook's version, delete the file and run `update` again.
 
+### Trying a change before its release
+
+Whoever changes the handbook tries it on a project from a clone.
+Inside a clone the script uses the files of the clone, not a release:
+
+```bash
+python3 ../mobile-team-handbook/tools/handbook.py update --dry-run
+```
+
+### Releasing a new version
+
+This is for the maintainer of the handbook, after the checks on `main` are green.
+Projects see only releases, so a commit without one changes nothing for them.
+
+1. Raise the number in `tools/VERSION` in the same pull request as the change.
+2. Create the release with `handbook.py` attached, because the first step of connecting downloads it:
+
+```bash
+gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
+```
+
 ### Several projects
 
 Each project has its own `handbook.lock.json`, so projects can stay on different versions.
@@ -218,7 +258,7 @@ An update goes to one project first, and to the others after it has worked there
 
 | Way | Good | Bad | When |
 |---|---|---|---|
-| **Copied folders with a lock file** | Works right after `git clone`, in CI too; the change is visible in the pull request; only the needed folders | An update has to be started by a person | The default |
+| **Copied folders with a lock file** | Works right after `git clone`, in CI too; no clone of the handbook; the change is visible in the pull request; only the needed folders | An update has to be started by a person | The default |
 | Git submodule | An exact version of the source | Brings the whole repository, not one folder; everybody needs `--recursive`, and CI needs an extra setting; the pull request shows only a changed commit id | One closed team that already uses submodules |
 | Package | An ordinary version number, an ordinary update command | Has to be published and installed on every computer; iOS shell scripts and rules do not fit well | Many projects and a stable set of commands |
 | Download on every run | Always the latest | Somebody else's change runs in your project without a review, and nothing works without a network | Never |
@@ -235,6 +275,9 @@ The scripts change nothing outside these files, so nothing else is left.
 
 | Message | Cause and fix |
 |---|---|
+| `GitHub did not answer …` | No network, `gh` is not signed in, or the release does not exist: read the line below the message, then try `gh auth status` |
+| `gh is not installed` | Install it from https://cli.github.com and run `gh auth login` |
+| `The project has …, which is newer than …` | Your clone of the handbook is old, or the newer version was not released: update the clone, or go back on purpose with `--release` |
 | `This is not a Git repository` | The command was run from the wrong folder: go to the project's folder |
 | `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci` or `ios`, or give the GitHub repository with `--repo` |
 | `handbook.toml already exists` | The project is already connected: use `update` |

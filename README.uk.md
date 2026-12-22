@@ -118,7 +118,7 @@
 ## 🚦 З чого почати
 
 - **Кожен новий у команді:** [onboarding.md](docs/process/onboarding.uk.md) — інструменти, доступ до GitHub, репозиторії, AI-асистент і перший безпечний запуск скрипта.
-- **Хочете скрипти у власному проєкті:** [connect-a-project.md](docs/process/connect-a-project.uk.md) — одна команда копіює вибрані папки, інша їх оновлює.
+- **Хочете скрипти у власному проєкті:** [connect-a-project.md](docs/process/connect-a-project.uk.md) — завантажте один файл, і він принесе вибрані папки та згодом їх оновить.
 - **Розробник:** [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md), [що робити, коли CI червоний](docs/process/ci-runs.uk.md) і розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.uk.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Аналітик або PO:** огляд [analysis/README.md](docs/analysis/README.uk.md), далі [специфікація](docs/analysis/requirements/feature-spec.uk.md), [User Story і Use Case](docs/analysis/requirements/user-story-and-use-case.uk.md) і приклад epic у [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
