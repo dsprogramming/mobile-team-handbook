@@ -105,6 +105,7 @@
 | 🗂️ Процес | [Як вести борди для кількох команд: повний процес](docs/process/board-and-workflow.uk.md) | Розробники, тімліди, QA |
 | 🗂️ Процес | [Онбординг: від порожнього комп'ютера до першої задачі, з git, gh, AI-асистентом і скриптами довідника](docs/process/onboarding.uk.md) | Кожен новий учасник команди: розробники, QA, дизайнери, тімліди |
 | 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
+| 🗂️ Процес | [Запуски CI: від червоної перевірки до її причини, з логами, звітами тестів і перезапуском](docs/process/ci-runs.uk.md) | Розробники, QA, тімліди |
 | 🗂️ Процес | [Безпека репозиторію й процес рев'ю: rulesets, pull requests, підписані коміти, закріплені actions і модель загроз](docs/process/repository-security.uk.md) | Тімліди, розробники, хто налаштовує репозиторій |
 | 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
 | 🛠️ Інструменти | [Скрипти для борди: створити борду, імпортувати беклог, завести баги з файлу, отримати звіт](tools/board/README.uk.md) | Тімліди, хто налаштовує борду; усі, хто заводить задачі |
@@ -116,7 +117,7 @@
 ## 🚦 З чого почати
 
 - **Кожен новий у команді:** [onboarding.md](docs/process/onboarding.uk.md) — інструменти, доступ до GitHub, репозиторії, AI-асистент і перший безпечний запуск скрипта.
-- **Розробник:** [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md) і розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md).
+- **Розробник:** [контракт API](docs/analysis/requirements/api-contract.uk.md), [тести](docs/testing/README.uk.md) і [AI-асистована розробка](docs/ai/README.uk.md), далі правила іменування в [board-and-workflow.md](docs/process/board-and-workflow.uk.md), [ланцюжки PR](docs/process/stacked-prs.uk.md), [що робити, коли CI червоний](docs/process/ci-runs.uk.md) і розділ «Як вести задачі» в [trello-to-github.md](docs/process/trello-to-github.uk.md).
 - **QA:** [qa-bug-reports.md](docs/process/qa-bug-reports.uk.md) — як писати баг-репорт і як завести всі баги регресу однією командою, далі «Інструкція для QA» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Аналітик або PO:** огляд [analysis/README.md](docs/analysis/README.uk.md), далі [специфікація](docs/analysis/requirements/feature-spec.uk.md), [User Story і Use Case](docs/analysis/requirements/user-story-and-use-case.uk.md) і приклад epic у [board-and-workflow.md](docs/process/board-and-workflow.uk.md).
 - **Дизайнер:** розділ «Дизайн-команда» в [board-and-workflow.md](docs/process/board-and-workflow.uk.md#дизайн-команда) — статуси, дизайн-задача та її Definition of Done, далі [шаблон epic](docs/templates/analysis/epic.md).
@@ -155,6 +156,7 @@ mobile-team-handbook/
 │   ├── process/
 │   │   ├── trello-to-github.md
 │   │   ├── board-and-workflow.md
+│   │   ├── ci-runs.md          ← червона перевірка: пошук запуску, логи, звіти тестів, перезапустити чи виправити
 │   │   ├── onboarding.md       ← перший день: інструменти, доступ до GitHub, репозиторії, AI-асистент
 │   │   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
 │   │   ├── repository-security.md  ← rulesets, PR з позначкою AI, підписані коміти, закріплені actions, моделі загроз
@@ -204,6 +206,8 @@ mobile-team-handbook/
 │   │   ├── example-backlog.md
 │   │   ├── example-bugs.md
 │   │   └── example-epic.md
+│   ├── ci/
+│   │   └── junit_failures.py  ← тести, що впали, із завантажених JUnit-звітів
 │   ├── git/
 │   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, порядок злиття
 │   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
@@ -250,7 +254,7 @@ mobile-team-handbook/
 | Xcode | 27.2, на ньому перевірено [скрипти для iOS](tools/ios/README.uk.md) на реальному проєкті |
 | Shell | bash 3.2, який є в macOS; `shellcheck` без попереджень |
 | Python | 3.11+, **лише стандартна бібліотека** — жодного стороннього пакета |
-| GitHub | `gh` CLI для скриптів борди й ланцюжка PR |
+| GitHub | `gh` CLI для скриптів борди, ланцюжка PR і запусків CI |
 | AI-агенти | Claude Code (AGENTS.md, який імпортує CLAUDE.md, хуки, навички, субагенти) і Codex CLI (AGENTS.md, правила, агенти) |
 | CI | GitHub Actions на Ubuntu, [один скрипт](ci/run-all.sh) локально і в CI |
 | Мови | Англійська й українська, з перемикачем мови в кожному документі й [словником термінів](docs/TERMINOLOGY.md) |

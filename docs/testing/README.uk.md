@@ -551,6 +551,7 @@ mobile-e2e/
 Найпоширеніша схема — smoke на кожен PR і повний набір щоночі.
 Android-тести дешевше ганяти на Linux-раннері з увімкненим KVM, а iOS — на macOS-раннері, у Xcode Cloud у межах безкоштовних годин або на власному Mac mini.
 Робочий workflow для GitHub Actions — у [recipes.md](recipes.uk.md#github-actions).
+Що робити, коли запуск червоний, описано в [запусках CI](../process/ci-runs.uk.md).
 
 ---
 

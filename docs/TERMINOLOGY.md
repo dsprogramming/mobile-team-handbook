@@ -46,6 +46,7 @@ The CI check `ci/check_translations.py` keeps the pairs in step.
 | event (analytics) | подія |
 | feature specification | специфікація функції |
 | fixture | фікстура |
+| flaky test | нестабільний тест |
 | funnel | воронка |
 | guard (script) | вартовий |
 | handbook | довідник |
@@ -62,7 +63,9 @@ The CI check `ci/check_translations.py` keeps the pairs in step.
 | release gate | release gate |
 | requirements analysis | аналіз вимог |
 | reviewer (subagent) | рев'юер |
+| rerun (CI) | перезапуск |
 | rules on added lines | правила на доданих рядках |
+| run (CI) | запуск |
 | sample size | розмір вибірки |
 | self-test | самотест |
 | severity / priority | серйозність / пріоритет |

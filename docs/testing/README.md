@@ -551,6 +551,7 @@ The hook configs and the full script are in [recipes.md](recipes.md#git-hooks).
 The most common setup is smoke on every PR and the full suite nightly.
 Android tests are cheaper on a Linux runner with KVM enabled, and iOS on a macOS runner, in Xcode Cloud within the free hours, or on your own Mac mini.
 A working GitHub Actions workflow is in [recipes.md](recipes.md#github-actions).
+What to do when a run is red is described in [CI runs](../process/ci-runs.md).
 
 ---
 

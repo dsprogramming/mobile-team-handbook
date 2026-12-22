@@ -675,6 +675,8 @@ jobs:
 
 To run only smoke on PRs and the full suite nightly, add a second workflow with `on: schedule` and pass `--smoke` only in the PR version.
 
+How to download the reports of a failed run and list the failed tests is described in [CI runs](../process/ci-runs.md#6-downloading-and-reading-test-reports).
+
 ---
 
 ## Accessibility audit
