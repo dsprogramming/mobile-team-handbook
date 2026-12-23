@@ -1,5 +1,6 @@
-/* The look of the site; the page texts are in index.html and uk/index.html. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0d16);--ink:light-dark(#17131f,#efecf6);--soft:light-dark(#5b5468,#aaa3ba);--line:light-dark(#dcd7e6,#332d43);--open:light-dark(#1a7f37,#4ccb68);--merged:light-dark(#7a45d6,#b08cff);--field:light-dark(#f1ecfb,#1b1629)}
+/* The look of the site; the page texts are in index.html and uk/index.html.
+   The colors come from the palette of RouteReady: dark teal leads, peach marks an open PR and mint a merged one. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2422);--ink:light-dark(#12302e,#eaf7f4);--soft:light-dark(#456462,#a5c2be);--line:light-dark(#c9ddda,#2c5049);--open:light-dark(#b23a14,#ffb59c);--merged:light-dark(#0b6e69,#7fdccb);--field:light-dark(#e9f5f3,#17332f);--code:light-dark(#0b6e69,#7fdccb);--deep:light-dark(#0b6e69,#0a4f4b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -11,9 +12,9 @@ h2{font-size:clamp(25px,3.4vw,34px);line-height:1.15;font-weight:800;margin-bloc
 h3{font-size:18px;line-height:1.3;font-weight:600;margin:0 0 6px}
 p{margin:0 0 14px;max-width:66ch}section>p,header>p,footer>p{max-width:1160px}section>p>span,header>p>span,footer>p>span{display:block;max-width:66ch}
 a{color:inherit;text-underline-offset:3px}
-code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;background:var(--field);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
-.deep{--ink:#fff;--soft:#d3c5f5;--line:#6a4cab;--open:#6fe58c;--merged:#cdb4ff;--field:#442386;--bg:#32176b;background:#32176b;color:#fff}
-.tint{background:var(--field)}.tint code{background:var(--bg)}
+code{font:700 .92em/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--code);white-space:nowrap}
+.deep{--ink:#fff;--soft:#d5f0eb;--line:#5fa8a2;--open:#ffb59c;--merged:#7fdccb;--code:#fff;--bg:var(--deep);background:var(--deep);color:#fff}
+.tint{background:var(--field)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);align-items:center}
 .pair.top{align-items:start}
 figure{margin:0}figcaption{font-weight:600;font-size:18px;margin-bottom:4px}
@@ -23,15 +24,15 @@ svg text{fill:var(--ink);font:600 15px Onest,system-ui,sans-serif}svg .s{fill:va
 .facts b{font-size:40px;line-height:1.1;font-weight:800;display:block}.facts li{color:var(--soft)}.facts b{color:var(--ink)}
 .step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px clamp(20px,4vw,52px);padding-block:26px;border-top:1px solid var(--line)}
 .step:last-child{padding-bottom:0}
-.term{background:#15121d;color:#e4dff0;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #37304a}
-.bar{display:flex;align-items:center;gap:7px;height:44px;padding-inline:14px 6px;background:#241f30;color:#b3abc6;font-size:13px}
-.bar i{width:11px;height:11px;border-radius:50%;background:#5a5170}.bar span{flex:1;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term{background:#0a1716;color:#dcebe8;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px #24433f}
+.bar{display:flex;align-items:center;gap:7px;height:44px;padding-inline:14px 6px;background:#142a27;color:#a5c2be;font-size:13px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#456462}.bar span{flex:1;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .term pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:14px 16px 18px;overflow-x:auto;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace}
 .term .c{color:#fff;font-weight:700}.term .c::before{content:"$ ";color:#6fe58c}
-.term .g{color:#6fe58c;white-space:pre;overflow-wrap:normal}.term .m{color:#cdb4ff}.term .q{color:#ffd479}.term .d{color:#978fab}
+.term .g{color:#6fe58c}.term .o{color:#ffb59c}.term .g,.term .o{white-space:pre;overflow-wrap:normal}.term .m{color:#7fdccb}.term .q{color:#ffd479}.term .d{color:#8fafaa}
 button{font:600 15px Onest,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-button.main{background:#fff;color:#32176b;border-color:#fff}button:disabled{opacity:.45;cursor:default}
-.bar button{min-height:36px;padding:0 12px;font-size:13px;border:0;color:#e4dff0}
+button.main{background:#fff;color:#0b6e69;border-color:#fff}button:disabled{opacity:.45;cursor:default}
+.bar button{min-height:36px;padding:0 12px;font-size:13px;border:0;color:#dcebe8}
 :focus-visible{outline:3px solid #ffd479;outline-offset:2px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:18px 0}.ctl output{color:var(--soft)}
 #log{height:372px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}

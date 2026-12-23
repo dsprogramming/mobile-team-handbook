@@ -13,13 +13,6 @@ Each one continues chapters that already exist; when a chapter is published, it 
 | **Planning and estimation** | Iteration planning, estimates, team capacity and what to do when the plan slips | [Rituals](process/board-and-workflow.md#2-rituals) |
 | **Repository security for a solo maintainer** | Which settings protect a one-person repository, which can wait for a team, and a command checklist with what each command does | [Repository security](process/repository-security.md#applying-the-settings) |
 
-## The site
-
-What to improve on the [site with the RouteReady example](https://dsprogramming.github.io/mobile-team-handbook/):
-
-- **A straight left edge:** a line that starts with a command name stands 5 px to the right of the others because of the padding of its background, and a long command can break between two lines.
-- **Dark teal as the color of the handbook:** it replaces the violet, with the shades of RouteReady: `#0B6E69` for the light theme, `#0D2422` as the ground and `#7FDCCB` as the accent for the dark one; the contrast of text is checked in both.
-
 ## Direction
 
 The handbook grew out of mobile teams, and part of its text still reflects that start.

@@ -18,25 +18,25 @@ function graph(merged,moved){
       s+=p(`M${R[i]-(py-y)} ${py}L${R[i]} ${y}H246`,'open')+`<circle cx="246" cy="${y}" r="9" fill="var(--bg)" stroke="var(--open)" stroke-width="5"/><text x="264" y="${y+1}">#${i+1} ${PR[i]}</text><text class="s" x="264" y="${y+18}">→ ${main?'main':PR[i-1]}</text>`}
     for(let i=0;i<merged;i++)s+=`<circle cx="${290+i*62}" cy="${Y}" r="10" fill="var(--merged)" stroke="var(--bg)" stroke-width="3"/><text x="${290+i*62}" y="${Y+28}" text-anchor="middle">#${i+1}</text>`}
   const alt=`${S.merged}: ${merged}, ${S.open}: ${3-merged}`;
-  return `<svg viewBox="0 36 450 220" role="img" aria-label="${alt}">${s}<text x="14" y="${Y+28}">main</text></svg>`}
+  return `<svg viewBox="10.5 36 439.5 220" role="img" aria-label="${alt}">${s}<text x="10.5" y="${Y+28}">main</text></svg>`}
 $('done').innerHTML=Array.from({length:11},(_,i)=>`<li>#${i+3}</li>`).join('');
 
-// First character of a line sets its colour: $ command, + green, * violet, ? question, ~ grey
-const paint=t=>t.split('\n').map(l=>{const k={'$':'c','+':'g','*':'m','?':'q','~':'d'}[l[0]];return k?`<span class="${k}">${esc(l.slice(1))}</span>`:esc(l)}).join('\n');
+// First character of a line sets its colour: $ command, + green, ^ peach for an open PR, * mint for a merged one, ? question, ~ grey
+const paint=t=>t.split('\n').map(l=>{const k={'$':'c','+':'g','^':'o','*':'m','?':'q','~':'d'}[l[0]];return k?`<span class="${k}">${esc(l.slice(1))}</span>`:esc(l)}).join('\n');
 const T={
 android:`$scripts/handbook/hb chain
 main
-+└─ #3 block-1-domain  Add the RouteReady domain layer
-+   └─ #4 block-2-data  Add the lossless data pipeline
-+      └─ #5 block-3-navigation  Add navigation and onboarding coordination
-+         └─ #6 block-4-ui  Add the real onboarding screens and composition
-+            └─ #7 block-5-maestro  Add the pinned Maestro smoke layer
-+               └─ #8 block-6-coverage  Close the first Block 6 coverage gaps
-+                  └─ #9 block-7-accessibility  Add accessibility and resilience coverage
-+                     └─ #10 block-8-release  Add tag-gated release automation
-+                        └─ #11 block-9-docs  Complete the documentation and release-readiness pass
-+                           └─ #12 design-system-5.0  Move the app to design 5.0
-+                              └─ #13 add-handbook  Connect the Mobile Team Handbook`,
+^└─ #3 block-1-domain  Add the RouteReady domain layer
+^   └─ #4 block-2-data  Add the lossless data pipeline
+^      └─ #5 block-3-navigation  Add navigation and onboarding coordination
+^         └─ #6 block-4-ui  Add the real onboarding screens and composition
+^            └─ #7 block-5-maestro  Add the pinned Maestro smoke layer
+^               └─ #8 block-6-coverage  Close the first Block 6 coverage gaps
+^                  └─ #9 block-7-accessibility  Add accessibility and resilience coverage
+^                     └─ #10 block-8-release  Add tag-gated release automation
+^                        └─ #11 block-9-docs  Complete the documentation and release-readiness pass
+^                           └─ #12 design-system-5.0  Move the app to design 5.0
+^                              └─ #13 add-handbook  Connect the Mobile Team Handbook`,
 stop:`~…
   gh pr edit 13 --repo … --base main
 
@@ -97,9 +97,9 @@ $git push -u origin add-handbook
 $gh pr create --base main --fill`,
 chain:`$Scripts/handbook/hb chain
 main
-+└─ #1 add-handbook  Connect the project to the handbook scripts
-+   └─ #2 design-system-5.0  Apply design 5.0 with layouts for iPhone, …
-+      └─ #3 update-handbook  Update the handbook to 0.5.0 and run CI …
+^└─ #1 add-handbook  Connect the project to the handbook scripts
+^   └─ #2 design-system-5.0  Apply design 5.0 with layouts for iPhone, …
+^      └─ #3 update-handbook  Update the handbook to 0.5.0 and run CI …
 
 Tip: update-handbook (#3). New work starts from it, and its PR targets it:
 ~…
