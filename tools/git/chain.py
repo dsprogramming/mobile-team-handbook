@@ -3,7 +3,7 @@
 
 In a stacked-PR workflow every new branch starts from the newest branch of the chain, and its PR targets that branch.
 This script reads the open PRs, draws the chain, names the tip, prints the merge order and the commands for the next branch.
-It only reads from GitHub and never changes anything.
+Only --merge changes anything on GitHub: it runs the merge plan and asks before every single command.
 
 Needs `gh` signed in; run it inside a clone, or pass --repo.
 The repository and the trunk can be set once in handbook.toml, see docs/process/connect-a-project.md in the handbook.
@@ -15,14 +15,19 @@ Usage:
   ./chain.py --tip                    # print only the tip branch, for scripts and hooks
   ./chain.py --merge-plan             # print the commands that merge the chain, in order; runs none of them
   ./chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14; the PRs above stay open
+  ./chain.py --merge                  # run the same plan: check every step, show every command and wait for "y"
+  ./chain.py --merge --up-to 14       # the same for the bottom of the chain up to #14
   ./chain.py --from-json prs.json     # read the PRs from a file instead of GitHub
   ./chain.py --self-test              # prove the chain logic on built-in examples
 """
 
 import argparse
+import contextlib
+import io
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 # handbook_config.py lies one folder above, both in the handbook and in a project the scripts are installed into.
@@ -32,6 +37,13 @@ import handbook_config  # noqa: E402
 
 FIELDS = "number,title,headRefName,baseRefName,isDraft,reviewDecision,reviews"
 APPROVED, CHANGES = "approved", "changes requested"
+STEP_FIELDS = "number,state,isDraft,baseRefName,headRefOid,changedFiles,mergeable"
+GOOD_CHECKS = ("SUCCESS", "SKIPPED", "NEUTRAL")
+WAIT_SECONDS, POLL_SECONDS = 60, 3  # GitHub recalculates a PR some seconds after a merge
+
+
+class Stop(Exception):
+    """A reason not to go on with the merge; its text is the whole message."""
 
 
 def fetch_prs(repo):
@@ -93,24 +105,38 @@ def path_to(result, number):
     return path
 
 
-def merge_plan(result, trunk, settings, up_to=None):
-    """Returns the lines of the plan and True, or the reason why there is no plan and False."""
-    chain, repo = result["order"], settings["nameWithOwner"]
+def choose(result, trunk, settings, up_to=None):
+    """The PRs to merge, bottom first, and no reasons; or no PRs and the reasons why nothing can be merged."""
+    chain = result["order"]
     if not chain:
-        return [f"Nothing to merge: no open pull request leads to {trunk}."], False
+        return [], [f"Nothing to merge: no open pull request leads to {trunk}."]
     if up_to is None and len(result["tips"]) > 1:
-        return ["The chain has branched, so there is no single merge order; see the chain without --merge-plan.",
-                "To merge one line of it, name its last PR: --merge-plan --up-to <number>."], False
+        return [], ["The chain has branched, so there is no single merge order; run chain.py without options to see it.",
+                "To merge one line of it, name its last PR with --up-to <number>."]
     order = chain if up_to is None else path_to(result, up_to)
     if not order:
-        return [f"#{up_to} is not an open pull request of the chain from {trunk}."], False
+        return [], [f"#{up_to} is not an open pull request of the chain from {trunk}."]
     if not settings["mergeCommitAllowed"]:
-        return ["The repository does not allow merge commits, and squash or rebase merging rewrites the commits the next PR stands on.",
-                "Allow merge commits for the chain, or rebase every next branch by hand."], False
+        return [], ["The repository does not allow merge commits, and squash or rebase merging rewrites the commits the next PR stands on.",
+                "Allow merge commits for the chain, or rebase every next branch by hand."]
     drafts = [f'#{pr["number"]}' for pr in order if pr.get("isDraft")]
     if drafts:
-        return [f"Still a draft: {', '.join(drafts)}. Mark it as ready for review first."], False
+        return [], [f"Still a draft: {', '.join(drafts)}. Mark it as ready for review first."]
+    return order, []
 
+
+def unapproved(order, chain):
+    """The PRs that wait for an approval, or nothing in a repository where nobody reviews."""
+    waiting = [pr for pr in order if review(pr) != APPROVED]
+    return waiting if any(review(pr) for pr in chain) else []
+
+
+def merge_plan(result, trunk, settings, up_to=None):
+    """Returns the lines of the plan and True, or the reason why there is no plan and False."""
+    order, reasons = choose(result, trunk, settings, up_to)
+    if reasons:
+        return reasons, False
+    chain, repo = result["order"], settings["nameWithOwner"]
     last = order[-1]["number"]
     staying = [pr for pr in chain if pr not in order]
     lines = [f"Merge plan for {repo}: {len(order)} PR(s) into {trunk}. Nothing has been run."]
@@ -118,8 +144,8 @@ def merge_plan(result, trunk, settings, up_to=None):
         lines.append(f"Stay open: {', '.join(numbers(staying))}.")
 
     # A repository where nobody reviews gets no warning; where somebody does, a missing approval is worth a stop.
-    waiting = [pr for pr in order if review(pr) != APPROVED]
-    if waiting and any(review(pr) for pr in chain):
+    waiting = unapproved(order, chain)
+    if waiting:
         lines += ["", "NOT APPROVED: " + ", ".join(f'#{pr["number"]}' + (f" ({CHANGES})" if review(pr) == CHANGES else "") for pr in waiting) + "."]
         ready = approved_bottom(order)
         lines.append(f'Approved from the bottom: up to #{ready[-1]["number"]}. For these only: --merge-plan --up-to {ready[-1]["number"]}'
@@ -145,6 +171,171 @@ def merge_plan(result, trunk, settings, up_to=None):
         lines.append(f"After #{last} stop: the PRs above it keep standing on each other, and the lowest of them now targets {trunk}.")
     lines += ["", f"At the end check {trunk}:", "", f"  gh run list --repo {repo} --branch {trunk} --limit 3"]
     return lines, True
+
+
+def bad_checks(rollup):
+    """Checks of a commit that are not green, by the newest result of each: (failed, still running)."""
+    newest = {}
+    for check in rollup or []:
+        name = check.get("name") or check.get("context") or "?"
+        started = check.get("startedAt") or check.get("createdAt") or ""
+        key = (check.get("workflowName"), name)
+        if key not in newest or started >= newest[key][0]:
+            state = check.get("state") or (check.get("conclusion") if check.get("status") == "COMPLETED" else "PENDING")
+            newest[key] = (started, name, state)
+    waiting = [name for _, name, state in newest.values() if state in ("PENDING", "EXPECTED")]
+    return [f"{name} ({state.lower()})" for _, name, state in newest.values()
+            if state not in GOOD_CHECKS and name not in waiting], waiting
+
+
+def gh(*args):
+    """Runs gh and returns its output, or raises Stop with the reason."""
+    out = subprocess.run(["gh", *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise Stop(f"gh {' '.join(args[:3])} failed: {out.stderr.strip()}")
+    return out.stdout
+
+
+def confirm(command):
+    """Shows one command and waits for the answer of a person."""
+    print(f"\n  {command}\n")
+    return input("Run it? [y/N] ").strip().lower() in ("y", "yes")
+
+
+class Merger:
+    """Runs a merge plan from the bottom up, one confirmed command at a time, and stops at the first surprise.
+
+    `run` talks to GitHub, `ask` asks the person and `wait` pauses, so the self-test can replace all three.
+    """
+
+    def __init__(self, order, chain, trunk, settings, run=gh, ask=confirm, wait=time.sleep):
+        self.order, self.chain, self.trunk = order, chain, trunk
+        self.repo, self.auto = settings["nameWithOwner"], settings["deleteBranchOnMerge"]
+        self.run, self.ask, self.wait = run, ask, wait
+        self.before = {}
+        self.merged = []
+        self.left = []  # commands without which a PR would stay on a merged branch
+
+    def view(self, number, fields=STEP_FIELDS):
+        return json.loads(self.run("pr", "view", str(number), "--repo", self.repo, "--json", fields))
+
+    def change(self, *args):
+        """The only place that writes to GitHub."""
+        if not self.ask("gh " + " ".join(args)):
+            raise Stop("Stopped: the command was not confirmed.")
+        self.run(*args)
+
+    def settled(self, number, ready):
+        """Reads the PR until GitHub has recalculated it, and returns the last state either way."""
+        for _ in range(WAIT_SECONDS // POLL_SECONDS):
+            pr = self.view(number)
+            if ready(pr):
+                return pr
+            self.wait(POLL_SECONDS)
+        return self.view(number)
+
+    def children(self, pr):
+        return [child["number"] for child in self.chain if child["baseRefName"] == pr["headRefName"]]
+
+    def check_start(self):
+        """Everything that must be true before the first merge."""
+        last = self.order[-1]["number"]
+        for pr in self.order:
+            self.before[pr["number"]] = self.view(pr["number"])
+        rollup = self.view(last, "statusCheckRollup")["statusCheckRollup"]
+        failed, waiting = bad_checks(rollup)
+        if failed:
+            raise Stop(f"#{last} is not green: {', '.join(failed)}. It shows what {self.trunk} will be like, so nothing is merged.\n"
+                       "If CI only got no machine, rerun it: gh run rerun <run> --failed.")
+        if waiting:
+            raise Stop(f"CI of #{last} has not finished: {', '.join(waiting)}. Wait for it: gh pr checks {last} --repo {self.repo} --watch")
+        print(f"#{last} is green." if rollup else f"#{last} has no checks: make sure you have built and tested its branch.")
+
+        head = self.before[last]["headRefOid"]
+        for pr in self.order[:-1]:
+            if self.behind(self.before[pr["number"]]["headRefOid"], head):
+                raise Stop(f"#{last} does not contain the newest commits of #{pr['number']}. Merge them up the chain and wait for CI.")
+        if self.behind(self.trunk, head):
+            print(f"Note: {self.trunk} has commits that #{last} does not contain, so CI has not checked them together.")
+
+    def behind(self, base, head):
+        return int(self.run("api", f"repos/{self.repo}/compare/{base}...{head}", "--jq", ".behind_by")) > 0
+
+    def same_diff(self, number):
+        """Stops when a PR is not what it was at the start, or cannot be merged into the trunk."""
+        old = self.before[number]
+        pr = self.settled(number, lambda p: p["baseRefName"] == self.trunk and p["mergeable"] != "UNKNOWN"
+                          and p["changedFiles"] == old["changedFiles"])
+        problem = (f'it is {pr["state"].lower()}' if pr["state"] != "OPEN" else
+                   f'its base is {pr["baseRefName"]}, not {self.trunk}' if pr["baseRefName"] != self.trunk else
+                   "it has new commits" if pr["headRefOid"] != old["headRefOid"] else
+                   f'it changes {pr["changedFiles"]} files instead of {old["changedFiles"]}' if pr["changedFiles"] != old["changedFiles"] else
+                   "it has conflicts" if pr["mergeable"] == "CONFLICTING" else
+                   "GitHub has not decided yet whether it can be merged" if pr["mergeable"] != "MERGEABLE" else "")
+        if problem:
+            raise Stop(f"#{number} is not as expected: {problem}.")
+
+    def step(self, pr):
+        number, children = pr["number"], self.children(pr)
+        self.same_diff(number)
+        self.change("pr", "merge", str(number), "--repo", self.repo, "--merge", "--match-head-commit", self.before[number]["headRefOid"])
+        # Known before GitHub answers again, so a lost connection cannot hide what is left to do.
+        self.left = [] if self.auto else [f"gh pr edit {child} --repo {self.repo} --base {self.trunk}" for child in children]
+        if self.settled(number, lambda p: p["state"] == "MERGED")["state"] != "MERGED":
+            self.left = []
+            raise Stop(f"#{number} is not merged yet; a merge queue or a branch rule may hold it. Look at it on GitHub before going on.")
+        self.merged.append(number)
+        print(f"#{number} is merged.")
+        if not self.auto:
+            for child in children:
+                self.change("pr", "edit", str(child), "--repo", self.repo, "--base", self.trunk)
+                self.left.pop(0)
+        for child in children:
+            if self.settled(child, lambda p: p["baseRefName"] == self.trunk)["baseRefName"] != self.trunk:
+                self.left.append(f"gh pr edit {child} --repo {self.repo} --base {self.trunk}")
+        if self.left:
+            raise Stop(f"GitHub has not moved every next PR to {self.trunk}.")
+        for child in children:
+            print(f"#{child} now targets {self.trunk}.")
+
+    def go(self):
+        """Returns True when the whole plan is done."""
+        try:
+            self.check_start()
+            for index, pr in enumerate(self.order, 1):
+                print(f'\n{index}/{len(self.order)}  #{pr["number"]} {pr["title"]}')
+                self.step(pr)
+        except (Stop, KeyboardInterrupt, EOFError) as reason:
+            print(f"\n{reason or 'Stopped.'}", file=sys.stderr)
+            print("Merged: " + (", ".join(f"#{n}" for n in self.merged) or "nothing") + ".", file=sys.stderr)
+            if self.left:
+                print("Run this before anything else, otherwise the next PR would be merged into an old branch:", file=sys.stderr)
+                print("\n".join(f"  {command}" for command in self.left), file=sys.stderr)
+            elif self.merged:
+                print("After solving it, run the same command again: it goes on from the PRs that are still open.", file=sys.stderr)
+            return False
+        print(f"\nDone: {', '.join(f'#{n}' for n in self.merged)} merged into {self.trunk}. Check its CI:\n")
+        print(f"  gh run list --repo {self.repo} --branch {self.trunk} --limit 3")
+        return True
+
+
+def merge(result, trunk, settings, up_to=None):
+    """Runs the plan with a person at the terminal; returns the exit code."""
+    order, reasons = choose(result, trunk, settings, up_to)
+    waiting = unapproved(order, result["order"])
+    if waiting:
+        ready = approved_bottom(order)
+        reasons = ["Not approved: " + ", ".join(numbers(waiting)) + "."]
+        reasons.append(f'The approved bottom can be merged: --merge --up-to {ready[-1]["number"]}' if ready else
+                       "The lowest PR is not approved, so nothing can be merged yet.")
+    if not reasons and not sys.stdin.isatty():
+        reasons = ["--merge asks a person before every change, so it needs a terminal. To only see the commands use --merge-plan."]
+    if reasons:
+        print("\n".join(reasons), file=sys.stderr)
+        return 1
+    staying = [pr for pr in result["order"] if pr not in order]
+    print(f'{settings["nameWithOwner"]}: {" → ".join(numbers(order))} into {trunk}' + (f'; {", ".join(numbers(staying))} stay open.' if staying else "."))
+    return 0 if Merger(order, result["order"], trunk, settings).go() else 1
 
 
 def numbers(prs):
@@ -336,10 +527,81 @@ def self_test():
         if not good:
             failed += 1
             print(f"FAIL partial merge: {name}")
+    runs = merge_tests(chain, five, manual)
+    for name, good in runs:
+        if not good:
+            failed += 1
+            print(f"FAIL merge: {name}")
     if failed:
         return 1
-    print(f"chain self-test: all {len(cases) + len(plans) + len(reviews) + len(checks)} cases pass")
+    print(f"chain self-test: all {len(cases) + len(plans) + len(reviews) + len(checks) + len(runs)} cases pass")
     return 0
+
+
+class FakeGitHub:
+    """Enough of GitHub for the self-test: it merges, retargets and remembers every write."""
+
+    def __init__(self, prs, auto=False, checks=None, **quirks):
+        self.prs = {pr["number"]: dict(pr, state="OPEN", headRefOid=f'sha{pr["number"]}', changedFiles=pr["number"], mergeable="MERGEABLE") for pr in prs}
+        self.auto, self.checks, self.quirks, self.writes = auto, checks or [], quirks, []
+
+    def __call__(self, *args):
+        if args[0] == "api":
+            base = args[1].split("/compare/")[1].split("...")[0]
+            return "1" if base == self.quirks.get("behind") else "0"
+        pr = self.prs[int(args[2])]
+        if args[1] == "view":
+            return json.dumps(dict(pr, statusCheckRollup=self.checks))
+        self.writes.append((args[1], pr["number"]))
+        if args[1] == "edit":
+            pr["baseRefName"] = args[-1]
+            pr["changedFiles"] += self.quirks.get("extra_files", 0)
+        elif not self.quirks.get("queue"):
+            pr["state"] = "MERGED"
+            for child in self.prs.values():
+                if self.auto and child["baseRefName"] == pr["headRefName"]:
+                    child["baseRefName"] = pr["baseRefName"]
+        return ""
+
+
+def merge_tests(chain, five, settings):
+    """Runs merges against a fake GitHub; returns (name, passed) for every case."""
+
+    def check(name, conclusion, started, status="COMPLETED"):
+        return {"workflowName": "CI", "name": name, "status": status, "conclusion": conclusion, "startedAt": started}
+
+    def play(prs, up_to=None, answers=None, auto=False, checks=None, **quirks):
+        github = FakeGitHub(prs, auto, checks, **quirks)
+        result, left = analyse(prs, "main"), iter(answers or [])
+        options = dict(settings, deleteBranchOnMerge=auto)
+        order, _ = choose(result, "main", options, up_to)
+        merger = Merger(order, result["order"], "main", options, run=github,
+                        ask=lambda command: next(left, True), wait=lambda seconds: None)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            done = merger.go()
+        return done, github.writes, out.getvalue()
+
+    both = [("merge", 1), ("edit", 2), ("merge", 2)]
+    red, green = check("Gate", "FAILURE", "1"), check("Gate", "SUCCESS", "2")
+    done, writes, _ = play(chain)
+    declined, declined_writes, said = play(chain, answers=[True, False])
+    part, part_writes, _ = play(five, up_to=2)
+    return [
+        ("the whole chain is merged and retargeted in order", done and writes == both),
+        ("GitHub retargets when it deletes branches", play(chain, auto=True)[:2] == (True, [("merge", 1), ("merge", 2)])),
+        ("only the bottom is merged and the next PR is retargeted", part and part_writes == both + [("edit", 3)]),
+        ("nothing is written without a yes", play(chain, answers=[False])[:2] == (False, [])),
+        ("a refusal after a merge names the command that is left", not declined and declined_writes == both[:1] and "gh pr edit 2 --repo o/r --base main" in said),
+        ("a red PR stops everything", play(chain, checks=[red])[:2] == (False, [])),
+        ("a rerun replaces the red result", play(chain, checks=[green, red])[0]),
+        ("a running check stops everything", play(chain, checks=[check("Gate", "", "3", "IN_PROGRESS"), green])[:2] == (False, [])),
+        ("a commit status counts too", play(chain, checks=[{"context": "ci", "state": "ERROR", "createdAt": "1"}])[:2] == (False, [])),
+        ("a lagging tip stops everything", play(chain, behind="sha1")[:2] == (False, [])),
+        ("a trunk that moved is only a note", play(chain, behind="main")[0] and "Note: main" in play(chain, behind="main")[2]),
+        ("other files after retargeting stop the merge", play(chain, extra_files=3)[:2] == (False, both[:2])),
+        ("a merge queue stops the next step", play(chain, queue=True)[:2] == (False, both[:1])),
+    ]
 
 
 def main():
@@ -348,7 +610,8 @@ def main():
     parser.add_argument("--trunk", help="the branch the chain starts from; from handbook.toml or main by default")
     parser.add_argument("--tip", action="store_true", help="print only the tip branch, or the trunk when the chain is empty")
     parser.add_argument("--merge-plan", action="store_true", help="print the commands that merge the chain, bottom first; runs none of them")
-    parser.add_argument("--up-to", type=int, metavar="PR", help="with --merge-plan: merge only the bottom of the chain up to this PR")
+    parser.add_argument("--merge", action="store_true", help="run the merge plan and ask before every command")
+    parser.add_argument("--up-to", type=int, metavar="PR", help="with --merge-plan or --merge: merge only the bottom of the chain up to this PR")
     parser.add_argument("--from-json", metavar="FILE", help=f"read PRs from a file with the fields {FIELDS}")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")
     args = parser.parse_args()
@@ -356,8 +619,10 @@ def main():
     if args.self_test:
         return self_test()
 
-    if args.up_to is not None and not args.merge_plan:
-        parser.error("--up-to needs --merge-plan")
+    if args.up_to is not None and not (args.merge_plan or args.merge):
+        parser.error("--up-to needs --merge-plan or --merge")
+    if args.merge and (args.merge_plan or args.tip or args.from_json):
+        parser.error("--merge does not go together with --merge-plan, --tip or --from-json")
 
     settings = handbook_config.project(args.repo)
     repo = args.repo or settings.get("repo")
@@ -383,6 +648,9 @@ def main():
         lines, ok = merge_plan(result, trunk, fetch_merge_settings(repo), args.up_to)
         print("\n".join(lines), file=sys.stdout if ok else sys.stderr)
         return 0 if ok else 1
+
+    if args.merge:
+        return merge(result, trunk, fetch_merge_settings(repo), args.up_to)
 
     report(result, trunk)
     return 0

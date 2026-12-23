@@ -226,7 +226,7 @@ mobile-team-handbook/
 │   │   ├── runs.py            ← the runs of a branch: now, the last one, why it failed
 │   │   └── junit_failures.py  ← the failed tests from downloaded JUnit reports
 │   ├── git/
-│   │   └── chain.py       ← the chain of open PRs, its tip, the merge order
+│   │   └── chain.py       ← the chain of open PRs, its tip, the merge
 │   └── ios/               ← build, tests, rules on added lines, layer boundaries, verify
 │       ├── README.md
 │       ├── config.example.sh  common.sh  simulator.sh

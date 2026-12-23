@@ -73,7 +73,8 @@ LOCK = "handbook.lock.json"
 STARTERS = {"ios": {"config.example.sh": "ios-tools.config", "check-diff.rules": "check-diff.rules", "layers.rules": "layers.rules"},
             "android": {"config.example.sh": "android-tools.config"}}
 COMMANDS = {
-    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan", "python3 {folder}/git/chain.py --merge-plan --up-to <PR>"],
+    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan", "python3 {folder}/git/chain.py --merge-plan --up-to <PR>",
+            "python3 {folder}/git/chain.py --merge"],
     "ci": ["python3 {folder}/ci/runs.py", "python3 {folder}/ci/runs.py --watch", "python3 {folder}/ci/runs.py --report"],
     "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py",
               "python3 {folder}/board/set_status.py \"In Review\" <issue or PR>"],

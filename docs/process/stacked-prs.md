@@ -16,7 +16,7 @@ This document describes when a chain makes sense, how to run it and how to merge
 - Inside the chain write `Related: #N`, not `Closes #N`: GitHub closes issues only for PRs into the default branch.
 - Merge from the bottom: the oldest PR into `main`, then GitHub retargets the next one itself.
 - Squash merging breaks the chain unless you know what to do next; see [Merging](#merging-bottom-up).
-- The [chain.py](../../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch.
+- The [chain.py](../../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch, and can merge the chain step by step.
 
 ## When a chain makes sense
 
@@ -100,7 +100,14 @@ Do it only if the team agreed to it and nobody but the author works on those bra
 ### Merging a long chain
 
 With nine open PRs it is easy to merge the wrong one or to miss a base that did not change.
-The script prints the whole plan with ready commands and runs none of them:
+There are two ways, and both follow the same plan:
+
+| Command | What it does | When |
+|---|---|---|
+| `chain.py --merge-plan` | Prints ready commands and runs none of them | You want to read the plan or run every command yourself |
+| `chain.py --merge` | Checks every step and runs its command after your `y` | You want to merge the chain without copying commands |
+
+The plan with ready commands:
 
 ```bash
 tools/git/chain.py --merge-plan
@@ -129,6 +136,29 @@ If the failure is already fixed higher in the chain and the tip is green, there 
 
 If the tip is red too, do not start merging.
 
+### Letting the script merge
+
+```bash
+tools/git/chain.py --merge
+```
+
+The script shows every command and waits for `y`; any other answer stops it.
+It needs a terminal, so a hook or a background job does not start a merge by accident.
+
+Before the first merge it checks that:
+
+- the last PR to merge is green and its checks have finished;
+- that PR contains the newest commits of every PR below it;
+- no PR is a draft, and none waits for an approval if the team reviews this chain.
+
+Before every merge it checks that the PR targets `main`, has no new commits or conflicts and changes the same number of files as at the start.
+
+**If it stops halfway,** it says what is already merged.
+When the next PR still has to be moved to `main`, it prints the command for that: run it first.
+Then start `--merge` again, and it goes on from the PRs that are still open.
+
+A repository without CI gets a reminder instead of a stop: build and test the last branch yourself.
+
 ### Merging only the approved part
 
 Ten PRs are open, the lower five are approved, and the upper five have to wait.
@@ -140,6 +170,12 @@ The plan for that part only:
 
 ```bash
 tools/git/chain.py --merge-plan --up-to 14
+```
+
+To merge this part with a question before every step:
+
+```bash
+tools/git/chain.py --merge --up-to 14
 ```
 
 - Check the last PR of the part, here #14, and not the tip: `main` will be like that PR.
@@ -210,6 +246,8 @@ tools/git/chain.py --trunk develop        # if the chain starts from develop
 tools/git/chain.py --tip                  # only the tip's name, for hooks and scripts
 tools/git/chain.py --merge-plan           # the commands that merge the chain, in order
 tools/git/chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14
+tools/git/chain.py --merge                # run the same plan, with a question before every command
+tools/git/chain.py --merge --up-to 14     # the same for the bottom of the chain up to #14
 tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```
 
@@ -230,5 +268,5 @@ Merge order, bottom first: #12 → #14 → #15
 Approved from the bottom: #12. The plan for them: --merge-plan --up-to 12
 ```
 
-The script only reads from GitHub.
+Only `--merge` changes anything on GitHub, and only after a `y`; the other commands just read.
 It also shows a PR whose base is neither `main` nor the branch of an open PR: this happens when the lower PR was merged or closed and the next one was not retargeted.

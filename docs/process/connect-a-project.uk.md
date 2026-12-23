@@ -177,6 +177,7 @@ board_owner = "example-org"
 | Звідки починати нову гілку | `python3 scripts/handbook/git/chain.py` |
 | У якому порядку зливати ланцюжок | `python3 scripts/handbook/git/chain.py --merge-plan` |
 | Злити лише нижню, схвалену частину | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
+| Злити ланцюжок крок за кроком, із запитанням перед кожною зміною | `python3 scripts/handbook/git/chain.py --merge` |
 | Що зараз робить CI і чим закінчився останній запуск | `python3 scripts/handbook/ci/runs.py` |
 | Дочекатися CI після пушу | `python3 scripts/handbook/ci/runs.py --watch` |
 | Чому CI впав і які саме тести | `python3 scripts/handbook/ci/runs.py --report` |
