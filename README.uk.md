@@ -205,6 +205,7 @@ mobile-team-handbook/
 ├── tools/
 │   ├── handbook.py        ← підключає проєкт до скриптів і оновлює їх
 │   ├── handbook_config.py ← читає handbook.toml проєкту
+│   ├── hb                 ← короткі назви скриптів: hb chain, hb merge, hb ci
 │   ├── VERSION
 │   ├── android/           ← швидка перевірка, тести на пристрої, Maestro, debug-код у release
 │   │   ├── README.md

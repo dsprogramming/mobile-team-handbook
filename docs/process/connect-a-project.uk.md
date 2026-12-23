@@ -114,6 +114,7 @@ shop/
 └── scripts/handbook/              ← скопійовані скрипти; їх ви не редагуєте
     ├── README.md                  ← що тут є, як це запускати, і посилання на ліцензію
     ├── handbook.py                ← завантажений файл; він усе це оновлює
+    ├── hb                         ← короткі назви скриптів
     ├── handbook_config.py         ← читає handbook.toml
     ├── handbook.lock.json         ← встановлена версія і хеш кожного файлу
     ├── git/chain.py
@@ -187,6 +188,41 @@ board_owner = "example-org"
 | Перевірити iOS-проєкт перед PR | `scripts/handbook/ios/verify.sh` |
 | Перевірити Android-проєкт перед PR | `scripts/handbook/android/verify.sh` |
 | Чи є новіша версія | `python3 scripts/handbook/handbook.py status` |
+
+### Короткий спосіб: hb
+
+`hb` лежить у тій самій папці й запускає ті самі скрипти під короткими назвами.
+Його не треба налаштовувати, тож він працює в усіх у проєкті:
+
+| Коротко | Те саме, що |
+|---|---|
+| `scripts/handbook/hb chain` | `git/chain.py` |
+| `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
+| `scripts/handbook/hb merge` | `git/chain.py --merge` |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch` |
+| `scripts/handbook/hb board` | `board/board_report.py` |
+| `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
+| `scripts/handbook/hb verify` | `ios/verify.sh` або `android/verify.sh` |
+| `scripts/handbook/hb update` | `handbook.py update`; так само працюють `status` і `doctor` |
+
+Опції після назви йдуть у скрипт, наприклад `hb merge --up-to 14`.
+Без команди `hb` показує, що є в цьому проєкті.
+
+**Ще коротше, якщо хочете.**
+Додайте цю функцію у власний `~/.zshrc` або `~/.bashrc` і відкрийте новий термінал:
+
+```bash
+hb() {
+  local root folder
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "hb: this is not a Git project" >&2; return 1; }
+  folder="$(sed -n 's/^folder = "\(.*\)"$/\1/p' "$root/handbook.toml" 2>/dev/null)"
+  [ -x "$root/$folder/hb" ] || { echo "hb: this project has no handbook with hb" >&2; return 1; }
+  "$root/$folder/hb" "$@"
+}
+```
+
+Тепер `hb merge` працює з будь-якої папки будь-якого підключеного проєкту й завжди запускає версію саме цього проєкту.
+Функція — особисте налаштування: хто її не додав, користується довгим шляхом, і обидва способи працюють одночасно.
 
 > **`create_issues.py` без `--dry-run` створює справжні issues.**
 > Завжди спершу дивіться пробний запуск.

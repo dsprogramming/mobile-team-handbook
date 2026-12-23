@@ -1,0 +1,77 @@
+#!/bin/bash
+# Short names for the handbook scripts, so nobody has to remember where each of them lies.
+# It lies next to handbook.py and only starts the scripts of the same folder; every option after the name goes to the script.
+#
+# Usage: hb <command> [options], from any folder of the project; without a command it lists what this project has.
+
+set -u
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+    echo "Usage: hb <command> [options]"
+    echo
+    if [[ -f "$HERE/git/chain.py" ]]; then
+        echo "  chain     the chain of open pull requests and where new work starts"
+        echo "  plan      print the commands that merge the chain; --up-to <PR> for its bottom"
+        echo "  merge     merge the chain with a question before every change; --up-to <PR> for its bottom"
+    fi
+    if [[ -f "$HERE/ci/runs.py" ]]; then
+        echo "  ci        what CI is doing; --watch waits for it, --report explains a failure"
+    fi
+    if [[ -f "$HERE/board/set_status.py" ]]; then
+        echo "  board     the state of the board"
+        echo "  move      move cards: hb move \"In Review\" 14 15"
+    fi
+    if [[ -f "$HERE/ios/verify.sh" || -f "$HERE/android/verify.sh" ]]; then
+        echo "  verify    check the project before a pull request"
+    fi
+    echo "  status    is there a newer version of these scripts"
+    echo "  update    take the newer version"
+    echo "  doctor    check tools, access and settings"
+    echo
+    echo "The options of a command: hb <command> --help"
+}
+
+# Starts a script of a module, or says how to get the module.
+start() {
+    local script="$1"
+    shift
+    if [[ ! -f "$HERE/$script" ]]; then
+        echo "This project has no module \"${script%%/*}\": add it to modules in handbook.toml and run hb update." >&2
+        exit 2
+    fi
+    case "$script" in
+        *.py) exec python3 "$HERE/$script" "$@" ;;
+        *) exec "$HERE/$script" "$@" ;;
+    esac
+}
+
+command="${1:-help}"
+[[ $# -gt 0 ]] && shift
+
+case "$command" in
+    chain) start git/chain.py "$@" ;;
+    plan) start git/chain.py --merge-plan "$@" ;;
+    merge) start git/chain.py --merge "$@" ;;
+    ci) start ci/runs.py "$@" ;;
+    board) start board/board_report.py "$@" ;;
+    move) start board/set_status.py "$@" ;;
+    verify)
+        if [[ -f "$HERE/ios/verify.sh" && -f "$HERE/android/verify.sh" ]]; then
+            echo "This project has both ios and android: run $HERE/ios/verify.sh or $HERE/android/verify.sh." >&2
+            exit 2
+        elif [[ -f "$HERE/android/verify.sh" ]]; then
+            start android/verify.sh "$@"
+        fi
+        start ios/verify.sh "$@"
+        ;;
+    status | update | doctor) start handbook.py "$command" "$@" ;;
+    help | -h | --help) usage ;;
+    *)
+        echo "Unknown command: $command" >&2
+        echo >&2
+        usage >&2
+        exit 2
+        ;;
+esac

@@ -36,7 +36,7 @@ skip() {
 }
 
 shell_scripts() {
-    find tools ci -name '*.sh' -type f | sort
+    { find tools ci -name '*.sh' -type f; echo tools/hb; } | sort
 }
 
 python_scripts() {
@@ -51,7 +51,7 @@ step "English and Ukrainian pairs" python3 -I ci/check_translations.py
 step "Sentence check self-test" python3 -I ci/check_sentences.py --self-test
 step "One sentence per line" python3 -I ci/check_sentences.py
 
-step "Shell syntax" bash -c 'for f in $(find tools ci -name "*.sh" -type f); do bash -n "$f" || exit 1; done'
+step "Shell syntax" bash -c 'for f in tools/hb $(find tools ci -name "*.sh" -type f); do bash -n "$f" || exit 1; done'
 if command -v shellcheck >/dev/null 2>&1; then
     # common.sh and config.example.sh are sourced files, so -x lets shellcheck follow them.
     # shellcheck disable=SC2046

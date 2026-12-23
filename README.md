@@ -205,6 +205,7 @@ mobile-team-handbook/
 ├── tools/
 │   ├── handbook.py        ← connects a project to the scripts and updates them
 │   ├── handbook_config.py ← reads the project's handbook.toml
+│   ├── hb                 ← short names for the scripts: hb chain, hb merge, hb ci
 │   ├── VERSION
 │   ├── android/           ← the fast gate, tests on a device, Maestro, debug code in the release
 │   │   ├── README.md

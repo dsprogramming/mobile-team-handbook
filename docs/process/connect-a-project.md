@@ -114,6 +114,7 @@ shop/
 └── scripts/handbook/              ← the copied scripts; you do not edit these
     ├── README.md                  ← what is here, how to run it, and links to the license
     ├── handbook.py                ← the file you downloaded; it updates all of this
+    ├── hb                         ← short names for the scripts
     ├── handbook_config.py         ← reads handbook.toml
     ├── handbook.lock.json         ← the installed version and the hash of every file
     ├── git/chain.py
@@ -187,6 +188,41 @@ A team member runs these from the project's folder and does not need a clone of 
 | Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
 | Check an Android project before a PR | `scripts/handbook/android/verify.sh` |
 | Is there a newer version | `python3 scripts/handbook/handbook.py status` |
+
+### The short way: hb
+
+`hb` lies in the same folder and starts the same scripts under short names.
+It needs no setup, so it works for everybody in the project:
+
+| Short | The same as |
+|---|---|
+| `scripts/handbook/hb chain` | `git/chain.py` |
+| `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
+| `scripts/handbook/hb merge` | `git/chain.py --merge` |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch` |
+| `scripts/handbook/hb board` | `board/board_report.py` |
+| `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
+| `scripts/handbook/hb verify` | `ios/verify.sh` or `android/verify.sh` |
+| `scripts/handbook/hb update` | `handbook.py update`; `status` and `doctor` work the same way |
+
+Options after the name go to the script, for example `hb merge --up-to 14`.
+Without a command `hb` lists what this project has.
+
+**Even shorter, if you like.**
+Add this function to your own `~/.zshrc` or `~/.bashrc` and open a new terminal:
+
+```bash
+hb() {
+  local root folder
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "hb: this is not a Git project" >&2; return 1; }
+  folder="$(sed -n 's/^folder = "\(.*\)"$/\1/p' "$root/handbook.toml" 2>/dev/null)"
+  [ -x "$root/$folder/hb" ] || { echo "hb: this project has no handbook with hb" >&2; return 1; }
+  "$root/$folder/hb" "$@"
+}
+```
+
+Now `hb merge` works from any folder of any connected project and always starts the version of that project.
+The function is a personal setting: those who do not add it use the long path, and both ways work at the same time.
 
 > **`create_issues.py` without `--dry-run` creates real issues.**
 > Always look at the dry run first.

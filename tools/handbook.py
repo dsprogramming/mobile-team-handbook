@@ -15,7 +15,7 @@ Modules, each of them a folder:
 
 The project gets:
   handbook.toml             its settings, edited by people and never changed by `update`
-  scripts/handbook/         this file and the copied folders, replaced by `update`
+  scripts/handbook/         this file, the short command hb and the copied folders, replaced by `update`
   scripts/handbook/handbook.lock.json   which version is installed and the hash of every file
 
 The first time, from the root of the project:
@@ -58,6 +58,8 @@ except ModuleNotFoundError:
 HANDBOOK = "dsprogramming/mobile-team-handbook"
 # What every project needs, whatever modules it chooses.
 BASE = ("tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
+# Short names for the scripts; releases before 0.6.0 do not have it, and going back to them must still work.
+SHORT = "tools/hb"
 
 MODULES = {
     "git": "the chain of open pull requests and its merge plan",
@@ -81,6 +83,7 @@ COMMANDS = {
     "ios": ["{folder}/ios/verify.sh"],
     "android": ["{folder}/android/verify.sh", "{folder}/android/device-tests.sh", "{folder}/android/maestro.sh"],
 }
+SHORT_EXAMPLES = {"git": "chain", "ci": "ci --watch", "board": "board", "ios": "verify", "android": "verify"}
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 BRANCH = re.compile(r"^[A-Za-z0-9_./-]+$")
 
@@ -140,7 +143,7 @@ class Release:
         missing = [name for name in BASE if name not in self.blobs]
         if missing:
             raise Stop(f"{ref} has no {', '.join(missing)}: choose another release")
-        self.download(BASE)
+        self.download([*BASE, *([SHORT] if SHORT in self.blobs else [])])
         self.number = (self.tools / "VERSION").read_text(encoding="utf-8").strip()
         self.commit = sha[:7]
 
@@ -207,6 +210,7 @@ def readme(modules, folder, number):
              "The settings of this project are in `handbook.toml` in the root of the repository.", ""]
     for module in modules:
         lines += [f"**{module}**: {MODULES[module]}.", "", "```bash", *(c.format(folder=folder) for c in COMMANDS[module]), "```", ""]
+    lines += [f"The short way: `{folder}/hb` lists its commands, such as `{folder}/hb {SHORT_EXAMPLES[modules[0]]}`.", ""]
     lines += ["How to take a newer version:", "", "```bash", f"python3 {folder}/handbook.py update", "```", "",
               "More: [connecting a project](https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md).", "",
               "## License", "",
@@ -228,6 +232,9 @@ def wanted(modules, folder, source):
         # Links to the terms instead of a second LICENSE, which would look like the license of the project.
         "README.md": (readme(modules, folder, source.number).encode(), False),
     }
+    short = source.tools / PurePosixPath(SHORT).name
+    if short.is_file():
+        files[short.name] = (short.read_bytes(), True)
     for module in modules:
         for path in sorted((tools / module).rglob("*")):
             if not path.is_file() or "__pycache__" in path.parts or not installable(path.name):
@@ -654,6 +661,17 @@ def self_test():
         expect("starter settings are created", (root / "ios-tools.config").is_file())
         installed = subprocess.run([sys.executable, "-I", str(chain), "--self-test"], cwd=root, capture_output=True)
         expect("an installed script finds the shared config", installed.returncode == 0)
+        inner = root / "app/src"
+        inner.mkdir(parents=True)
+
+        def short(*command):
+            out = subprocess.run([str(base / "hb"), *command], cwd=inner, capture_output=True, text=True)
+            return out.returncode, out.stdout + out.stderr
+
+        expect("hb starts a script from any folder and passes its options", short("chain", "--self-test")[0] == 0)
+        expect("hb lists only what is installed", "merge " in short()[1] and "--watch" not in short()[1])
+        expect("hb names the missing module", short("ci")[0] == 2 and 'no module "ci"' in short("ci")[1])
+        expect("hb refuses an unknown command", short("merg")[0] == 2)
         expect("a second init is refused", "already exists" in str(run("init", "--modules", "git", "--yes")))
         expect("status is clean after init", run("status") == 0)
 
