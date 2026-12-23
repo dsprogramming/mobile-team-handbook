@@ -173,6 +173,9 @@ On iOS the chain had three pull requests:
 |---|---|
 | ![Before: three open pull requests, each on top of the previous one, and only the first targets main](images/chain-before.svg) | ![After: all three pull requests are merged into main, and none is open](images/chain-after.svg) |
 
+This was recorded with 0.6.0, which asked before every change.
+Since 0.7.0 one `y` is enough for the whole chain, and the same questions appear only if you answer `s`.
+
 ```bash
 Scripts/handbook/hb merge
 ```
@@ -219,7 +222,7 @@ What the script checks before it starts and what to do if it stops halfway: [Let
 ## A real stop, and how the merge went on
 
 On Android, after ten merged pull requests, the script got an empty answer instead of `y`.
-An empty answer means "no", so it stopped, listed what was already merged and printed the one command to run next:
+In 0.6.0 an empty answer meant "no", so it stopped, listed what was already merged and printed the one command to run next:
 
 ```text
 …
@@ -231,6 +234,9 @@ Merged: #3, #4, #5, #6, #7, #8, #9, #10, #11, #12.
 Run this before anything else, otherwise the next PR would be merged into an old branch:
   gh pr edit 13 --repo … --base main
 ```
+
+Since 0.7.0 such a slip stops nothing: the script asks again.
+It stops only when something is really wrong, for example after a new commit or a lost connection.
 
 The printed command moved the last pull request to `main`.
 Meanwhile Dependabot had opened a separate pull request, number 14, and two separate ones have no single order.

@@ -16,7 +16,7 @@ This document describes when a chain makes sense, how to run it and how to merge
 - Inside the chain write `Related: #N`, not `Closes #N`: GitHub closes issues only for PRs into the default branch.
 - Merge from the bottom: the oldest PR into `main`, then GitHub retargets the next one itself.
 - Squash merging breaks the chain unless you know what to do next; see [Merging](#merging-bottom-up).
-- The [chain.py](../../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch, and can merge the chain step by step.
+- The [chain.py](../../tools/git/chain.py) script shows the chain, its tip, the merge order and the commands for a new branch, and can merge the chain after one confirmation or step by step.
 
 ## When a chain makes sense
 
@@ -105,7 +105,7 @@ There are two ways, and both follow the same plan:
 | Command | What it does | When |
 |---|---|---|
 | `chain.py --merge-plan` | Prints ready commands and runs none of them | You want to read the plan or run every command yourself |
-| `chain.py --merge` | Checks every step and runs its command after your `y` | You want to merge the chain without copying commands |
+| `chain.py --merge` | Runs the plan after one `y` and checks every step | You want to merge the chain without copying commands |
 
 The plan with ready commands:
 
@@ -142,7 +142,18 @@ If the tip is red too, do not start merging.
 tools/git/chain.py --merge
 ```
 
-The script shows every command and waits for `y`; any other answer stops it.
+The script checks the chain, says how many changes it will make and asks once how to go on:
+
+| Answer | What happens |
+|---|---|
+| `y` | The whole chain is merged without more questions; the commands are still shown, and Ctrl+C stops it |
+| `s` | Step by step: the script asks before every change |
+| `n` | It stops, and nothing is changed |
+
+An empty line, a typing mistake or a letter from another keyboard layout stops nothing: the script says that it does not know the answer and asks again.
+What was typed before the question appeared does not count.
+The checks are the same in both ways, so a new commit, a conflict or a closed PR always stops the merge with an explanation.
+
 It needs a terminal, so a hook or a background job does not start a merge by accident.
 What it looks like on a real project: [the RouteReady example](example-routeready.md#the-merge).
 
@@ -173,7 +184,7 @@ The plan for that part only:
 tools/git/chain.py --merge-plan --up-to 14
 ```
 
-To merge this part with a question before every step:
+To let the script merge this part:
 
 ```bash
 tools/git/chain.py --merge --up-to 14
@@ -247,7 +258,7 @@ tools/git/chain.py --trunk develop        # if the chain starts from develop
 tools/git/chain.py --tip                  # only the tip's name, for hooks and scripts
 tools/git/chain.py --merge-plan           # the commands that merge the chain, in order
 tools/git/chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14
-tools/git/chain.py --merge                # run the same plan, with a question before every command
+tools/git/chain.py --merge                # run the same plan after one "y", or "s" to confirm every command
 tools/git/chain.py --merge --up-to 14     # the same for the bottom of the chain up to #14
 tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```
@@ -269,5 +280,5 @@ Merge order, bottom first: #12 → #14 → #15
 Approved from the bottom: #12. The plan for them: --merge-plan --up-to 12
 ```
 
-Only `--merge` changes anything on GitHub, and only after a `y`; the other commands just read.
+Only `--merge` changes anything on GitHub, and only after a `y` or an `s` with a `y` for every change; the other commands just read.
 It also shows a PR whose base is neither `main` nor the branch of an open PR: this happens when the lower PR was merged or closed and the next one was not retargeted.

@@ -3,7 +3,7 @@
 
 In a stacked-PR workflow every new branch starts from the newest branch of the chain, and its PR targets that branch.
 This script reads the open PRs, draws the chain, names the tip, prints the merge order and the commands for the next branch.
-Only --merge changes anything on GitHub: it runs the merge plan and asks before every single command.
+Only --merge changes anything on GitHub: it runs the merge plan after one "y" for the whole chain, or asks before every command.
 
 Needs `gh` signed in; run it inside a clone, or pass --repo.
 The repository and the trunk can be set once in handbook.toml, see docs/process/connect-a-project.md in the handbook.
@@ -15,7 +15,7 @@ Usage:
   ./chain.py --tip                    # print only the tip branch, for scripts and hooks
   ./chain.py --merge-plan             # print the commands that merge the chain, in order; runs none of them
   ./chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14; the PRs above stay open
-  ./chain.py --merge                  # run the same plan: check every step, show every command and wait for "y"
+  ./chain.py --merge                  # run the same plan and check every step; one "y" for all of it, or "s" to confirm every command
   ./chain.py --merge --up-to 14       # the same for the bottom of the chain up to #14
   ./chain.py --from-json prs.json     # read the PRs from a file instead of GitHub
   ./chain.py --self-test              # prove the chain logic on built-in examples
@@ -196,22 +196,59 @@ def gh(*args):
     return out.stdout
 
 
+def drop_early_keys():
+    """Forgets what was typed before the question appeared, so nobody confirms a command they have not seen."""
+    if not sys.stdin.isatty():
+        return
+    try:
+        import termios
+    except ImportError:  # Windows
+        return
+    with contextlib.suppress(termios.error):
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+
+
+def answer(question, options, read=input):
+    """Asks until the answer is one of the options: a slip of the finger must not stop a merge halfway."""
+    hint = ", ".join(options[:-1]) + " or " + options[-1]
+    while True:
+        drop_early_keys()
+        said = read(question).strip().lower()
+        said = {"yes": "y", "no": "n"}.get(said, said)
+        if said in options:
+            return said
+        keyboard = "" if said.isascii() else " The letters are English, so check the keyboard layout."
+        print(f'{f"I do not know the answer {said!r}" if said else "The answer is empty"}: type {hint}.{keyboard}')
+
+
 def confirm(command):
     """Shows one command and waits for the answer of a person."""
     print(f"\n  {command}\n")
-    return input("Run it? [y/N] ").strip().lower() in ("y", "yes")
+    return answer("Run it? [y/n] ", ("y", "n")) == "y"
+
+
+def choose_mode(merges, changes, trunk):
+    """Asks once how to go through the plan; returns "y" for all at once, "s" for step by step or "n"."""
+    print(f"\n{merges} PR(s) into {trunk}, {changes} change(s) on GitHub."
+          "\nEvery step is checked in both ways, and the merge stops if something is not as expected.\n"
+          "\n  y  merge all of them without more questions; Ctrl+C stops it"
+          "\n  s  step by step: ask before every change"
+          "\n  n  stop, nothing is changed\n")
+    return answer("Merge? [y/s/n] ", ("y", "s", "n"))
 
 
 class Merger:
-    """Runs a merge plan from the bottom up, one confirmed command at a time, and stops at the first surprise.
+    """Runs a merge plan from the bottom up, confirmed as a whole or command by command, and stops at the first surprise.
 
-    `run` talks to GitHub, `ask` asks the person and `wait` pauses, so the self-test can replace all three.
+    `run` talks to GitHub, `mode` and `ask` ask the person and `wait` pauses, so the self-test can replace them all.
     """
 
-    def __init__(self, order, chain, trunk, settings, run=gh, ask=confirm, wait=time.sleep):
+    def __init__(self, order, chain, trunk, settings, run=gh, ask=confirm, wait=time.sleep, mode=choose_mode):
         self.order, self.chain, self.trunk = order, chain, trunk
         self.repo, self.auto = settings["nameWithOwner"], settings["deleteBranchOnMerge"]
-        self.run, self.ask, self.wait = run, ask, wait
+        self.run, self.ask, self.wait, self.mode = run, ask, wait, mode
+        self.every = True  # ask before every change; False after one "y" for the whole plan
+        self.current = None
         self.before = {}
         self.merged = []
         self.left = []  # commands without which a PR would stay on a merged branch
@@ -221,7 +258,10 @@ class Merger:
 
     def change(self, *args):
         """The only place that writes to GitHub."""
-        if not self.ask("gh " + " ".join(args)):
+        command = "gh " + " ".join(args)
+        if not self.every:
+            print(f"  {command}")
+        elif not self.ask(command):
             raise Stop("Stopped: the command was not confirmed.")
         self.run(*args)
 
@@ -240,6 +280,7 @@ class Merger:
     def check_start(self):
         """Everything that must be true before the first merge."""
         last = self.order[-1]["number"]
+        print(f"Checking {len(self.order)} PR(s), nothing is changed yet…", flush=True)
         for pr in self.order:
             self.before[pr["number"]] = self.view(pr["number"])
         rollup = self.view(last, "statusCheckRollup")["statusCheckRollup"]
@@ -277,10 +318,11 @@ class Merger:
 
     def step(self, pr):
         number, children = pr["number"], self.children(pr)
+        self.current = pr
         self.same_diff(number)
         self.change("pr", "merge", str(number), "--repo", self.repo, "--merge", "--match-head-commit", self.before[number]["headRefOid"])
         # Known before GitHub answers again, so a lost connection cannot hide what is left to do.
-        self.left = [] if self.auto else [f"gh pr edit {child} --repo {self.repo} --base {self.trunk}" for child in children]
+        self.left = self.retargets(pr)
         if self.settled(number, lambda p: p["state"] == "MERGED")["state"] != "MERGED":
             self.left = []
             raise Stop(f"#{number} is not merged yet; a merge queue or a branch rule may hold it. Look at it on GitHub before going on.")
@@ -298,14 +340,37 @@ class Merger:
         for child in children:
             print(f"#{child} now targets {self.trunk}.")
 
+    def retargets(self, pr):
+        """The commands that move the next PRs to the trunk; none when GitHub does it itself."""
+        return [] if self.auto else [f"gh pr edit {child} --repo {self.repo} --base {self.trunk}" for child in self.children(pr)]
+
+    def choose_way(self):
+        """Asks how to go on: one answer for the whole plan or one for every change."""
+        changes = len(self.order) + sum(len(self.retargets(pr)) for pr in self.order)
+        if changes > 1:
+            mode = self.mode(len(self.order), changes, self.trunk)
+            if mode == "n":
+                raise Stop("Stopped: nothing was changed.")
+            self.every = mode == "s"
+
+    def recheck(self):
+        """Ctrl+C or a lost connection can hide a merge that GitHub has already done, so its state is read again."""
+        pr = self.current
+        if pr and pr["number"] not in self.merged and self.view(pr["number"])["state"] == "MERGED":
+            self.merged.append(pr["number"])
+            self.left = self.retargets(pr)
+
     def go(self):
         """Returns True when the whole plan is done."""
         try:
             self.check_start()
+            self.choose_way()
             for index, pr in enumerate(self.order, 1):
                 print(f'\n{index}/{len(self.order)}  #{pr["number"]} {pr["title"]}')
                 self.step(pr)
         except (Stop, KeyboardInterrupt, EOFError) as reason:
+            with contextlib.suppress(Stop):
+                self.recheck()
             print(f"\n{reason or 'Stopped.'}", file=sys.stderr)
             print("Merged: " + (", ".join(f"#{n}" for n in self.merged) or "nothing") + ".", file=sys.stderr)
             if self.left:
@@ -329,7 +394,7 @@ def merge(result, trunk, settings, up_to=None):
         reasons.append(f'The approved bottom can be merged: --merge --up-to {ready[-1]["number"]}' if ready else
                        "The lowest PR is not approved, so nothing can be merged yet.")
     if not reasons and not sys.stdin.isatty():
-        reasons = ["--merge asks a person before every change, so it needs a terminal. To only see the commands use --merge-plan."]
+        reasons = ["--merge asks a person before it changes anything, so it needs a terminal. To only see the commands use --merge-plan."]
     if reasons:
         print("\n".join(reasons), file=sys.stderr)
         return 1
@@ -553,6 +618,9 @@ class FakeGitHub:
         if args[1] == "view":
             return json.dumps(dict(pr, statusCheckRollup=self.checks))
         self.writes.append((args[1], pr["number"]))
+        if self.quirks.get("cut") and args[1] == "merge":
+            pr["state"] = "MERGED"
+            raise self.quirks["cut"]
         if args[1] == "edit":
             pr["baseRefName"] = args[-1]
             pr["changedFiles"] += self.quirks.get("extra_files", 0)
@@ -570,23 +638,35 @@ def merge_tests(chain, five, settings):
     def check(name, conclusion, started, status="COMPLETED"):
         return {"workflowName": "CI", "name": name, "status": status, "conclusion": conclusion, "startedAt": started}
 
-    def play(prs, up_to=None, answers=None, auto=False, checks=None, **quirks):
-        github = FakeGitHub(prs, auto, checks, **quirks)
+    def play(prs, up_to=None, answers=None, auto=False, checks=None, mode="s", **quirks):
+        github, asked = FakeGitHub(prs, auto, checks, **quirks), []
         result, left = analyse(prs, "main"), iter(answers or [])
         options = dict(settings, deleteBranchOnMerge=auto)
         order, _ = choose(result, "main", options, up_to)
         merger = Merger(order, result["order"], "main", options, run=github,
-                        ask=lambda command: next(left, True), wait=lambda seconds: None)
+                        ask=lambda command: next(left, True), wait=lambda seconds: None,
+                        mode=lambda *plan: asked.append(plan) or mode)
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             done = merger.go()
+        counts.append(asked)
         return done, github.writes, out.getvalue()
+
+    def reply(*typed, options=("y", "n")):
+        """What answer() returns for these lines, and what it says on the way."""
+        lines, out = iter(typed), io.StringIO()
+        with contextlib.redirect_stdout(out):
+            return answer("? ", options, read=lambda question: next(lines)), out.getvalue()
+
+    counts = []
 
     both = [("merge", 1), ("edit", 2), ("merge", 2)]
     red, green = check("Gate", "FAILURE", "1"), check("Gate", "SUCCESS", "2")
     done, writes, _ = play(chain)
     declined, declined_writes, said = play(chain, answers=[True, False])
     part, part_writes, _ = play(five, up_to=2)
+    never = [False] * 9  # in the "all at once" way nobody may be asked, so a question would stop the merge
+    cuts = [play(chain, mode="y", cut=reason) for reason in (KeyboardInterrupt(), Stop("no connection"))]
     return [
         ("the whole chain is merged and retargeted in order", done and writes == both),
         ("GitHub retargets when it deletes branches", play(chain, auto=True)[:2] == (True, [("merge", 1), ("merge", 2)])),
@@ -601,6 +681,18 @@ def merge_tests(chain, five, settings):
         ("a trunk that moved is only a note", play(chain, behind="main")[0] and "Note: main" in play(chain, behind="main")[2]),
         ("other files after retargeting stop the merge", play(chain, extra_files=3)[:2] == (False, both[:2])),
         ("a merge queue stops the next step", play(chain, queue=True)[:2] == (False, both[:1])),
+        ("one yes merges the whole chain", play(chain, mode="y", answers=never)[:2] == (True, both)),
+        ("the plan is counted before the question", counts[-1] == [(2, 3, "main")]),
+        ("a no at the start changes nothing", play(chain, mode="n")[:2] == (False, [])),
+        ("one yes does not hide a red PR", play(chain, mode="y", checks=[red])[:2] == (False, []) and counts[-1] == []),
+        ("one yes still stops at other files", play(chain, mode="y", extra_files=3)[:2] == (False, both[:2])),
+        ("one yes still stops at a merge queue", play(chain, mode="y", queue=True)[:2] == (False, both[:1])),
+        ("a single change is asked only once", play(chain[:1])[0] and counts[-1] == []),
+        ("Ctrl+C or a lost connection during a merge names the command that is left",
+         all(not done and writes == both[:1] and "Merged: #1." in said and "gh pr edit 2 --repo o/r --base main" in said for done, writes, said in cuts)),
+        ("a slip of the finger is asked again", reply("", "yy", "н", "Y")[0] == "y"),
+        ("a slip is explained", "The answer is empty" in reply("", "n")[1] and "'yy'" in reply("yy", "n")[1] and "keyboard layout" in reply("н", "n")[1]),
+        ("a no is a no", reply("no")[0] == "n" and reply("s", "n")[0] == "n" and reply("s", options=("y", "s", "n"))[0] == "s"),
     ]
 
 
@@ -610,7 +702,7 @@ def main():
     parser.add_argument("--trunk", help="the branch the chain starts from; from handbook.toml or main by default")
     parser.add_argument("--tip", action="store_true", help="print only the tip branch, or the trunk when the chain is empty")
     parser.add_argument("--merge-plan", action="store_true", help="print the commands that merge the chain, bottom first; runs none of them")
-    parser.add_argument("--merge", action="store_true", help="run the merge plan and ask before every command")
+    parser.add_argument("--merge", action="store_true", help="run the merge plan after one confirmation, or ask before every command")
     parser.add_argument("--up-to", type=int, metavar="PR", help="with --merge-plan or --merge: merge only the bottom of the chain up to this PR")
     parser.add_argument("--from-json", metavar="FILE", help=f"read PRs from a file with the fields {FIELDS}")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")

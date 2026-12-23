@@ -11,7 +11,7 @@
 <header class="deep">
 <nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="../" lang="en">English</a></nav>
 <h1>Одинадцять pull requests у main однією командою</h1>
-<p><span><code>hb merge</code> проходить ланцюжок знизу вгору: зливає PR, переводить наступний на <code>main</code> і перевіряє, що в ньому нічого не змінилося. Людина лише підтверджує кожну дію.</span></p>
+<p><span><code>hb merge</code> проходить ланцюжок знизу вгору: зливає PR, переводить наступний на <code>main</code> і перевіряє, що в ньому нічого не змінилося. На весь ланцюжок досить одного <code>y</code>, а за бажання можна підтверджувати кожен крок.</span></p>
 <figure><figcaption>Було: 11 відкритих pull requests, кожен стоїть на попередньому</figcaption><div class="term" data-term="android" data-name="hb chain"></div></figure>
 <figure><figcaption>Стало: усі 11 у <code>main</code></figcaption><ol class="done" id="done"></ol></figure>
 <ul class="facts"><li><b>11</b>PR злито</li><li><b>21</b>зміна на GitHub, кожну підтверджено</li><li><b>5 хв</b>разом з однією зупинкою</li></ul>
@@ -47,7 +47,7 @@
 
 <section class="deep" id="merge">
 <h2>Злиття, крок за кроком</h2>
-<p><span>Натискайте «Відповісти y», як це робила людина в терміналі. Схема показує, що в цей момент змінюється на GitHub.</span></p>
+<p><span>Натискайте «Відповісти y», як це робила людина в терміналі. Схема показує, що в цей момент змінюється на GitHub. Це спосіб крок за кроком; починаючи з 0.7.0, його вмикає <code>s</code>, а <code>y</code> виконує все одразу.</span></p>
 <div class="pair top">
 <div><figure><figcaption id="cap"></figcaption><div id="live"></div></figure>
 <div class="ctl"><button class="main" id="yes">Відповісти y</button><button id="back">Назад</button><button id="reset">Спочатку</button><output id="time"></output></div></div>
@@ -67,7 +67,7 @@
 
 <section>
 <h2>Справжня зупинка і продовження</h2>
-<p><span>Так сталося на Android після десяти злитих PR: замість <code>y</code> скрипт отримав порожню відповідь. Порожня відповідь означає «ні».</span></p>
+<p><span>Так сталося на Android після десяти злитих PR: замість <code>y</code> скрипт отримав порожню відповідь, і версія 0.6.0 сприйняла її як «ні». Починаючи з 0.7.0, така помилка нічого не зупиняє: скрипт питає ще раз. Він зупиняється, лише коли справді щось не так.</span></p>
 <div class="step"><div><h3>Що сказав скрипт</h3><p>Він перелічив, що вже злито, і надрукував одну команду, яку треба виконати далі.</p></div><div class="term" data-term="stop" data-name="Злиття зупинилося"></div></div>
 <div class="step"><div><h3>Як продовжили</h3><p>Надрукована команда перевела #13 на <code>main</code>.</p><p>Тим часом Dependabot відкрив #14. Два окремі PR не мають єдиного порядку, тому <code>--up-to 13</code> називає той, який треба злити, а #14 лишається відкритим.</p></div><div class="term" data-term="go" data-name="Злиття триває"></div></div>
 </section>

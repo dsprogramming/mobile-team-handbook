@@ -11,7 +11,7 @@
 <header class="deep">
 <nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="uk/" lang="uk">Українська</a></nav>
 <h1>Eleven pull requests into main with one command</h1>
-<p><span><code>hb merge</code> goes through the chain from the bottom up: it merges a PR, moves the next one to <code>main</code> and checks that nothing in it has changed. A person only confirms every action.</span></p>
+<p><span><code>hb merge</code> goes through the chain from the bottom up: it merges a PR, moves the next one to <code>main</code> and checks that nothing in it has changed. One <code>y</code> is enough for the whole chain, or you can confirm every step.</span></p>
 <figure><figcaption>Before: 11 open pull requests, each on top of the previous one</figcaption><div class="term" data-term="android" data-name="hb chain"></div></figure>
 <figure><figcaption>After: all 11 are in <code>main</code></figcaption><ol class="done" id="done"></ol></figure>
 <ul class="facts"><li><b>11</b>PRs merged</li><li><b>21</b>changes on GitHub, each confirmed</li><li><b>5 min</b>with one stop on the way</li></ul>
@@ -47,7 +47,7 @@
 
 <section class="deep" id="merge">
 <h2>The merge, step by step</h2>
-<p><span>Press "Answer y", as the person at the terminal did. The picture shows what changes on GitHub at that moment.</span></p>
+<p><span>Press "Answer y", as the person at the terminal did. The picture shows what changes on GitHub at that moment. This is the step-by-step way; since 0.7.0 it is chosen with <code>s</code>, and <code>y</code> does all of it at once.</span></p>
 <div class="pair top">
 <div><figure><figcaption id="cap"></figcaption><div id="live"></div></figure>
 <div class="ctl"><button class="main" id="yes">Answer y</button><button id="back">Back</button><button id="reset">Start again</button><output id="time"></output></div></div>
@@ -67,7 +67,7 @@
 
 <section>
 <h2>A real stop, and how the merge went on</h2>
-<p><span>This happened on Android after ten merged PRs: instead of <code>y</code> the script got an empty answer. An empty answer means "no".</span></p>
+<p><span>This happened on Android after ten merged PRs: instead of <code>y</code> the script got an empty answer, and version 0.6.0 took it as "no". Since 0.7.0 such a slip stops nothing: the script asks again. It stops only when something is really wrong.</span></p>
 <div class="step"><div><h3>What the script said</h3><p>It listed what was already merged and printed the one command to run next.</p></div><div class="term" data-term="stop" data-name="The merge stopped"></div></div>
 <div class="step"><div><h3>How it went on</h3><p>The printed command moved #13 to <code>main</code>.</p><p>Meanwhile Dependabot had opened #14. Two separate PRs have no single order, so <code>--up-to 13</code> names the one to merge, and #14 stays open.</p></div><div class="term" data-term="go" data-name="The merge goes on"></div></div>
 </section>

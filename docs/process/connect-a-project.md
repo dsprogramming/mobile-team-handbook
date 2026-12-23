@@ -179,7 +179,7 @@ A team member runs these from the project's folder and does not need a clone of 
 | Where to start a new branch | `python3 scripts/handbook/git/chain.py` |
 | In what order to merge the chain | `python3 scripts/handbook/git/chain.py --merge-plan` |
 | Merge only the lower, approved part | `python3 scripts/handbook/git/chain.py --merge-plan --up-to 14` |
-| Merge the chain step by step, with a question before every change | `python3 scripts/handbook/git/chain.py --merge` |
+| Merge the chain after one confirmation, or step by step | `python3 scripts/handbook/git/chain.py --merge` |
 | What CI is doing and how the last run ended | `python3 scripts/handbook/ci/runs.py` |
 | Wait for CI after a push | `python3 scripts/handbook/ci/runs.py --watch` |
 | Why CI failed and which tests | `python3 scripts/handbook/ci/runs.py --report` |

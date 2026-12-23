@@ -342,7 +342,10 @@ def confirm(args):
         return True
     if not sys.stdin.isatty():
         raise Stop("Nothing was changed: there is nobody to ask, so repeat with --yes")
-    if input("\nWrite these files? [y/N] ").strip().lower() in ("y", "yes"):
+    print()
+    while (said := input("Write these files? [y/n] ").strip().lower()) not in ("y", "yes", "n", "no"):
+        print("I do not know this answer: type y or n.")
+    if said in ("y", "yes"):
         return True
     print("Nothing was changed.")
     return False

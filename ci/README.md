@@ -26,7 +26,7 @@ Nothing talks to GitHub or needs a token.
 | `tools/ios` settings | A value given for one run that loses to the config |
 | `tools/board/set_status.py` self-test | A card moved to a wrong status, or a partial change after a wrong number |
 | `tools/android` in a throwaway project with a made-up Gradle, adb and Maestro | A failed or unset step that looks like a success, a test run on the wrong device, a green run without tests, a Maestro download with a wrong checksum |
-| `tools/git/chain.py` self-test | Broken PR chain logic, a merge plan that hides a missing approval or leaves the next PR on an old branch, a merge that goes on without a yes or with a red tip |
+| `tools/git/chain.py` self-test | Broken PR chain logic, a merge plan that hides a missing approval or leaves the next PR on an old branch, a merge that goes on without a yes or with a red tip, or that stops because of a typing mistake |
 | `tools/handbook.py` self-test | Connecting a project from one downloaded file, or updating it from a release, that loses its changes, takes a damaged or older file, writes outside its folder or leaves a script that does not start |
 | `tools/ci/runs.py` self-test | A failed, cancelled or missing run that looks like a success, a wait that never ends |
 | `tools/ci/junit_failures.py` self-test | A failed test or an unreadable report that looks like a success |

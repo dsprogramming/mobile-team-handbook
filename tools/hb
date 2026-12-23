@@ -14,7 +14,7 @@ usage() {
     if [[ -f "$HERE/git/chain.py" ]]; then
         echo "  chain     the chain of open pull requests and where new work starts"
         echo "  plan      print the commands that merge the chain; --up-to <PR> for its bottom"
-        echo "  merge     merge the chain with a question before every change; --up-to <PR> for its bottom"
+        echo "  merge     merge the chain after one yes, or step by step; --up-to <PR> for its bottom"
     fi
     if [[ -f "$HERE/ci/runs.py" ]]; then
         echo "  ci        what CI is doing; --watch waits for it, --report explains a failure"
