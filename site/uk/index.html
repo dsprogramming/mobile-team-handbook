@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8">
 <title>Ланцюжок PR однією командою</title>
-<meta name="description" content="Як підключити скрипти Mobile Team Handbook до проєкту на GitHub і злити ланцюжок pull requests командою hb merge: справжній приклад RouteReady.">
+<meta name="description" content="Як підключити скрипти Mobile Team Handbook до проєкту на GitHub і злити ланцюжок pull requests командою hb merge: справжній приклад RouteReady, одинадцять pull requests на Android і три на iOS.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="alternate" hreflang="en" href="../">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
@@ -10,13 +10,11 @@
 
 <header class="deep">
 <nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="../" lang="en">English</a></nav>
-<h1>Три pull requests у main однією командою</h1>
+<h1>Одинадцять pull requests у main однією командою</h1>
 <p><span><code>hb merge</code> проходить ланцюжок знизу вгору: зливає PR, переводить наступний на <code>main</code> і перевіряє, що в ньому нічого не змінилося. Людина лише підтверджує кожну дію.</span></p>
-<div class="pair">
-<figure><figcaption>Було: 3 відкриті</figcaption><div id="before"></div></figure>
-<figure><figcaption>Стало: 0 відкритих</figcaption><div id="after"></div></figure>
-</div>
-<ul class="facts"><li><b>3</b>PR злито</li><li><b>5</b>підтверджень</li><li><b>25 с</b>від першого злиття до останнього</li></ul>
+<figure><figcaption>Було: 11 відкритих pull requests, кожен стоїть на попередньому</figcaption><div class="term" data-term="android" data-name="hb chain"></div></figure>
+<figure><figcaption>Стало: усі 11 у <code>main</code></figcaption><ol class="done" id="done"></ol></figure>
+<ul class="facts"><li><b>11</b>PR злито</li><li><b>21</b>зміна на GitHub, кожну підтверджено</li><li><b>5 хв</b>разом з однією зупинкою</li></ul>
 <noscript><p>Без JavaScript схем і терміналів не видно. Той самий приклад текстом: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.uk.md">приклад RouteReady на GitHub</a></p></noscript>
 </header>
 
@@ -26,6 +24,7 @@
 <p>Коли робота йде без пауз, кожен новий PR починається від попереднього, а не від <code>main</code>. Так зручно писати код і робити рев'ю, але зливати треба строго знизу вгору.</p>
 <p>Якщо злиті гілки не видаляються автоматично, після кожного злиття наступний PR треба перевести на <code>main</code>. Якщо забути, він зіллється у стару гілку: на GitHub буде напис «Merged», а коду в <code>main</code> не з'явиться.</p>
 </div>
+<p>Угорі показано RouteReady для Android. Та сама команда працює і з трьома pull requests, тому далі кожен крок показано на коротшому ланцюжку RouteReady для iOS.</p>
 </section>
 
 <section class="tint">
@@ -66,6 +65,13 @@
 </div>
 </section>
 
+<section>
+<h2>Справжня зупинка і продовження</h2>
+<p><span>Так сталося на Android після десяти злитих PR: замість <code>y</code> скрипт отримав порожню відповідь. Порожня відповідь означає «ні».</span></p>
+<div class="step"><div><h3>Що сказав скрипт</h3><p>Він перелічив, що вже злито, і надрукував одну команду, яку треба виконати далі.</p></div><div class="term" data-term="stop" data-name="Злиття зупинилося"></div></div>
+<div class="step"><div><h3>Як продовжили</h3><p>Надрукована команда перевела #13 на <code>main</code>.</p><p>Тим часом Dependabot відкрив #14. Два окремі PR не мають єдиного порядку, тому <code>--up-to 13</code> називає той, який треба злити, а #14 лишається відкритим.</p></div><div class="term" data-term="go" data-name="Злиття триває"></div></div>
+</section>
+
 <section class="tint">
 <h2>Якщо щось пішло не так</h2>
 <table><thead><tr><th>Що видно в терміналі</th><th>Що робити</th></tr></thead><tbody>
@@ -74,13 +80,14 @@
 <tr><td><code>is not green</code></td><td><code>hb ci --report</code> пояснить, що впало. Виправити, дочекатися зеленого CI і запустити <code>hb merge</code> ще раз.</td></tr>
 <tr><td><code>it has conflicts</code></td><td>Розв'язати конфлікт у гілці цього PR, підняти зміни вгору ланцюжком і дочекатися CI.</td></tr>
 <tr><td>Відповіли <code>n</code> або закрили термінал</td><td>Якщо скрипт надрукував команду після «Run this before anything else», спершу виконати її. Потім знову <code>hb merge</code>: він продовжить із PR, які ще відкриті.</td></tr>
+<tr><td><code>The chain has branched</code></td><td>Відкрито кілька окремих PR. Назвати останній PR потрібної лінії: <code>hb merge --up-to 13</code>.</td></tr>
 </tbody></table>
 </section>
 
 <footer class="deep">
 <h2>Що тут справжнє</h2>
-<p><span>Команди й виведення записано 23 грудня 2026 року з версією 0.6.0 на RouteReady, застосунку з відкритим кодом. Злиття пройшло на самому проєкті, встановлення повторено на його копії, взятій до підключення. Довгі рядки скорочено, пропуски позначено знаком «…». Схеми гілок намальовано за даними GitHub.</span></p>
-<p><span>Перевірити можна самостійно: <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
+<p><span>Команди й виведення записано 23 і 24 грудня 2026 року з версією 0.6.0 на RouteReady, застосунку з відкритим кодом для iOS та Android. Обидва злиття пройшли на самих проєктах, встановлення повторено на копії iOS-проєкту, взятій до підключення. Довгі рядки скорочено, пропуски позначено знаком «…». Схеми гілок намальовано за даними GitHub.</span></p>
+<p><span>Перевірити можна самостійно: <a href="https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro/pulls?q=is%3Apr+is%3Amerged+sort%3Acreated-asc">усі злиті PR на Android</a>, на iOS <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
 <p><span>Той самий приклад текстом: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.uk.md">приклад RouteReady на GitHub</a>.</span></p>
 </footer>
 

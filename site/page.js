@@ -19,11 +19,46 @@ function graph(merged,moved){
     for(let i=0;i<merged;i++)s+=`<circle cx="${290+i*62}" cy="${Y}" r="10" fill="var(--merged)" stroke="var(--bg)" stroke-width="3"/><text x="${290+i*62}" y="${Y+28}" text-anchor="middle">#${i+1}</text>`}
   const alt=`${S.merged}: ${merged}, ${S.open}: ${3-merged}`;
   return `<svg viewBox="0 36 450 220" role="img" aria-label="${alt}">${s}<text x="14" y="${Y+28}">main</text></svg>`}
-$('before').innerHTML=graph(0,1);$('after').innerHTML=graph(3,3);
+$('done').innerHTML=Array.from({length:11},(_,i)=>`<li>#${i+3}</li>`).join('');
 
 // First character of a line sets its colour: $ command, + green, * violet, ? question, ~ grey
 const paint=t=>t.split('\n').map(l=>{const k={'$':'c','+':'g','*':'m','?':'q','~':'d'}[l[0]];return k?`<span class="${k}">${esc(l.slice(1))}</span>`:esc(l)}).join('\n');
 const T={
+android:`$scripts/handbook/hb chain
+main
++└─ #3 block-1-domain  Add the RouteReady domain layer
++   └─ #4 block-2-data  Add the lossless data pipeline
++      └─ #5 block-3-navigation  Add navigation and onboarding coordination
++         └─ #6 block-4-ui  Add the real onboarding screens and composition
++            └─ #7 block-5-maestro  Add the pinned Maestro smoke layer
++               └─ #8 block-6-coverage  Close the first Block 6 coverage gaps
++                  └─ #9 block-7-accessibility  Add accessibility and resilience coverage
++                     └─ #10 block-8-release  Add tag-gated release automation
++                        └─ #11 block-9-docs  Complete the documentation and release-readiness pass
++                           └─ #12 design-system-5.0  Move the app to design 5.0
++                              └─ #13 add-handbook  Connect the Mobile Team Handbook`,
+stop:`~…
+  gh pr edit 13 --repo … --base main
+
+?Run it? [y/N]
+Stopped: the command was not confirmed.
+Merged: #3, #4, #5, #6, #7, #8, #9, #10, #11, #12.
+Run this before anything else, otherwise the next PR would be merged into an old branch:
+  gh pr edit 13 --repo … --base main`,
+go:`$gh pr edit 13 --base main
+$scripts/handbook/hb merge --up-to 13
+…: #13 into main; #14 stay open.
++#13 is green.
+~…
+1/1  #13 Connect the Mobile Team Handbook
+
+  gh pr merge 13 --repo … --merge --match-head-commit f90d744…
+
+?Run it? [y/N] y
+*#13 is merged.
+
+Done: #13 merged into main. Check its CI:
+~…`,
 download:`$git switch -c add-handbook
 $gh release download --repo dsprogramming/mobile-team-handbook --pattern handbook.py`,
 dry:`$python3 handbook.py init --modules git,ci --dry-run
@@ -90,7 +125,7 @@ Merge plan for dsprogramming/swiftui-uikit-…: 3 PR(s) into main. Nothing has b
 ~…`};
 for(const e of document.querySelectorAll('[data-term]')){
   const text=T[e.dataset.term],cmd=text.split('\n').filter(l=>l[0]==='$').map(l=>l.slice(1)).join('\n');
-  e.innerHTML=`<div class="bar"><i></i><i></i><i></i><span>${esc(e.dataset.name)}</span><button data-copy="${esc(cmd)}">${S.copy}</button></div><pre tabindex="0">${paint(text)}</pre>`}
+  e.innerHTML=`<div class="bar"><i></i><i></i><i></i><span>${esc(e.dataset.name)}</span>${cmd&&`<button data-copy="${esc(cmd)}">${S.copy}</button>`}</div><pre tabindex="0">${paint(text)}</pre>`}
 
 // The replay of the merge: [merged, already targeting main, time on GitHub]
 const ask='?Run it? [y/N] ';

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>A chain of PRs in one command</title>
-<meta name="description" content="How to connect the Mobile Team Handbook scripts to a GitHub project and merge a chain of pull requests with hb merge: the real example of RouteReady.">
+<meta name="description" content="How to connect the Mobile Team Handbook scripts to a GitHub project and merge a chain of pull requests with hb merge: the real example of RouteReady, eleven pull requests on Android and three on iOS.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="alternate" hreflang="uk" href="uk/">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
@@ -10,13 +10,11 @@
 
 <header class="deep">
 <nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="uk/" lang="uk">Українська</a></nav>
-<h1>Three pull requests into main with one command</h1>
+<h1>Eleven pull requests into main with one command</h1>
 <p><span><code>hb merge</code> goes through the chain from the bottom up: it merges a PR, moves the next one to <code>main</code> and checks that nothing in it has changed. A person only confirms every action.</span></p>
-<div class="pair">
-<figure><figcaption>Before: 3 open</figcaption><div id="before"></div></figure>
-<figure><figcaption>After: 0 open</figcaption><div id="after"></div></figure>
-</div>
-<ul class="facts"><li><b>3</b>PRs merged</li><li><b>5</b>confirmations</li><li><b>25 s</b>from the first merge to the last</li></ul>
+<figure><figcaption>Before: 11 open pull requests, each on top of the previous one</figcaption><div class="term" data-term="android" data-name="hb chain"></div></figure>
+<figure><figcaption>After: all 11 are in <code>main</code></figcaption><ol class="done" id="done"></ol></figure>
+<ul class="facts"><li><b>11</b>PRs merged</li><li><b>21</b>changes on GitHub, each confirmed</li><li><b>5 min</b>with one stop on the way</li></ul>
 <noscript><p>The pictures and terminals need JavaScript. The same example as text: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.md">the RouteReady example on GitHub</a></p></noscript>
 </header>
 
@@ -26,6 +24,7 @@
 <p>When work goes on without pauses, every new PR starts from the previous one, not from <code>main</code>. That is convenient for writing and reviewing code, but the merge has to go strictly from the bottom up.</p>
 <p>When merged branches are not deleted automatically, the next PR has to be moved to <code>main</code> after every merge. Forget it, and the PR goes into the old branch: GitHub says "Merged", but the code never reaches <code>main</code>.</p>
 </div>
+<p>Above is RouteReady for Android. The same command works for three pull requests too, so every step below is shown on the shorter chain of RouteReady for iOS.</p>
 </section>
 
 <section class="tint">
@@ -66,6 +65,13 @@
 </div>
 </section>
 
+<section>
+<h2>A real stop, and how the merge went on</h2>
+<p><span>This happened on Android after ten merged PRs: instead of <code>y</code> the script got an empty answer. An empty answer means "no".</span></p>
+<div class="step"><div><h3>What the script said</h3><p>It listed what was already merged and printed the one command to run next.</p></div><div class="term" data-term="stop" data-name="The merge stopped"></div></div>
+<div class="step"><div><h3>How it went on</h3><p>The printed command moved #13 to <code>main</code>.</p><p>Meanwhile Dependabot had opened #14. Two separate PRs have no single order, so <code>--up-to 13</code> names the one to merge, and #14 stays open.</p></div><div class="term" data-term="go" data-name="The merge goes on"></div></div>
+</section>
+
 <section class="tint">
 <h2>If something goes wrong</h2>
 <table><thead><tr><th>What the terminal shows</th><th>What to do</th></tr></thead><tbody>
@@ -74,13 +80,14 @@
 <tr><td><code>is not green</code></td><td><code>hb ci --report</code> explains what failed. Fix it, wait for a green CI and run <code>hb merge</code> again.</td></tr>
 <tr><td><code>it has conflicts</code></td><td>Resolve the conflict in the branch of that PR, bring the change up the chain and wait for CI.</td></tr>
 <tr><td>You answered <code>n</code> or closed the terminal</td><td>If the script printed a command after "Run this before anything else", run it first. Then <code>hb merge</code> again: it goes on from the PRs that are still open.</td></tr>
+<tr><td><code>The chain has branched</code></td><td>Several separate PRs are open. Name the last PR of the line you need: <code>hb merge --up-to 13</code>.</td></tr>
 </tbody></table>
 </section>
 
 <footer class="deep">
 <h2>What is real here</h2>
-<p><span>The commands and their output were recorded on 23 December 2026 with version 0.6.0 on RouteReady, an open-source app. The merge ran on the project itself, and the installation was repeated on a copy taken before the project was connected. Long lines are shortened, and gaps are marked with "…". The branch pictures are drawn from GitHub data.</span></p>
-<p><span>See for yourself: <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
+<p><span>The commands and their output were recorded on 23 and 24 December 2026 with version 0.6.0 on RouteReady, an open-source app for iOS and Android. Both merges ran on the projects themselves, and the installation was repeated on a copy of the iOS project taken before the project was connected. Long lines are shortened, and gaps are marked with "…". The branch pictures are drawn from GitHub data.</span></p>
+<p><span>See for yourself: <a href="https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro/pulls?q=is%3Apr+is%3Amerged+sort%3Acreated-asc">all the merged PRs on Android</a>, on iOS <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
 <p><span>The same example as text: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.md">the RouteReady example on GitHub</a>.</span></p>
 </footer>
 

@@ -1,29 +1,46 @@
-# Example: connecting RouteReady and merging three pull requests
+# Example: connecting RouteReady and merging eleven pull requests
 
 **English** · [Українська](example-routeready.uk.md)
 
 > **This is a real example, not an invented one.**
-> [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) is an open-source iOS app; the commands and their output were recorded on 23 December 2026 with version 0.6.0 of the scripts.
+> [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) for iOS and [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) are open-source apps; the commands and their output were recorded on 23 and 24 December 2026 with version 0.6.0 of the scripts.
 > Long lines are shortened, and gaps are marked with `…`.
 
-The project had three open pull requests, each one on top of the previous.
-This page shows how the handbook scripts were added to it and how one command merged the whole chain into `main`.
+The Android project had eleven open pull requests, each one on top of the previous.
+One command merged the whole chain into `main`.
+The steps are shown on the iOS project, where the same chain had only three.
 The same example with a replay of the merge, step by step: [the page of the handbook](https://dsprogramming.github.io/mobile-team-handbook/).
 
 ## In short
 
-| Before | After |
-|---|---|
-| ![Before: three open pull requests, each on top of the previous one, and only the first targets main](images/chain-before.svg) | ![After: all three pull requests are merged into main, and none is open](images/chain-after.svg) |
+**Before:** eleven open pull requests on Android.
 
-- Three pull requests, five confirmations and 25 seconds from the first merge to the last.
-- A person starts the merge and answers `y` before every change; the script checks the state on GitHub between them.
-- You can see the result yourself: [PR 1](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1), [PR 2](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2) and [PR 3](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3).
+```text
+main
+└─ #3 block-1-domain  Add the RouteReady domain layer
+   └─ #4 block-2-data  Add the lossless data pipeline
+      └─ #5 block-3-navigation  Add navigation and onboarding coordination
+         └─ #6 block-4-ui  Add the real onboarding screens and composition
+            └─ #7 block-5-maestro  Add the pinned Maestro smoke layer
+               └─ #8 block-6-coverage  Close the first Block 6 coverage gaps
+                  └─ #9 block-7-accessibility  Add accessibility and resilience coverage
+                     └─ #10 block-8-release  Add tag-gated release automation
+                        └─ #11 block-9-docs  Complete the documentation and release-readiness pass
+                           └─ #12 design-system-5.0  Move the app to design 5.0
+                              └─ #13 add-handbook  Connect the Mobile Team Handbook
+```
+
+**After:** all eleven are in `main`, and none of the chain is open.
+
+- 11 merges and 10 moves to `main` are 21 changes on GitHub, and a person confirmed each one.
+- It took five minutes, with [one stop on the way](#a-real-stop-and-how-the-merge-went-on).
+- On iOS three pull requests took five confirmations and 25 seconds from the first merge to the last.
+- You can see the result yourself: [the merged pull requests on Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro/pulls?q=is%3Apr+is%3Amerged+sort%3Acreated-asc), and on iOS [PR 1](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1), [PR 2](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2) and [PR 3](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3).
 
 ## Installation
 
 You need Git, Python 3.9 or newer and the [GitHub CLI](https://cli.github.com), already signed in with `gh auth login`.
-This part was repeated on a copy of the project taken before it was connected.
+This part was repeated on a copy of the iOS project taken before it was connected.
 All the settings and modules are described in [Connecting a project](connect-a-project.md).
 
 **Download one file** on a separate branch; it takes the rest from the latest release itself:
@@ -150,6 +167,12 @@ Merge plan for dsprogramming/swiftui-uikit-…: 3 PR(s) into main. Nothing has b
 
 ## The merge
 
+On iOS the chain had three pull requests:
+
+| Before | After |
+|---|---|
+| ![Before: three open pull requests, each on top of the previous one, and only the first targets main](images/chain-before.svg) | ![After: all three pull requests are merged into main, and none is open](images/chain-after.svg) |
+
 ```bash
 Scripts/handbook/hb merge
 ```
@@ -192,3 +215,43 @@ That is why the script moves it to `main` first and checks that it still changes
 A repository that deletes merged branches automatically does not need this step by hand: GitHub moves the next pull request itself, and the script only checks it.
 
 What the script checks before it starts and what to do if it stops halfway: [Letting the script merge](stacked-prs.md#letting-the-script-merge).
+
+## A real stop, and how the merge went on
+
+On Android, after ten merged pull requests, the script got an empty answer instead of `y`.
+An empty answer means "no", so it stopped, listed what was already merged and printed the one command to run next:
+
+```text
+…
+  gh pr edit 13 --repo … --base main
+
+Run it? [y/N]
+Stopped: the command was not confirmed.
+Merged: #3, #4, #5, #6, #7, #8, #9, #10, #11, #12.
+Run this before anything else, otherwise the next PR would be merged into an old branch:
+  gh pr edit 13 --repo … --base main
+```
+
+The printed command moved the last pull request to `main`.
+Meanwhile Dependabot had opened a separate pull request, number 14, and two separate ones have no single order.
+So `--up-to 13` names the one to merge, and number 14 stays open:
+
+```bash
+gh pr edit 13 --base main
+scripts/handbook/hb merge --up-to 13
+```
+
+```text
+…: #13 into main; #14 stay open.
+#13 is green.
+…
+1/1  #13 Connect the Mobile Team Handbook
+
+  gh pr merge 13 --repo … --merge --match-head-commit f90d744…
+
+Run it? [y/N] y
+#13 is merged.
+
+Done: #13 merged into main. Check its CI:
+…
+```
