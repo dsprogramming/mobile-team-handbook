@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>A chain of PRs in one command</title>
+<meta name="description" content="How to connect the Mobile Team Handbook scripts to a GitHub project and merge a chain of pull requests with hb merge: the real example of RouteReady.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="uk" href="uk/">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head><body>
+
+<header class="deep">
+<nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="uk/" lang="uk">Українська</a></nav>
+<h1>Three pull requests into main with one command</h1>
+<p><span><code>hb merge</code> goes through the chain from the bottom up: it merges a PR, moves the next one to <code>main</code> and checks that nothing in it has changed. A person only confirms every action.</span></p>
+<div class="pair">
+<figure><figcaption>Before: 3 open</figcaption><div id="before"></div></figure>
+<figure><figcaption>After: 0 open</figcaption><div id="after"></div></figure>
+</div>
+<ul class="facts"><li><b>3</b>PRs merged</li><li><b>5</b>confirmations</li><li><b>25 s</b>from the first merge to the last</li></ul>
+<noscript><p>The pictures and terminals need JavaScript. The same example as text: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.md">the RouteReady example on GitHub</a></p></noscript>
+</header>
+
+<section>
+<h2>Why not merge by hand</h2>
+<div class="pair top">
+<p>When work goes on without pauses, every new PR starts from the previous one, not from <code>main</code>. That is convenient for writing and reviewing code, but the merge has to go strictly from the bottom up.</p>
+<p>When merged branches are not deleted automatically, the next PR has to be moved to <code>main</code> after every merge. Forget it, and the PR goes into the old branch: GitHub says "Merged", but the code never reaches <code>main</code>.</p>
+</div>
+</section>
+
+<section class="tint">
+<h2>Installation</h2>
+<p><span>You need Git, Python 3.9 or newer and the <a href="https://cli.github.com">GitHub CLI</a>, already signed in with <code>gh auth login</code>. Run every command in the root of your project.</span></p>
+<div class="step"><div><h3>Download one file</h3><p>It takes the rest from the latest release itself. The command prints nothing, and that is right.</p></div><div class="term" data-term="download" data-name="A separate branch and the file"></div></div>
+<div class="step"><div><h3>Look at the plan</h3><p><code>--dry-run</code> shows which files would appear and writes nothing.</p><p><code>git</code> and <code>ci</code> are for the chain and the checks. Mobile projects can also take <code>ios</code> and <code>android</code>.</p></div><div class="term" data-term="dry" data-name="Dry run"></div></div>
+<div class="step"><div><h3>Connect</h3><p>The same command without <code>--dry-run</code>. It shows the plan once more and waits for your answer.</p><p>The downloaded file moves to the others, so only <code>handbook.toml</code> stays in the root. If the project has no <code>Scripts</code> folder, the scripts go to <code>scripts/handbook</code>.</p></div><div class="term" data-term="init" data-name="Connecting"></div></div>
+<div class="step"><div><h3>Check</h3><p>Every line should start with <code>ok</code>.</p></div><div class="term" data-term="doctor" data-name="Check"></div></div>
+<div class="step"><div><h3>Send it as an ordinary PR</h3><p>The scripts live in the project itself, so the whole team gets them with <code>git pull</code>.</p><p>The PR targets the tip of the chain, or <code>main</code> when there is no chain yet.</p></div><div class="term" data-term="pr" data-name="Commit and pull request"></div></div>
+</section>
+
+<section>
+<h2>What is open now and what will be done</h2>
+<p><span>Both commands only read GitHub and change nothing, so you can run them at any time.</span></p>
+<p><span>From here on <code>hb</code> means <code>Scripts/handbook/hb</code>. To type it short in the terminal too, add <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.md">the function from the guide</a>.</span></p>
+<div class="step"><div><h3>The chain</h3><p><code>main</code> is at the top, and every PR below sits on the previous one.</p><p><code>Tip</code> says which branch new work starts from.</p></div><div class="term" data-term="chain" data-name="hb chain"></div></div>
+<div class="step"><div><h3>The merge plan</h3><p>The same actions that <code>hb merge</code> will run later. You can also run these commands by hand.</p></div><div class="term" data-term="plan" data-name="hb plan"></div></div>
+</section>
+
+<section class="deep" id="merge">
+<h2>The merge, step by step</h2>
+<p><span>Press "Answer y", as the person at the terminal did. The picture shows what changes on GitHub at that moment.</span></p>
+<div class="pair top">
+<div><figure><figcaption id="cap"></figcaption><div id="live"></div></figure>
+<div class="ctl"><button class="main" id="yes">Answer y</button><button id="back">Back</button><button id="reset">Start again</button><output id="time"></output></div></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>hb merge</span></div><pre id="log" tabindex="0" aria-live="polite"></pre></div>
+</div>
+</section>
+
+<section>
+<h2>When the script stops by itself</h2>
+<p><span>It does not guess. If GitHub is not in the expected state, the merge stops with an explanation, and what is already merged stays in <code>main</code>.</span></p>
+<div class="checks">
+<div><h3>The top PR is not green</h3><p>It holds all the code of the chain, so its CI shows what <code>main</code> will be like.</p></div>
+<div><h3>The top PR is behind</h3><p>If a lower PR has newer commits that the top one lacks, CI has not checked them together.</p></div>
+<div><h3>A PR changed on the way</h3><p>Before every merge the script compares the target, the last commit and the number of files, and looks for conflicts.</p></div>
+</div>
+</section>
+
+<section class="tint">
+<h2>If something goes wrong</h2>
+<table><thead><tr><th>What the terminal shows</th><th>What to do</th></tr></thead><tbody>
+<tr><td><code>GitHub did not answer</code></td><td>Check the network and <code>gh auth status</code>, then repeat the command.</td></tr>
+<tr><td><code>FAIL</code> in <code>hb doctor</code></td><td>The fix is written next to it.</td></tr>
+<tr><td><code>is not green</code></td><td><code>hb ci --report</code> explains what failed. Fix it, wait for a green CI and run <code>hb merge</code> again.</td></tr>
+<tr><td><code>it has conflicts</code></td><td>Resolve the conflict in the branch of that PR, bring the change up the chain and wait for CI.</td></tr>
+<tr><td>You answered <code>n</code> or closed the terminal</td><td>If the script printed a command after "Run this before anything else", run it first. Then <code>hb merge</code> again: it goes on from the PRs that are still open.</td></tr>
+</tbody></table>
+</section>
+
+<footer class="deep">
+<h2>What is real here</h2>
+<p><span>The commands and their output were recorded on 23 December 2026 with version 0.6.0 on RouteReady, an open-source app. The merge ran on the project itself, and the installation was repeated on a copy taken before the project was connected. Long lines are shortened, and gaps are marked with "…". The branch pictures are drawn from GitHub data.</span></p>
+<p><span>See for yourself: <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
+<p><span>The same example as text: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.md">the RouteReady example on GitHub</a>.</span></p>
+</footer>
+
+<script src="page.js"></script>
+</body></html>

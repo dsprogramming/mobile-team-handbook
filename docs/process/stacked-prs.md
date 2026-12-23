@@ -144,6 +144,7 @@ tools/git/chain.py --merge
 
 The script shows every command and waits for `y`; any other answer stops it.
 It needs a terminal, so a hook or a background job does not start a merge by accident.
+What it looks like on a real project: [the RouteReady example](example-routeready.md#the-merge).
 
 Before the first merge it checks that:
 

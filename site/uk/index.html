@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Ланцюжок PR однією командою</title>
+<meta name="description" content="Як підключити скрипти Mobile Team Handbook до проєкту на GitHub і злити ланцюжок pull requests командою hb merge: справжній приклад RouteReady.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="en" href="../">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Onest:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="../style.css" rel="stylesheet">
+</head><body>
+
+<header class="deep">
+<nav><a href="https://github.com/dsprogramming/mobile-team-handbook">Mobile Team Handbook</a><a href="../" lang="en">English</a></nav>
+<h1>Три pull requests у main однією командою</h1>
+<p><span><code>hb merge</code> проходить ланцюжок знизу вгору: зливає PR, переводить наступний на <code>main</code> і перевіряє, що в ньому нічого не змінилося. Людина лише підтверджує кожну дію.</span></p>
+<div class="pair">
+<figure><figcaption>Було: 3 відкриті</figcaption><div id="before"></div></figure>
+<figure><figcaption>Стало: 0 відкритих</figcaption><div id="after"></div></figure>
+</div>
+<ul class="facts"><li><b>3</b>PR злито</li><li><b>5</b>підтверджень</li><li><b>25 с</b>від першого злиття до останнього</li></ul>
+<noscript><p>Без JavaScript схем і терміналів не видно. Той самий приклад текстом: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.uk.md">приклад RouteReady на GitHub</a></p></noscript>
+</header>
+
+<section>
+<h2>Чому не злити просто руками</h2>
+<div class="pair top">
+<p>Коли робота йде без пауз, кожен новий PR починається від попереднього, а не від <code>main</code>. Так зручно писати код і робити рев'ю, але зливати треба строго знизу вгору.</p>
+<p>Якщо злиті гілки не видаляються автоматично, після кожного злиття наступний PR треба перевести на <code>main</code>. Якщо забути, він зіллється у стару гілку: на GitHub буде напис «Merged», а коду в <code>main</code> не з'явиться.</p>
+</div>
+</section>
+
+<section class="tint">
+<h2>Встановлення</h2>
+<p><span>Потрібні Git, Python 3.9 або новіший і <a href="https://cli.github.com">GitHub CLI</a>, у який ви вже увійшли через <code>gh auth login</code>. Усі команди запускайте в корені свого проєкту.</span></p>
+<div class="step"><div><h3>Завантажити один файл</h3><p>Решту він візьме сам з останнього випуску. Команда нічого не друкує, так і має бути.</p></div><div class="term" data-term="download" data-name="Окрема гілка і файл"></div></div>
+<div class="step"><div><h3>Подивитися план</h3><p><code>--dry-run</code> показує, які файли з'являться, і нічого не записує.</p><p><code>git</code> і <code>ci</code> потрібні для ланцюжка й перевірок. Для мобільних проєктів є ще <code>ios</code> та <code>android</code>.</p></div><div class="term" data-term="dry" data-name="Пробний запуск"></div></div>
+<div class="step"><div><h3>Підключити</h3><p>Та сама команда без <code>--dry-run</code>. Вона ще раз покаже план і почекає на вашу відповідь.</p><p>Завантажений файл сам переїде до інших, тому в корені лишиться тільки <code>handbook.toml</code>. Якщо в проєкті немає папки <code>Scripts</code>, скрипти ляжуть у <code>scripts/handbook</code>.</p></div><div class="term" data-term="init" data-name="Підключення"></div></div>
+<div class="step"><div><h3>Перевірити</h3><p>Кожен рядок має починатися з <code>ok</code>.</p></div><div class="term" data-term="doctor" data-name="Перевірка"></div></div>
+<div class="step"><div><h3>Надіслати звичайним PR</h3><p>Скрипти лежать у самому проєкті, тому вся команда отримає їх разом із <code>git pull</code>.</p><p>PR націлюють на верхівку ланцюжка, а якщо ланцюжка ще немає, то на <code>main</code>.</p></div><div class="term" data-term="pr" data-name="Коміт і pull request"></div></div>
+</section>
+
+<section>
+<h2>Що відкрито зараз і що буде зроблено</h2>
+<p><span>Обидві команди лише читають GitHub і нічого не змінюють, тож їх можна запускати будь-коли.</span></p>
+<p><span>Далі в тексті <code>hb</code> означає <code>Scripts/handbook/hb</code>. Щоб і в терміналі писати коротко, додайте собі <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/connect-a-project.uk.md">функцію з посібника</a>.</span></p>
+<div class="step"><div><h3>Ланцюжок</h3><p>Угорі <code>main</code>, далі кожен PR стоїть на попередньому.</p><p><code>Tip</code> підказує, від якої гілки починати нову роботу.</p></div><div class="term" data-term="chain" data-name="hb chain"></div></div>
+<div class="step"><div><h3>План злиття</h3><p>Ті самі дії, які потім виконає <code>hb merge</code>. За бажання ці команди можна запустити й руками.</p></div><div class="term" data-term="plan" data-name="hb plan"></div></div>
+</section>
+
+<section class="deep" id="merge">
+<h2>Злиття, крок за кроком</h2>
+<p><span>Натискайте «Відповісти y», як це робила людина в терміналі. Схема показує, що в цей момент змінюється на GitHub.</span></p>
+<div class="pair top">
+<div><figure><figcaption id="cap"></figcaption><div id="live"></div></figure>
+<div class="ctl"><button class="main" id="yes">Відповісти y</button><button id="back">Назад</button><button id="reset">Спочатку</button><output id="time"></output></div></div>
+<div class="term"><div class="bar"><i></i><i></i><i></i><span>hb merge</span></div><pre id="log" tabindex="0" aria-live="polite"></pre></div>
+</div>
+</section>
+
+<section>
+<h2>Коли скрипт зупиниться сам</h2>
+<p><span>Він не вгадує. Якщо стан на GitHub не такий, як очікувалося, злиття зупиняється з поясненням, а вже злите лишається в <code>main</code>.</span></p>
+<div class="checks">
+<div><h3>Верхній PR не зелений</h3><p>У ньому є весь код ланцюжка, тому саме його CI показує, яким стане <code>main</code>.</p></div>
+<div><h3>Верхній PR відстав</h3><p>Якщо в нижчому PR є новіші коміти, яких немає у верхньому, CI їх разом не перевіряв.</p></div>
+<div><h3>PR змінився дорогою</h3><p>Перед кожним злиттям звіряються ціль, останній коміт, кількість файлів і відсутність конфліктів.</p></div>
+</div>
+</section>
+
+<section class="tint">
+<h2>Якщо щось пішло не так</h2>
+<table><thead><tr><th>Що видно в терміналі</th><th>Що робити</th></tr></thead><tbody>
+<tr><td><code>GitHub did not answer</code></td><td>Перевірити мережу і <code>gh auth status</code>, потім повторити команду.</td></tr>
+<tr><td><code>FAIL</code> у <code>hb doctor</code></td><td>Поруч написано, як це виправити.</td></tr>
+<tr><td><code>is not green</code></td><td><code>hb ci --report</code> пояснить, що впало. Виправити, дочекатися зеленого CI і запустити <code>hb merge</code> ще раз.</td></tr>
+<tr><td><code>it has conflicts</code></td><td>Розв'язати конфлікт у гілці цього PR, підняти зміни вгору ланцюжком і дочекатися CI.</td></tr>
+<tr><td>Відповіли <code>n</code> або закрили термінал</td><td>Якщо скрипт надрукував команду після «Run this before anything else», спершу виконати її. Потім знову <code>hb merge</code>: він продовжить із PR, які ще відкриті.</td></tr>
+</tbody></table>
+</section>
+
+<footer class="deep">
+<h2>Що тут справжнє</h2>
+<p><span>Команди й виведення записано 23 грудня 2026 року з версією 0.6.0 на RouteReady, застосунку з відкритим кодом. Злиття пройшло на самому проєкті, встановлення повторено на його копії, взятій до підключення. Довгі рядки скорочено, пропуски позначено знаком «…». Схеми гілок намальовано за даними GitHub.</span></p>
+<p><span>Перевірити можна самостійно: <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/1">PR #1</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/2">PR #2</a>, <a href="https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/pull/3">PR #3</a>.</span></p>
+<p><span>Той самий приклад текстом: <a href="https://github.com/dsprogramming/mobile-team-handbook/blob/main/docs/process/example-routeready.uk.md">приклад RouteReady на GitHub</a>.</span></p>
+</footer>
+
+<script src="../page.js"></script>
+</body></html>

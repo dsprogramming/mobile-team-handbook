@@ -15,6 +15,7 @@ One person connects the project; everyone else gets the scripts with an ordinary
 - Connect: download one file, `handbook.py`, and `init --modules git,ci` brings only the folders you choose and creates `handbook.toml`.
 - The settings live in one file, `handbook.toml`, so nobody types the repository name in every command.
 - Update: the project has its own copy of `handbook.py`, and `update` brings the latest release; the changes go through a pull request like any others.
+- See it on a real project: [the RouteReady example](example-routeready.md).
 - Do not edit the copied scripts: improve them in the handbook, and every project gets the improvement.
 
 ## Contents

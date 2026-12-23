@@ -76,3 +76,6 @@ ci/run-all.sh
 
 [.github/workflows/checks.yml](../.github/workflows/checks.yml) запускає `ci/run-all.sh` на кожен push у `main` і на кожен PR.
 Ubuntu-раннера досить: збирання iOS тут немає, тому macOS-хвилини, які коштують у кілька разів дорожче, не потрібні.
+
+[.github/workflows/site.yml](../.github/workflows/site.yml) публікує папку `site/` на GitHub Pages, коли зміна в ній потрапляє в `main`.
+Публікується лише ця папка, а не документи.

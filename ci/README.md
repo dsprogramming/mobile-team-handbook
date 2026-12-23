@@ -76,3 +76,6 @@ Such exceptions are listed in `EXPECTED_MISSING` in [check_links.py](check_links
 
 [.github/workflows/checks.yml](../.github/workflows/checks.yml) runs `ci/run-all.sh` on every push to `main` and on every PR.
 An Ubuntu runner is enough: nothing here builds iOS, so macOS minutes, which cost several times more, are not needed.
+
+[.github/workflows/site.yml](../.github/workflows/site.yml) publishes the folder `site/` to GitHub Pages when a change in it reaches `main`.
+Only that folder is published, not the documents.

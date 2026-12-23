@@ -7,7 +7,8 @@ Claude Code reads them through [CLAUDE.md](CLAUDE.md), which imports this file.
 
 Mobile Team Handbook is general advice for product engineering teams: requirements, automated tests, AI-assisted development, QA, analytics and process.
 The documents are in English and Ukrainian, and the checks in `ci/` prove that the examples and recipes work.
-Keep the handbook general: do not add names of companies, repositories or people, or code from closed projects.
+Keep the handbook general: do not add names of companies, closed repositories or people, or code from closed projects.
+The open-source RouteReady projects may be named as real examples.
 
 ## Where to look
 

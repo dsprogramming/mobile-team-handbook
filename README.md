@@ -107,6 +107,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
 | 🗂️ Process | [CI runs: from a red check to its cause, with logs, test reports and reruns](docs/process/ci-runs.md) | Developers, QA, team leads |
 | 🗂️ Process | [Connecting a project: the handbook scripts in your repository, with one settings file and updates](docs/process/connect-a-project.md) | Whoever sets up a repository, team leads |
+| 🗂️ Process | [Example: connecting RouteReady and merging three pull requests, with real output](docs/process/example-routeready.md) and [the same as a page with a replay](https://dsprogramming.github.io/mobile-team-handbook/) | Whoever sets up a repository, team leads |
 | 🗂️ Process | [Repository security and the review process: rulesets, pull requests, signed commits, pinned actions and a threat model](docs/process/repository-security.md) | Team leads, developers, whoever sets up a repository |
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
 | 🛠️ Tools | [Board scripts: create a board, import a backlog, file bugs from a file, get a report](tools/board/README.md) | Team leads who set up the board; everyone who files tasks |
@@ -162,11 +163,12 @@ mobile-team-handbook/
 │   │   ├── board-and-workflow.md
 │   │   ├── ci-runs.md          ← a red check: finding the run, logs, test reports, rerun or fix
 │   │   ├── connect-a-project.md  ← the scripts in your own repository: modules, settings, updates
+│   │   ├── example-routeready.md  ← a real project: connecting it and merging three PRs
 │   │   ├── onboarding.md       ← the first day: tools, GitHub access, repositories, an AI assistant
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
 │   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
 │   │   ├── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
-│   │   └── images/             ← screenshots for the guides
+│   │   └── images/             ← pictures for the guides
 │   ├── analysis/
 │   │   ├── README.md      ← overview: requirements analysis and product analytics, the path of one feature
 │   │   ├── requirements/
@@ -202,6 +204,7 @@ mobile-team-handbook/
 │           ├── open-questions.md
 │           ├── tracking-plan.md
 │           └── ab-test.md
+├── site/                  ← the public page with the RouteReady example, in English and Ukrainian
 ├── tools/
 │   ├── handbook.py        ← connects a project to the scripts and updates them
 │   ├── handbook_config.py ← reads the project's handbook.toml
