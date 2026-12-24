@@ -54,7 +54,7 @@ python3 tools/git/chain.py --repo example-org/shop
 | Модуль | Що дає | Яким проєктам |
 |---|---|---|
 | `git` | [Ланцюжок PR](stacked-prs.uk.md), його верхівку й план злиття | Будь-який проєкт на GitHub |
-| `ci` | [Запуски CI](ci-runs.uk.md#короткий-шлях-runspy) гілки, очікування їх і причина падіння | Будь-який проєкт із GitHub Actions; для назв тестів, що впали, потрібні звіти JUnit XML |
+| `ci` | [Запуски CI](ci-runs.uk.md#короткий-шлях-hb-ci) гілки, очікування їх і причина падіння | Будь-який проєкт із GitHub Actions; для назв тестів, що впали, потрібні звіти JUnit XML |
 | `board` | [Борду GitHub](../../tools/board/README.uk.md), задачі й баги з файлу | Будь-який проєкт із GitHub Projects |
 | `ios` | [Збирання, тести, правила й межі шарів](../../tools/ios/README.uk.md) | Проєкти з Xcode |
 | `android` | [Швидка перевірка, тести на пристрої, Maestro](../../tools/android/README.uk.md) | Проєкти з Gradle та Android-застосунком |
@@ -183,6 +183,8 @@ board_owner = "example-org"
 | Що зараз робить CI і чим закінчився останній запуск | `python3 scripts/handbook/ci/runs.py` |
 | Дочекатися CI після пушу | `python3 scripts/handbook/ci/runs.py --watch` |
 | Чому CI впав і які саме тести | `python3 scripts/handbook/ci/runs.py --report` |
+| Останні запуски CI, щоб вибрати один | `python3 scripts/handbook/ci/runs.py --list` |
+| Запустити CI вручну після одного підтвердження | `python3 scripts/handbook/ci/runs.py --start` |
 | Перевірити файл із багами, перш ніж їх завести | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Перевести задачу або PR в інший статус | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | Стан борди | `python3 scripts/handbook/board/board_report.py` |
@@ -200,7 +202,7 @@ board_owner = "example-org"
 | `scripts/handbook/hb chain` | `git/chain.py` |
 | `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
 | `scripts/handbook/hb merge` | `git/chain.py --merge` |
-| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch` |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; так само працюють `--report`, `--list` і `--start` |
 | `scripts/handbook/hb board` | `board/board_report.py` |
 | `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
 | `scripts/handbook/hb verify` | `ios/verify.sh` або `android/verify.sh` |

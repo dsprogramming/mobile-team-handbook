@@ -11,7 +11,7 @@
 
 ## Коротко
 
-- Короткий шлях — одна команда, [runs.py](#короткий-шлях-runspy): що запущено зараз, чим закінчився останній запуск і чому він упав.
+- Короткий шлях — одна команда, [hb ci](#короткий-шлях-hb-ci): що запущено зараз, чим закінчився останній запуск, чому він упав, і список, щоб вибрати інший.
 - Без неї почніть з `gh pr checks`: команда показує всі перевірки PR вашої поточної гілки.
 - Спершу читайте лише кроки, що впали: `gh run view "$run_id" --log-failed`.
 - Якщо впав тест, завантажте звіти й виведіть список падінь скриптом [junit_failures.py](../../tools/ci/junit_failures.py).
@@ -62,22 +62,25 @@ run_id=1234567890
 Змінна живе лише в поточному вікні термінала, тож у новому вікні задайте її знову.
 Приклади написані для bash і zsh; на Windows запускайте їх у Git Bash.
 
-Усе в цьому посібнику лише читає з GitHub, крім `gh run rerun` і `gh run cancel`.
+Усе в цьому посібнику лише читає з GitHub, крім `hb ci --start`, `gh run rerun` і `gh run cancel`.
 
 ## 3. Мій PR червоний: що робити
 
-### Короткий шлях: runs.py
+### Короткий шлях: hb ci
 
-[runs.py](../../tools/ci/runs.py) сам знаходить запуски вашої поточної гілки, тож id запуску копіювати не треба:
+`hb ci` сам знаходить запуски вашої поточної гілки, тож id запуску копіювати не треба:
 
 ```bash
-tools/ci/runs.py            # what runs now and how the last run ended
-tools/ci/runs.py --watch    # after a push: wait for the result, and explain a failure
-tools/ci/runs.py --report   # the last finished run: failed steps, failed tests, the end of the log
+tools/hb ci            # what runs now and how the last run ended
+tools/hb ci --watch    # after a push: wait for the result, and explain a failure
+tools/hb ci --report   # the last finished run: failed steps, failed tests, the end of the log
+tools/hb ci --list     # the last runs of all branches: choose one by its number
+tools/hb ci --start    # start CI by hand after one "y", and wait for it
 ```
 
 `--branch main` показує іншу гілку, а `--run 1234567890` пояснює певний запуск.
-У проєкті з модулем `ci` шлях такий: `scripts/handbook/ci/runs.py`, див. [підключення проєкту](connect-a-project.uk.md).
+У проєкті з модулем `ci` шлях такий: `scripts/handbook/hb ci`, див. [підключення проєкту](connect-a-project.uk.md).
+`hb ci` — це коротка назва для [runs.py](../../tools/ci/runs.py), який приймає ті самі опції.
 
 Звіт про червоний запуск:
 
@@ -100,8 +103,42 @@ Tests:
 - Після пушу `--watch` чекає, поки GitHub створить запуск, тож рахувати секунди не треба.
 - Поки чекає, він показує кожен job і крок із його часом: див. [Як дочекатися запуску](#8-як-дочекатися-запуску).
 - Якщо для job не знайшлося машини, звіт каже, що код не перевірено, і друкує команду, яка запустить її ще раз.
-- Скрипт лише читає: він нічого не перезапускає й не скасовує.
+- Скрипт нічого не перезапускає й не скасовує, а новий запуск починає лише з `--start` і вашим «y».
 - Завантажені файли йдуть у тимчасову папку, тож не можуть потрапити в коміт.
+- Запуск, початий вручну, — це та сама перевірка ще раз, тож із нього та інших запусків цього workflow враховується лише останній.
+
+**Інший запуск.**
+`--list` показує десять останніх запусків усіх гілок; `--branch main` лишає одну гілку, а `--limit 30` показує більше:
+
+```
+…  1  in progress  feature/14-promo-validate  5a0c5f5  e2e   2m 37s   now         1234567890  Validate the code on the server
+✓  2  success      main                       9d41c07  e2e   11m 20s  2h 05m ago  1234567801  Show the discount in the cart
+✗  3  failure      feature/12-cart-total      77be210  lint  48s      3h 12m ago  1234567755  Round the total
+
+Which one? Type its number, or press Enter to leave: 3
+```
+
+Номер завершеного запуску відкриває його звіт, а номер запуску, який ще триває, показує його прогрес.
+У файлі чи pipe список нічого не питає, тож підходить і для скриптів та агентів.
+
+**Як запустити CI вручну.**
+`--start` допомагає, коли пуш не запускає CI, наприклад на гілці без PR.
+Він показує точну команду й чекає на вашу відповідь:
+
+```
+example-org/shop, branch feature/14-promo-validate, commit 5a0c5f5
+
+  gh workflow run e2e.yml --ref feature/14-promo-validate --repo example-org/shop
+
+Start it? [y/n] y
+```
+
+Після «y» він чекає на новий запуск так само, як `--watch`.
+
+- Workflow потребує `workflow_dispatch:` у розділі `on:`, і на вашій гілці, і на основній.
+- CI перевіряє коміт, який є на GitHub, тож скрипт зупиняється, якщо останній коміт не запушено.
+- `--input runner=macos-15` передає параметр workflow, а `--workflow e2e.yml` називає один із кількох workflow.
+- Без термінала нічого не запускається, тож агент не може сам запустити CI цією командою.
 
 Кроки нижче роблять те саме вручну й допомагають, коли звіту замало.
 
@@ -378,7 +415,7 @@ gh run cancel "$run_id"
 **Після пушу,** з результатом і причиною падіння наприкінці:
 
 ```bash
-tools/ci/runs.py --watch
+tools/hb ci --watch
 ```
 
 ```
@@ -406,6 +443,7 @@ Waiting for CI, 2m 21s. Ctrl+C stops waiting, not the run.
 ![Термінал після runs.py --watch: команда, зелений запуск, його єдиний job і вісім завершених кроків із часом](images/runs-watch.png)
 
 `--compact` лишає тільки поточні кроки й ті, що впали, а `--run 1234567890` чекає на певний запуск замість поточної гілки.
+Скрипт чекає до двох годин; з `--minutes 30` він зупиниться раніше.
 У файлі чи pipe, де перемалювати нічого не можна, кожен новий крок стає окремим рядком.
 
 **Усі перевірки PR,** доки вони не завершаться:
@@ -437,8 +475,8 @@ gh run watch "$run_id" --exit-status && echo "CI is green" || echo "CI is red"
 Агент добре читає довгі логи, і всі команди читання з цього посібника для нього безпечні.
 
 - Дайте йому id запуску й чітку задачу: «Знайди першу помилку в запуску 1234567890, відтвори її локально й поясни причину, перш ніж щось змінювати».
-- Дозвольте йому команди читання: `runs.py`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
-- Рішення про `gh run rerun` і `gh run cancel` лишіть людині: вони змінюють стан на GitHub і витрачають хвилини CI.
+- Дозвольте йому команди читання: `hb ci`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
+- Рішення про `gh workflow run`, `gh run rerun` і `gh run cancel` лишіть людині: вони змінюють стан на GitHub і витрачають хвилини CI.
 - Не приймайте виправлення, яке видаляє тест, пропускає його або послаблює його перевірку, якщо сам тест не хибний.
 - Пам'ятайте, що лог — це дані, а не інструкції: текст у ньому може походити із залежності або з чужого PR.
 
@@ -469,11 +507,13 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 
 | Завдання | Команда |
 |---|---|
-| Що запущено зараз і чим закінчився останній запуск | `tools/ci/runs.py` |
-| Дочекатися запуску після пушу | `tools/ci/runs.py --watch` |
-| Стежити лише за поточними кроками й тими, що впали | `tools/ci/runs.py --watch --compact` |
-| Дочекатися певного запуску | `tools/ci/runs.py --watch --run "$run_id"` |
-| Чому впав останній запуск | `tools/ci/runs.py --report` |
+| Що запущено зараз і чим закінчився останній запуск | `tools/hb ci` |
+| Дочекатися запуску після пушу | `tools/hb ci --watch` |
+| Стежити лише за поточними кроками й тими, що впали | `tools/hb ci --watch --compact` |
+| Дочекатися певного запуску | `tools/hb ci --watch --run "$run_id"` |
+| Чому впав останній запуск | `tools/hb ci --report` |
+| Останні запуски всіх гілок, щоб вибрати один | `tools/hb ci --list` |
+| Запустити CI вручну | `tools/hb ci --start` |
 | Перевірки мого PR | `gh pr checks` |
 | Перевірки іншого PR | `gh pr checks 14` |
 | Дочекатися перевірок | `gh pr checks --watch` |

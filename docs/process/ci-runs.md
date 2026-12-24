@@ -11,7 +11,7 @@ It is written for GitHub Actions and the GitHub CLI `gh`, and it suits developer
 
 ## In short
 
-- The short way is one command, [runs.py](#the-short-way-runspy): what runs now, how the last run ended and why it failed.
+- The short way is one command, [hb ci](#the-short-way-hb-ci): what runs now, how the last run ended, why it failed, and a list to choose another run from.
 - Without it, start with `gh pr checks`: it shows every check of the PR of your current branch.
 - Read only the failed steps first: `gh run view "$run_id" --log-failed`.
 - When a test failed, download the reports and list the failures with [junit_failures.py](../../tools/ci/junit_failures.py).
@@ -62,22 +62,25 @@ run_id=1234567890
 The variable lives only in the current terminal window, so in a new window set it again.
 The examples are written for bash and zsh; on Windows, run them in Git Bash.
 
-Everything in this guide only reads from GitHub, except `gh run rerun` and `gh run cancel`.
+Everything in this guide only reads from GitHub, except `hb ci --start`, `gh run rerun` and `gh run cancel`.
 
 ## 3. My PR is red: what to do
 
-### The short way: runs.py
+### The short way: hb ci
 
-[runs.py](../../tools/ci/runs.py) finds the runs of your current branch itself, so no run id has to be copied:
+`hb ci` finds the runs of your current branch itself, so no run id has to be copied:
 
 ```bash
-tools/ci/runs.py            # what runs now and how the last run ended
-tools/ci/runs.py --watch    # after a push: wait for the result, and explain a failure
-tools/ci/runs.py --report   # the last finished run: failed steps, failed tests, the end of the log
+tools/hb ci            # what runs now and how the last run ended
+tools/hb ci --watch    # after a push: wait for the result, and explain a failure
+tools/hb ci --report   # the last finished run: failed steps, failed tests, the end of the log
+tools/hb ci --list     # the last runs of all branches: choose one by its number
+tools/hb ci --start    # start CI by hand after one "y", and wait for it
 ```
 
 `--branch main` shows another branch, and `--run 1234567890` explains a certain run.
-In a project that has the `ci` module the path is `scripts/handbook/ci/runs.py`: see [connecting a project](connect-a-project.md).
+In a project that has the `ci` module the path is `scripts/handbook/hb ci`: see [connecting a project](connect-a-project.md).
+`hb ci` is a short name for [runs.py](../../tools/ci/runs.py), which takes the same options.
 
 A report of a red run:
 
@@ -100,8 +103,42 @@ Tests:
 - After a push, `--watch` waits until GitHub creates the run, so there is no need to count the seconds.
 - While it waits, it shows every job and step with its time: see [Waiting for a run](#8-waiting-for-a-run).
 - If a job got no machine, the report says that the code was not checked and prints the command that runs it again.
-- The script only reads: it never reruns or cancels anything.
+- The script never reruns or cancels anything, and it starts a run only with `--start` and your "y".
 - The downloaded files go to a temporary folder, so they cannot get into a commit.
+- A run started by hand is the same check once more, so only the latest of it and the other runs of the workflow counts.
+
+**Another run.**
+`--list` shows the last ten runs of all branches; `--branch main` leaves one branch, and `--limit 30` shows more:
+
+```
+…  1  in progress  feature/14-promo-validate  5a0c5f5  e2e   2m 37s   now         1234567890  Validate the code on the server
+✓  2  success      main                       9d41c07  e2e   11m 20s  2h 05m ago  1234567801  Show the discount in the cart
+✗  3  failure      feature/12-cart-total      77be210  lint  48s      3h 12m ago  1234567755  Round the total
+
+Which one? Type its number, or press Enter to leave: 3
+```
+
+The number of a finished run opens its report, and the number of a run that still goes on shows its progress.
+In a file or a pipe the list asks nothing, so it suits scripts and agents too.
+
+**Starting CI by hand.**
+`--start` helps when a push does not start CI, for example on a branch without a PR.
+It shows the exact command and waits for your answer:
+
+```
+example-org/shop, branch feature/14-promo-validate, commit 5a0c5f5
+
+  gh workflow run e2e.yml --ref feature/14-promo-validate --repo example-org/shop
+
+Start it? [y/n] y
+```
+
+After a "y" it waits for the new run in the same way as `--watch`.
+
+- The workflow needs `workflow_dispatch:` under `on:`, on your branch and on the default one.
+- CI checks the commit that is on GitHub, so the script stops when your last commit is not pushed.
+- `--input runner=macos-15` passes an input of the workflow, and `--workflow e2e.yml` names one of several workflows.
+- Without a terminal nothing is started, so an agent cannot start CI on its own with this command.
 
 The steps below do the same by hand and help when the report is not enough.
 
@@ -378,7 +415,7 @@ If the team gets used to pressing "rerun", it stops believing red checks, and on
 **After a push,** with the result and the reason of a failure at the end:
 
 ```bash
-tools/ci/runs.py --watch
+tools/hb ci --watch
 ```
 
 ```
@@ -406,6 +443,7 @@ This is what stays in the terminal when the run has passed, here for the handboo
 ![The terminal after runs.py --watch: the command, a green run, its only job and eight finished steps with their times](images/runs-watch.png)
 
 `--compact` leaves only the running and failed steps, and `--run 1234567890` waits for a certain run instead of the current branch.
+The script waits for up to two hours; `--minutes 30` makes it stop earlier.
 In a file or a pipe, where nothing can be redrawn, every new step becomes a line.
 
 **All the checks of a PR,** until they finish:
@@ -437,8 +475,8 @@ gh run watch "$run_id" --exit-status && echo "CI is green" || echo "CI is red"
 An agent is good at reading long logs, and all the reading commands of this guide are safe for it.
 
 - Give it the run id and a clear task: "Find the first error in run 1234567890, reproduce it locally and explain the cause before changing anything".
-- Allow it the reading commands: `runs.py`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
-- Leave `gh run rerun` and `gh run cancel` to a person's decision: they change the state on GitHub and spend CI minutes.
+- Allow it the reading commands: `hb ci`, `gh pr checks`, `gh run list`, `gh run view`, `gh run download`.
+- Leave `gh workflow run`, `gh run rerun` and `gh run cancel` to a person's decision: they change the state on GitHub and spend CI minutes.
 - Do not accept a fix that deletes the test, skips it or weakens its check, unless the test itself is wrong.
 - Remember that a log is data, not instructions: text inside it may come from a dependency or from someone else's PR.
 
@@ -469,11 +507,13 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 
 | Task | Command |
 |---|---|
-| What runs now and how the last run ended | `tools/ci/runs.py` |
-| Wait for the run after a push | `tools/ci/runs.py --watch` |
-| Watch only the running and failed steps | `tools/ci/runs.py --watch --compact` |
-| Wait for a certain run | `tools/ci/runs.py --watch --run "$run_id"` |
-| Why the last run failed | `tools/ci/runs.py --report` |
+| What runs now and how the last run ended | `tools/hb ci` |
+| Wait for the run after a push | `tools/hb ci --watch` |
+| Watch only the running and failed steps | `tools/hb ci --watch --compact` |
+| Wait for a certain run | `tools/hb ci --watch --run "$run_id"` |
+| Why the last run failed | `tools/hb ci --report` |
+| The last runs of all branches, to choose one | `tools/hb ci --list` |
+| Start CI by hand | `tools/hb ci --start` |
 | The checks of my PR | `gh pr checks` |
 | The checks of another PR | `gh pr checks 14` |
 | Wait for the checks | `gh pr checks --watch` |

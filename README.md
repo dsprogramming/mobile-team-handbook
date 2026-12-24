@@ -227,7 +227,7 @@ mobile-team-handbook/
 │   │   ├── example-bugs.md
 │   │   └── example-epic.md
 │   ├── ci/
-│   │   ├── runs.py            ← the runs of a branch: now, the last one, why it failed
+│   │   ├── runs.py            ← CI runs: now, the last one, why it failed, a list, a start by hand
 │   │   └── junit_failures.py  ← the failed tests from downloaded JUnit reports
 │   ├── git/
 │   │   └── chain.py       ← the chain of open PRs, its tip, the merge

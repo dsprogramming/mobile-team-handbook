@@ -18,6 +18,7 @@ usage() {
     fi
     if [[ -f "$HERE/ci/runs.py" ]]; then
         echo "  ci        what CI is doing; --watch waits for it, --report explains a failure"
+        echo "            --list shows the last runs to choose from, --start starts CI after one yes"
     fi
     if [[ -f "$HERE/board/set_status.py" ]]; then
         echo "  board     the state of the board"

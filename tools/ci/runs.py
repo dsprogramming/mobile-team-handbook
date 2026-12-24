@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Show the CI runs of a branch in one short command: what runs now, how the last one ended and why it failed.
 
-It works with GitHub Actions, only reads from GitHub and never starts, reruns or cancels anything.
+It works with GitHub Actions and never reruns or cancels anything.
+Only --start changes something on GitHub: it starts a workflow, after a person has seen the command and answered "y".
 Downloaded reports go to a temporary folder outside the project, so they never get into a commit.
 
 Needs `gh` signed in; the repository comes from handbook.toml or from the clone it is run in.
@@ -11,6 +12,9 @@ Usage:
   ./runs.py --watch          # wait for the runs of the pushed commit, then show the result and the report
   ./runs.py --watch --compact   # the same with only the running and failed steps
   ./runs.py --report         # the last finished run: failed steps, failed tests, the end of the log
+  ./runs.py --list           # the last runs of all branches; type the number of one to see its report or to watch it
+  ./runs.py --start          # start CI for the pushed commit of the branch after one "y", then wait for it
+  ./runs.py --start --input runner=macos-15   # the same with an input of the workflow
   ./runs.py --branch main    # another branch, with any of the commands above
   ./runs.py --run 123456789  # the report of a certain run; with --watch, wait for it first
   ./runs.py --self-test      # check the logic without GitHub
@@ -24,6 +28,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -31,6 +36,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import quote
 
 # handbook_config.py lies one folder above, both in the handbook and in a project the scripts are installed into.
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -39,8 +45,9 @@ sys.dont_write_bytecode = True  # no __pycache__ in the project
 import handbook_config  # noqa: E402
 import junit_failures  # noqa: E402
 
-FIELDS = "databaseId,status,conclusion,workflowName,event,headSha,displayTitle,createdAt,startedAt,updatedAt,url"
+FIELDS = "databaseId,status,conclusion,workflowName,event,headBranch,headSha,displayTitle,createdAt,startedAt,updatedAt,url"
 GOOD = ("success", "skipped", "neutral")
+BY_HAND = "workflow_dispatch"
 POLL_SECONDS = 10
 APPEAR_SECONDS = 120  # GitHub creates a run some seconds after a push
 BIG_ARTIFACT = 100 * 1024 * 1024
@@ -87,15 +94,24 @@ def failed(run):
     return run["status"] == "completed" and run["conclusion"] not in GOOD
 
 
+def of_code(runs):
+    """The runs that check the code: Dependabot looks for newer versions on its own schedule, so its runs say nothing about it."""
+    return [run for run in runs if run["workflowName"] != "Dependabot Updates"]
+
+
 def newest(runs):
     """The newest run of every workflow: an older one was replaced and says nothing about the code any more.
 
-    Dependabot looks for newer versions on its own schedule, so its runs are not a result of this code either.
+    A push and a pull request can start the same workflow side by side, so the newest run of each event counts.
+    A run started by hand is the same check once more, so of it and the other finished runs of the workflow only the latest counts.
     """
-    result = {}
-    for run in sorted((r for r in runs if r["workflowName"] != "Dependabot Updates"), key=lambda r: r["createdAt"], reverse=True):
-        result.setdefault((run["workflowName"], run["event"]), run)
-    return list(result.values())
+    kept = []
+    for run in sorted(of_code(runs), key=lambda r: r["createdAt"], reverse=True):
+        later = [other["event"] for other in kept if other["workflowName"] == run["workflowName"]]
+        again = run["status"] == "completed" and later and BY_HAND in (run["event"], *later)
+        if run["event"] not in later and not again:
+            kept.append(run)
+    return kept
 
 
 def line(run, now):
@@ -122,16 +138,22 @@ class Project:
         except Stop:
             return ""
 
-    def runs(self, branch, commit=None):
-        command = ["gh", "run", "list", "--repo", self.repo, "--branch", branch, "--limit", "30", "--json", FIELDS]
-        return json.loads(self.run(*command, *(["--commit", commit] if commit else [])))
+    def runs(self, branch=None, commit=None, limit=30):
+        """The last runs of a branch, or of the whole repository without one."""
+        command = ["gh", "run", "list", "--repo", self.repo, "--limit", str(limit), "--json", FIELDS]
+        return json.loads(self.run(*command, *(["--branch", branch] if branch else []), *(["--commit", commit] if commit else [])))
 
     def view(self, number):
         return json.loads(self.run("gh", "run", "view", str(number), "--repo", self.repo, "--json", f"{FIELDS},jobs"))
 
     def pushed_commit(self, branch):
         """The commit GitHub has for the branch; stops when the local branch has something it does not."""
-        remote = json.loads(self.run("gh", "api", f"repos/{self.repo}/branches/{branch}"))["commit"]["sha"]
+        try:
+            remote = json.loads(self.run("gh", "api", f"repos/{self.repo}/branches/{branch}"))["commit"]["sha"]
+        except Stop as stop:
+            if "HTTP 404" not in str(stop):
+                raise
+            raise Stop(f"{self.repo} has no branch {branch} on GitHub: push it first, git push -u origin {branch}") from None
         if self.local("branch", "--show-current") == branch and self.local("log", "--format=%H", f"{remote}..HEAD"):
             raise Stop("The last commit is not pushed yet, so CI does not know about it: git push")
         return remote
@@ -144,7 +166,7 @@ def overview(project, branch, now):
         print(f"{project.repo}, branch {branch}: there are no runs yet.")
         return 2
     print(f"{project.repo}, branch {branch}\n")
-    active = [run for run in newest(runs) if run["status"] != "completed"]
+    active = [run for run in of_code(runs) if run["status"] != "completed"]
     print("Now:")
     for run in active:
         print(f'  {line(run, now)}\n    {run["url"]}')
@@ -156,12 +178,71 @@ def overview(project, branch, now):
         print(f'  {line(run, now)}\n    {run["url"]}')
     if not done:
         print("  none yet")
+    print()
     if active:
-        print("\nWait for the result: add --watch")
+        print("Wait for the result: add --watch")
     if any(map(failed, done)):
-        print("\nWhy it failed: add --report")
+        print("Why it failed: add --report")
+    print("Choose another run: add --list")
+    if any(map(failed, done)):
         return 1
     return 0 if done else 2
+
+
+def table(runs, now):
+    """The runs as aligned rows, one for each; the mark is first and the title, which can be long, is last."""
+    rows = []
+    for number, run in enumerate(runs, 1):
+        over = run["status"] == "completed"
+        begin, end = when(run.get("startedAt") or run["createdAt"]), when(run["updatedAt"]) if over else now
+        mark = "…" if not over else "-" if run["conclusion"] == "skipped" else "✗" if failed(run) else "✓"
+        rows.append([mark, str(number), (run["conclusion"] if over else run["status"]).replace("_", " "), clean(run["headBranch"] or ""), run["headSha"][:7],
+                     clean(run["workflowName"]), span((end - begin).total_seconds()), f"{span((now - end).total_seconds())} ago" if over else "now",
+                     str(run["databaseId"]), clean(run["displayTitle"])])
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    return ["  ".join(cell.rjust(width) if place == 1 else cell.ljust(width) for place, (cell, width) in enumerate(zip(row, widths))).rstrip() for row in rows]
+
+
+def pick(runs, read=input):
+    """Asks for one run of the list, by its row or by its id; returns None when the person only wanted to look."""
+    while True:
+        try:
+            said = read("\nWhich one? Type its number, or press Enter to leave: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return None
+        if said.lower() in ("", "q", "n"):
+            return None
+        if said.isascii() and said.isdigit():
+            number = int(said)
+            if 1 <= number <= len(runs):
+                return runs[number - 1]
+            for run in runs:
+                if run["databaseId"] == number:
+                    return run
+        print(f"There is no run {said!r} in the list: type a number from 1 to {len(runs)}.")
+
+
+def choose(project, branch, limit, minutes, compact, now, read=input):
+    """Shows the last runs; in a terminal also asks for one, then reports it, or waits for it when it still goes on."""
+    runs = project.runs(branch, limit=limit)
+    if not runs:
+        print(f"{project.repo}: there are no runs yet.")
+        return 2
+    print(f"{project.repo}, " + (f"branch {branch}" if branch else "all branches") + "\n")
+    rows = table(runs, now)
+    if not (sys.stdin.isatty() and sys.stdout.isatty()):
+        print("\n".join(rows) + "\n\nThe report of one of them: add --run and its long number")
+        return 0
+    screen, width = Screen(), shutil.get_terminal_size().columns
+    print("\n".join(screen.paint(row[:width - 1]) for row in rows))
+    run = pick(runs, read)
+    if not run:
+        return 0
+    print()
+    if run["status"] == "completed":
+        return report(project, run["databaseId"], now)
+    return outcome(project, watch(project, "", minutes, run["databaseId"], compact), True)
 
 
 def progress(job):
@@ -340,6 +421,106 @@ def follow(project, branch, minutes, only, compact, screen, sleep, clock):
         pause(views, note, screen, compact, start, sleep, clock)
 
 
+def startable(text):
+    """Whether a workflow file lets a person start it: workflow_dispatch has to stand under `on:`, not in a condition of a job."""
+    inside = False
+    for row in text.splitlines():
+        row = re.sub(r"(^|\s)#.*", "", row)
+        if re.match(r"[^\s-]", row):
+            inside = bool(re.match(r"""["']?on["']?\s*:""", row))
+        if inside and re.search(rf"\b{BY_HAND}\b", row):
+            return True
+    return False
+
+
+def workflow_to_start(project, branch, wanted):
+    """The only workflow of the branch that can be started by hand, or the wanted one."""
+    found = []
+    for item in json.loads(project.run("gh", "workflow", "list", "--repo", project.repo, "--json", "name,path")):
+        if not item["path"].startswith(".github/workflows/"):
+            continue  # made by GitHub itself, for example for Dependabot
+        try:
+            text = project.run("gh", "api", f'repos/{project.repo}/contents/{quote(item["path"])}?ref={quote(branch, safe="")}',
+                               "-H", "Accept: application/vnd.github.raw")
+        except Stop as stop:
+            if "HTTP 404" in str(stop):
+                continue  # this branch does not have the file
+            raise
+        if startable(text):
+            found.append(item)
+    names = ", ".join(f'{clean(item["name"])} ({Path(item["path"]).name})' for item in found)
+    if not found:
+        raise Stop(f"No workflow of {branch} can be started by hand: one needs `{BY_HAND}:` under `on:`, on this branch and on the default one")
+    if wanted:
+        found = [item for item in found if wanted.lower() in (item["name"].lower(), Path(item["path"]).name.lower())]
+        if not found:
+            raise Stop(f"{wanted} cannot be started by hand on {branch}; these can: {names}")
+    if len(found) > 1:
+        raise Stop(f"Several workflows can be started, name one with --workflow: {names}")
+    return found[0]
+
+
+def drop_early_keys():
+    """Forgets what was typed before the question appeared, so nobody confirms a command they have not seen."""
+    if not sys.stdin.isatty():
+        return
+    try:
+        import termios
+    except ImportError:  # Windows
+        return
+    with contextlib.suppress(termios.error):
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+
+
+def agreed(question, read=input):
+    """Asks until the answer is clear; Ctrl+C is a no."""
+    while True:
+        drop_early_keys()
+        try:
+            said = read(question).strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return False
+        if said in ("y", "yes", "n", "no"):
+            return said[0] == "y"
+        print("Type y or n." + ("" if said.isascii() else " The letters are English, so check the keyboard layout."))
+
+
+def start(project, branch, wanted=None, inputs=(), person=None, read=input, sleep=time.sleep):
+    """Starts a workflow for the pushed commit after a person has agreed; returns the id of the new run, or None after a no."""
+    commit = project.pushed_commit(branch)
+    workflow = workflow_to_start(project, branch, wanted)
+    before = project.runs(branch, commit)
+    command = ["gh", "workflow", "run", Path(workflow["path"]).name, "--ref", branch, "--repo", project.repo]
+    for item in inputs:
+        command += ["-f", item]
+    print(f"{project.repo}, branch {branch}, commit {commit[:7]}")
+    if project.local("branch", "--show-current") == branch and project.local("log", "-1", "--format=%H", commit) and project.local("status", "--porcelain"):
+        print("Note: the changes that are not committed yet will not be checked.")
+    for run in before:
+        if run["status"] != "completed" and run["workflowName"] == workflow["name"]:
+            print(f'Note: this commit is already being checked: {run["url"]}')
+    print(f"\n  {shlex.join(command)}\n")
+    if not (sys.stdin.isatty() if person is None else person):
+        raise Stop("--start asks a person before it starts anything, so it needs a terminal. Nothing was started.")
+    if not agreed("Start it? [y/n] ", read):
+        print("Nothing was started.")
+        return None
+    # A new gh prints the address of the run; with an older one the run is found in the list.
+    link = re.search(r"/actions/runs/(\d+)", project.run(*command))
+    known = {run["databaseId"] for run in before}
+    for _ in range(APPEAR_SECONDS // 3):
+        if link:
+            with contextlib.suppress(Stop):
+                return project.view(int(link[1]))["databaseId"]
+        else:
+            for run in project.runs(branch, commit):
+                if run["event"] == BY_HAND and run["workflowName"] == workflow["name"] and run["databaseId"] not in known:
+                    return run["databaseId"]
+        sleep(3)
+    raise Stop("GitHub took the command, but the run is not there yet: look a little later with --list")
+
+
 def reasons(project, job):
     """The messages GitHub attached to a job, for example that no machine was free."""
     try:
@@ -426,20 +607,36 @@ def report(project, number, now):
     return 1
 
 
+def outcome(project, runs, watched=False):
+    """Explains the runs that failed, or the finished ones when none did; returns the exit code."""
+    now = datetime.now(timezone.utc)
+    bad = [run for run in runs if failed(run)]
+    if watched and not bad:
+        if not sys.stdout.isatty():
+            print("\n" + "\n".join(f'{line(run, now)}\n  {run["url"]}' for run in runs))
+        return 0
+    code = 0
+    for run in bad or runs:
+        print()
+        code = max(code, report(project, run["databaseId"], now))
+    return code
+
+
 def self_test():
     """Checks the decisions on a made-up GitHub."""
     wrong = []
     now = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
 
-    def made(number, status, conclusion="", workflow="CI", minute=0, event="push", sha="a" * 40):
+    def made(number, status, conclusion="", workflow="CI", minute=0, event="push", sha="a" * 40, branch="main"):
         moment = f"2026-01-01T11:{minute:02}:00Z"
-        return {"databaseId": number, "status": status, "conclusion": conclusion, "workflowName": workflow, "event": event, "headSha": sha,
+        return {"databaseId": number, "status": status, "conclusion": conclusion, "workflowName": workflow, "event": event, "headSha": sha, "headBranch": branch,
                 "displayTitle": "Add promo\x1b[31m", "createdAt": moment, "startedAt": moment, "updatedAt": "2026-01-01T11:50:00Z", "url": f"https://ci/{number}"}
 
     class Fake(Project):
         """Answers instead of gh and git; `steps` are the answers to repeated questions about runs."""
 
-        def __init__(self, steps=(), jobs=(), artifacts=(), xml="", ahead="", log=""):
+        def __init__(self, steps=(), jobs=(), artifacts=(), xml="", ahead="", log="", files=None, started=""):
+            self.files, self.started = files or {}, started
             self.repo, self.steps, self.jobs, self.artifacts, self.xml, self.ahead, self.log = "o/r", list(steps), jobs, artifacts, xml, ahead, log
             self.commands = []
 
@@ -448,10 +645,20 @@ def self_test():
             text = " ".join(command)
             if text.startswith("gh run list"):
                 return json.dumps(self.steps.pop(0) if len(self.steps) > 1 else self.steps[0])
+            if text.startswith("gh workflow list"):
+                return json.dumps([{"name": name.upper(), "path": f".github/workflows/{name}.yml"} for name in self.files])
+            if "/contents/" in text:
+                return self.files[re.search(r"workflows/(\w+)\.yml", text)[1]]
+            if text.startswith("gh workflow run"):
+                return self.started
+            if text.startswith("git status"):
+                return " M file\n"
             if "/branches/" in text:
                 return json.dumps({"commit": {"sha": "a" * 40}})
             if text.startswith("git branch"):
                 return "main\n"
+            if text.startswith("git log -1"):
+                return "a" * 40
             if text.startswith("git log"):
                 return self.ahead
             if "/annotations" in text:
@@ -493,6 +700,58 @@ def self_test():
     expect("a Dependabot run is not a result of the code", code == 0 and "Dependabot" not in text)
     expect("no runs is not a success", said(overview, Fake([[]]), "main", now)[0] == 2)
     expect("a cancelled run is not a success", said(overview, Fake([[made(5, "completed", "cancelled")]]), "main", now)[0] == 1)
+
+    # What a person starts by hand is the same check again, so an old attempt must not speak for a newer run.
+    stale, manual = made(8, "completed", "cancelled", minute=1, event=BY_HAND, sha="c" * 40), made(9, "completed", "success", minute=5, event=BY_HAND)
+    code, text = said(overview, Fake([[green, stale]]), "main", now)
+    expect("an old manual run does not speak for a newer push", code == 0 and "ci/8" not in text)
+    expect("a later manual run replaces a failed push", [r["databaseId"] for r in newest([red, manual])] == [9])
+    expect("a push does not hide a failed pull request", len(newest([made(1, "completed", "failure", event="pull_request"), green])) == 2)
+    expect("a run that still goes on is not replaced", [r["databaseId"] for r in newest([live, manual])] == [9, 3])
+    expect("every run that goes on is shown", all(f"ci/{n}" in said(overview, Fake([[live, made(4, "queued", minute=1)]]), "main", now)[1] for n in (3, 4)))
+
+    rows = table([live, green, dict(red, headBranch="feature/long-name", displayTitle="Fix")], now)
+    expect("the list has one aligned row for every run", [row[0] for row in rows] == ["…", "✓", "✗"] and len({row.index("aaaaaaa") for row in rows}) == 1)
+    expect("the list has no colours from a title", "\x1b" not in "".join(rows))
+
+    def picked(*typed):
+        lines = iter(typed)
+        return said(pick, [live, green, red], read=lambda question: next(lines))
+
+    expect("a run is chosen by its row", picked("2")[0] is green)
+    expect("a wrong number is asked again", picked("7", "x", "3")[0] is red and picked("7", "")[1].count("There is no run") == 1)
+    expect("Enter only leaves", picked("")[0] is None)
+    code, text = said(choose, Fake([[live, green]]), None, 10, 60, False, now)
+    expect("without a terminal the list asks nothing", code == 0 and "add --run" in text and "all branches" in text)
+    expect("an empty list is not a success", said(choose, Fake([[]]), None, 10, 60, False, now)[0] == 2)
+
+    expect("a manual trigger is found in every way to write it", all(map(startable, (
+        "on:\n  push:\n  workflow_dispatch:\n", "on: [push, workflow_dispatch]\n", "'on':\n- push\n- workflow_dispatch\n", "name: CI\non: workflow_dispatch\n"))))
+    expect("other mentions are not a trigger", not any(map(startable, (
+        "on: push\njobs:\n  a:\n    if: github.event_name == 'workflow_dispatch'\n", "on:\n  push:\n  # workflow_dispatch:\n"))))
+
+    hand, off = "on:\n  workflow_dispatch:\n", "on: push\n"
+    fresh = made(12, "queued", minute=9, event=BY_HAND)
+
+    def starting(*typed, steps=([green],), files=None, started="", person=True, **options):
+        lines, fake = iter(typed), Fake(steps, files=files or {"ci": hand, "lint": off}, started=started, ahead=options.pop("ahead", ""))
+        result, text = said(start, fake, "main", person=person, read=lambda question: next(lines), sleep=lambda seconds: None, **options)
+        return result, text, [" ".join(c) for c in fake.commands if c[:3] == ("gh", "workflow", "run")]
+
+    result, text, done = starting("y", steps=([green], [green], [green, fresh]), inputs=["runner=macos-15"])
+    expect("a yes starts the workflow and finds its run", result == 12 and done == ["gh workflow run ci.yml --ref main --repo o/r -f runner=macos-15"])
+    expect("the command is shown before the question", done[0] in text and "not committed" in text)
+    expect("the address from gh names the run", starting("y", steps=([fresh],), started="https://github.com/o/r/actions/runs/12\n")[0] == 12)
+    expect("a no starts nothing", starting("n")[0] is None and starting("n")[2] == [])
+    expect("an unclear answer is asked again", starting("", "н", "n")[2] == [] and "keyboard layout" in starting("н", "n")[1])
+    expect("without a person nothing is started", "needs a terminal" in starting(person=False)[0] and starting(person=False)[2] == [])
+    expect("an unpushed commit is not started", "git push" in starting("y", ahead="b" * 40)[0] and starting("y", ahead="b" * 40)[2] == [])
+    expect("a run that already checks the commit is named", "already being checked: https://ci/3" in starting("n", steps=([live],))[1])
+    expect("a project without a manual trigger is explained", "workflow_dispatch" in starting("y", files={"lint": off})[0])
+    both = {"ci": hand, "nightly": hand}
+    expect("several workflows need a name", "--workflow" in starting("y", files=both)[0] and starting("y", files=both)[2] == [])
+    expect("a workflow is named by its file or its name", all("nightly.yml" in starting("n", files=both, wanted=name)[1] for name in ("nightly.yml", "Nightly")))
+    expect("a run that does not appear is not a success", "not there yet" in starting("y")[0])
 
     def waiting(steps, minutes=60, **extra):
         ticks = [0]
@@ -574,7 +833,7 @@ def self_test():
     for name in wrong:
         print(f"FAIL {name}")
     if not wrong:
-        print("runs self-test: the overview, waiting, reports and refusals work")
+        print("runs self-test: the overview, the list, starting, waiting, reports and refusals work")
     return 1 if wrong else 0
 
 
@@ -585,43 +844,52 @@ def main():
     what = parser.add_mutually_exclusive_group()
     what.add_argument("--watch", action="store_true", help="wait for the runs of the pushed commit, then show the report if they failed")
     what.add_argument("--report", action="store_true", help="explain the last finished run")
+    what.add_argument("--list", action="store_true", help="show the last runs of all branches, or of --branch, and choose one of them")
+    what.add_argument("--start", action="store_true", help="start CI for the pushed commit after one confirmation, then wait for it")
     parser.add_argument("--run", type=int, metavar="ID", help="explain a certain run, or wait for it with --watch")
-    parser.add_argument("--compact", action="store_true", help="with --watch: only the running and failed steps")
-    parser.add_argument("--minutes", type=int, default=60, help="how long --watch waits (default 60)")
+    parser.add_argument("--compact", action="store_true", help="while waiting: only the running and failed steps")
+    parser.add_argument("--minutes", type=int, default=120, help="how long to wait for a run (default 120)")
+    parser.add_argument("--limit", type=int, default=10, metavar="N", help="with --list: how many runs to show (default 10)")
+    parser.add_argument("--workflow", metavar="NAME", help="with --start: the name or the file of the workflow, when several can be started")
+    parser.add_argument("--input", action="append", default=[], metavar="KEY=VALUE", help="with --start: an input of the workflow; can be repeated")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
 
     project = Project(args.repo or handbook_config.project().get("repo"))
-    if args.compact and not args.watch:
-        parser.error("--compact works with --watch")
+    if args.compact and not (args.watch or args.start or args.list):
+        parser.error("--compact works with --watch, --start and --list")
+    if args.run and (args.list or args.start):
+        parser.error("--run works with --watch and --report")
+    if (args.workflow or args.input) and not args.start:
+        parser.error("--workflow and --input work with --start")
+    if any(not re.match(r"[^=\s]+=", item) for item in args.input):
+        parser.error("--input is written as KEY=VALUE")
+    if not 1 <= args.limit <= 100:
+        parser.error("--limit is from 1 to 100")
     if args.run and not args.watch:
         return report(project, args.run, datetime.now(timezone.utc))
+    if args.list:
+        return choose(project, args.branch, args.limit, args.minutes, args.compact, datetime.now(timezone.utc))
     # With another repository the local branch means nothing, so the branch has to be named.
     branch = args.branch or ("" if args.repo else project.local("branch", "--show-current"))
     if not branch and not args.run:
         parser.error("name the branch with --branch")
+    if args.start:
+        number = start(project, branch, args.workflow, args.input)
+        if number is None:
+            return 2
+        print()
+        return outcome(project, watch(project, branch, args.minutes, number, args.compact), True)
     if args.watch:
-        runs = watch(project, branch, args.minutes, args.run, args.compact)
-    elif args.report:
+        return outcome(project, watch(project, branch, args.minutes, args.run, args.compact), True)
+    if args.report:
         runs = newest([run for run in project.runs(branch) if run["status"] == "completed"])
         if not runs:
             raise Stop(f"No finished runs on {branch} yet")
-    else:
-        return overview(project, branch, datetime.now(timezone.utc))
-
-    now = datetime.now(timezone.utc)
-    bad = [run for run in runs if failed(run)]
-    if args.watch and not bad:
-        if not sys.stdout.isatty():
-            print("\n" + "\n".join(f'{line(run, now)}\n  {run["url"]}' for run in runs))
-        return 0
-    code = 0
-    for run in bad or runs:
-        print()
-        code = max(code, report(project, run["databaseId"], now))
-    return code
+        return outcome(project, runs)
+    return overview(project, branch, datetime.now(timezone.utc))
 
 
 if __name__ == "__main__":

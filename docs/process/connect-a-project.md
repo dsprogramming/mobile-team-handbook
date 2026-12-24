@@ -54,7 +54,7 @@ Take only what the project needs; another module can be added at any time.
 | Module | What it gives | Which projects |
 |---|---|---|
 | `git` | [The chain of pull requests](stacked-prs.md), its tip and the plan of its merge | Any project on GitHub |
-| `ci` | [The CI runs](ci-runs.md#the-short-way-runspy) of a branch, waiting for them and the reason of a failure | Any project with GitHub Actions; the names of failed tests need reports in JUnit XML |
+| `ci` | [The CI runs](ci-runs.md#the-short-way-hb-ci) of a branch, waiting for them and the reason of a failure | Any project with GitHub Actions; the names of failed tests need reports in JUnit XML |
 | `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
 | `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
 | `android` | [The fast gate, tests on a device, Maestro](../../tools/android/README.md) | Projects with Gradle and an Android app |
@@ -183,6 +183,8 @@ A team member runs these from the project's folder and does not need a clone of 
 | What CI is doing and how the last run ended | `python3 scripts/handbook/ci/runs.py` |
 | Wait for CI after a push | `python3 scripts/handbook/ci/runs.py --watch` |
 | Why CI failed and which tests | `python3 scripts/handbook/ci/runs.py --report` |
+| The last CI runs, to choose one | `python3 scripts/handbook/ci/runs.py --list` |
+| Start CI by hand after one confirmation | `python3 scripts/handbook/ci/runs.py --start` |
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Move a task or a PR to another status | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |
@@ -200,7 +202,7 @@ It needs no setup, so it works for everybody in the project:
 | `scripts/handbook/hb chain` | `git/chain.py` |
 | `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
 | `scripts/handbook/hb merge` | `git/chain.py --merge` |
-| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch` |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; `--report`, `--list` and `--start` work the same way |
 | `scripts/handbook/hb board` | `board/board_report.py` |
 | `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
 | `scripts/handbook/hb verify` | `ios/verify.sh` or `android/verify.sh` |
