@@ -58,8 +58,9 @@ python3 tools/git/chain.py --repo example-org/shop
 | `board` | [Борду GitHub](../../tools/board/README.uk.md), задачі й баги з файлу | Будь-який проєкт із GitHub Projects |
 | `ios` | [Збирання, тести, правила й межі шарів](../../tools/ios/README.uk.md) | Проєкти з Xcode |
 | `android` | [Швидка перевірка, тести на пристрої, Maestro](../../tools/android/README.uk.md) | Проєкти з Gradle та Android-застосунком |
+| `vendor` | [Копія файлів із випущеного тегу іншого репозиторію](shared-files.uk.md#5-налаштування), наприклад API-контракту, і перевірка, що її ніхто не змінив | Проєкти, які ділять файли з іншими репозиторіями |
 
-Модулі поділено за роботою, а не за платформою: `git`, `ci` і `board` працюють однаково для iOS, Android, вебу й бекенду.
+Модулі поділено за роботою, а не за платформою: `git`, `ci`, `board` і `vendor` працюють однаково для iOS, Android, вебу й бекенду.
 Проєкт, для платформи якого немає модуля, підключається так само й лишає власні скрипти збирання.
 Якщо проєкт уже має власні скрипти збирання, порівняйте їх із модулем `ios` або `android`, перш ніж його додавати: два скрипти для однієї роботи заплутують людей.
 Старі назви можуть лишитися й викликати модуль, як показують [скрипти для Android](../../tools/android/README.uk.md#якщо-в-проєкті-вже-є-такі-скрипти).
@@ -164,6 +165,7 @@ board_owner = "example-org"
 | `trunk` | Гілка, від якої починають роботу і в яку її зливають | Коли це не `main` |
 | `board` | Номер з адреси борди | Для `board` |
 | `board_owner` | Кому належить борда | Коли це не власник репозиторію |
+| `[vendor-…]` | Звідки й куди копіювати спільні файли | Для `vendor`, див. [спільні файли](shared-files.uk.md#5-налаштування) |
 
 Параметр у команді завжди важливіший за файл.
 З `--repo` іншого репозиторію налаштування проєкту не використовуються зовсім, тож на борду одного проєкту не потраплять задачі іншого.
@@ -185,11 +187,14 @@ board_owner = "example-org"
 | Чому CI впав і які саме тести | `python3 scripts/handbook/ci/runs.py --report` |
 | Останні запуски CI, щоб вибрати один | `python3 scripts/handbook/ci/runs.py --list` |
 | Запустити CI вручну після одного підтвердження | `python3 scripts/handbook/ci/runs.py --start` |
+| Дочекатися найновішого запуску будь-якої гілки чи тегу | `python3 scripts/handbook/ci/runs.py --watch --last` |
 | Перевірити файл із багами, перш ніж їх завести | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Перевести задачу або PR в інший статус | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | Стан борди | `python3 scripts/handbook/board/board_report.py` |
 | Перевірити iOS-проєкт перед PR | `scripts/handbook/ios/verify.sh` |
 | Перевірити Android-проєкт перед PR | `scripts/handbook/android/verify.sh` |
+| Взяти спільні файли з тегу, указаного в `handbook.toml` | `python3 scripts/handbook/vendor/vendor.py --update` |
+| Порівняти копію спільних файлів із джерелом | `python3 scripts/handbook/vendor/vendor.py --check` |
 | Чи є новіша версія | `python3 scripts/handbook/handbook.py status` |
 
 ### Короткий спосіб: hb
@@ -202,10 +207,11 @@ board_owner = "example-org"
 | `scripts/handbook/hb chain` | `git/chain.py` |
 | `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
 | `scripts/handbook/hb merge` | `git/chain.py --merge` |
-| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; так само працюють `--report`, `--list` і `--start` |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; так само працюють `--last`, `--report`, `--list` і `--start` |
 | `scripts/handbook/hb board` | `board/board_report.py` |
 | `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
 | `scripts/handbook/hb verify` | `ios/verify.sh` або `android/verify.sh` |
+| `scripts/handbook/hb vendor` | `vendor/vendor.py`; так само працюють `--update` і `--check` |
 | `scripts/handbook/hb update` | `handbook.py update`; так само працюють `status` і `doctor` |
 
 Опції після назви йдуть у скрипт, наприклад `hb merge --up-to 14`.
@@ -327,6 +333,7 @@ gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
 
 Видаліть папку, вказану у `folder`, і `handbook.toml` та приберіть рядки з `AGENTS.md`.
 Якщо був підключений модуль `ios`, видаліть також `ios-tools.config`, `check-diff.rules` і `layers.rules`; після модуля `android` видаліть `android-tools.config`.
+Після модуля `vendor` видаліть `vendor.lock.json`; скопійовані файли лишаються і стають звичайними файлами проєкту.
 Поза цими файлами скрипти нічого не змінюють, тож більше нічого не лишиться.
 
 ## 9. Якщо щось пішло не так
@@ -340,7 +347,7 @@ gh release create "v$(cat tools/VERSION)" tools/handbook.py --generate-notes
 | `The project has no origin remote yet` | Створіть репозиторій на GitHub і підключіть його або передайте `--repo <owner>/<name>` |
 | `origin is on …, and the modules git and board work only with GitHub` | Проєкт на GitLab або іншому сервісі: беріть `ci`, `ios` чи `android` або вкажіть репозиторій GitHub через `--repo` |
 | `handbook.toml already exists` | Проєкт уже підключено: використовуйте `update` |
-| `handbook.toml: line …` | Помилка в налаштуваннях: текст пишуть у подвійних лапках, список — одним рядком |
+| `handbook.toml: line …` | Помилка в налаштуваннях: текст пишуть у подвійних лапках, елементи списку розділяють комами |
 | `… is damaged: restore it from Git` | Lock-файл редагували або злили з конфліктом: `git checkout main -- scripts/handbook/handbook.lock.json`, потім `update` |
 | `there is nobody to ask, so repeat with --yes` | Команда працює без людини, наприклад від агента: перегляньте `--dry-run`, потім додайте `--yes` |
 | `No module named 'handbook_config'` | Вручну скопійовано лише один скрипт: підключіть проєкт через `init` |

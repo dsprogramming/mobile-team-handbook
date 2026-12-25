@@ -72,6 +72,7 @@ step "tools/git chain self-test" python3 -I tools/git/chain.py --self-test
 step "tools/handbook self-test" python3 -I tools/handbook.py --self-test
 step "tools/ci runs self-test" python3 -I tools/ci/runs.py --self-test
 step "tools/ci junit self-test" python3 -I tools/ci/junit_failures.py --self-test
+step "tools/vendor self-test" python3 -I tools/vendor/vendor.py --self-test
 step "tools/board set_status self-test" python3 -I tools/board/set_status.py --self-test
 step "Board scripts start" bash -c 'for f in tools/board/*.py; do python3 -I "$f" --help >/dev/null || { echo "$f --help failed"; exit 1; }; done'
 

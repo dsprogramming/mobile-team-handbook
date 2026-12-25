@@ -19,10 +19,15 @@ usage() {
     if [[ -f "$HERE/ci/runs.py" ]]; then
         echo "  ci        what CI is doing; --watch waits for it, --report explains a failure"
         echo "            --list shows the last runs to choose from, --start starts CI after one yes"
+        echo "            --last takes the newest run of any branch or tag: hb ci --watch --last"
     fi
     if [[ -f "$HERE/board/set_status.py" ]]; then
         echo "  board     the state of the board"
         echo "  move      move cards: hb move \"In Review\" 14 15"
+    fi
+    if [[ -f "$HERE/vendor/vendor.py" ]]; then
+        echo "  vendor    files copied from another repository; --update takes the tag from handbook.toml,"
+        echo "            --check compares the copy with the tag"
     fi
     if [[ -f "$HERE/ios/verify.sh" || -f "$HERE/android/verify.sh" ]]; then
         echo "  verify    check the project before a pull request"
@@ -58,6 +63,7 @@ case "$command" in
     ci) start ci/runs.py "$@" ;;
     board) start board/board_report.py "$@" ;;
     move) start board/set_status.py "$@" ;;
+    vendor) start vendor/vendor.py "$@" ;;
     verify)
         if [[ -f "$HERE/ios/verify.sh" && -f "$HERE/android/verify.sh" ]]; then
             echo "This project has both ios and android: run $HERE/ios/verify.sh or $HERE/android/verify.sh." >&2

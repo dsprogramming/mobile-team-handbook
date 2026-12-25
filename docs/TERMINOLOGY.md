@@ -74,10 +74,12 @@ The CI check `ci/check_translations.py` keeps the pairs in step.
 | skill (Claude Code) | навичка |
 | source of truth | джерело правди |
 | subagent | субагент |
+| submodule (Git) | сабмодуль |
 | tip of the chain | верхівка ланцюжка |
 | tracking plan | план подій |
 | traceability | трасування |
 | use case | Use Case |
 | user story | User Story |
+| vendoring, checked copy | vendoring, копія з перевіркою |
 | warning (compiler) | попередження |
 | work item, issue | задача, issue |

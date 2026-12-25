@@ -15,7 +15,8 @@ Usage:
   ./runs.py --list           # the last runs of all branches; type the number of one to see its report or to watch it
   ./runs.py --start          # start CI for the pushed commit of the branch after one "y", then wait for it
   ./runs.py --start --input runner=macos-15   # the same with an input of the workflow
-  ./runs.py --branch main    # another branch, with any of the commands above
+  ./runs.py --branch main    # another branch or a tag, with any of the commands above
+  ./runs.py --watch --last   # the newest run of any branch or tag, for example after pushing a tag; also with --report
   ./runs.py --run 123456789  # the report of a certain run; with --watch, wait for it first
   ./runs.py --self-test      # check the logic without GitHub
 
@@ -139,24 +140,43 @@ class Project:
             return ""
 
     def runs(self, branch=None, commit=None, limit=30):
-        """The last runs of a branch, or of the whole repository without one."""
+        """The last runs of a branch or a tag, or of the whole repository without one."""
         command = ["gh", "run", "list", "--repo", self.repo, "--limit", str(limit), "--json", FIELDS]
         return json.loads(self.run(*command, *(["--branch", branch] if branch else []), *(["--commit", commit] if commit else [])))
 
     def view(self, number):
         return json.loads(self.run("gh", "run", "view", str(number), "--repo", self.repo, "--json", f"{FIELDS},jobs"))
 
+    def last(self, branch=None):
+        """The id of the newest run that checks the code, whatever branch or tag it belongs to."""
+        runs = of_code(self.runs(branch))
+        if not runs:
+            raise Stop(f"{self.repo}: there are no runs yet")
+        return max(runs, key=lambda run: run["createdAt"])["databaseId"]
+
     def pushed_commit(self, branch):
-        """The commit GitHub has for the branch; stops when the local branch has something it does not."""
+        """The commit GitHub has for the branch or the tag; stops when the local branch has something it does not."""
         try:
             remote = json.loads(self.run("gh", "api", f"repos/{self.repo}/branches/{branch}"))["commit"]["sha"]
         except Stop as stop:
             if "HTTP 404" not in str(stop):
                 raise
-            raise Stop(f"{self.repo} has no branch {branch} on GitHub: push it first, git push -u origin {branch}") from None
+            return self.tagged_commit(branch)
         if self.local("branch", "--show-current") == branch and self.local("log", "--format=%H", f"{remote}..HEAD"):
             raise Stop("The last commit is not pushed yet, so CI does not know about it: git push")
         return remote
+
+    def tagged_commit(self, tag):
+        """The commit of a tag; an annotated tag is an object of its own, which names the commit behind it."""
+        try:
+            found = json.loads(self.run("gh", "api", f"repos/{self.repo}/git/ref/tags/{tag}"))["object"]
+            while found["type"] == "tag":
+                found = json.loads(self.run("gh", "api", f'repos/{self.repo}/git/tags/{found["sha"]}'))["object"]
+            return found["sha"]
+        except Stop as stop:
+            if "HTTP 404" not in str(stop):
+                raise
+            raise Stop(f"{self.repo} has no branch or tag {tag} on GitHub: push it first, git push -u origin {tag}") from None
 
 
 def overview(project, branch, now):
@@ -635,8 +655,8 @@ def self_test():
     class Fake(Project):
         """Answers instead of gh and git; `steps` are the answers to repeated questions about runs."""
 
-        def __init__(self, steps=(), jobs=(), artifacts=(), xml="", ahead="", log="", files=None, started=""):
-            self.files, self.started = files or {}, started
+        def __init__(self, steps=(), jobs=(), artifacts=(), xml="", ahead="", log="", files=None, started="", tag=False):
+            self.files, self.started, self.tag = files or {}, started, tag
             self.repo, self.steps, self.jobs, self.artifacts, self.xml, self.ahead, self.log = "o/r", list(steps), jobs, artifacts, xml, ahead, log
             self.commands = []
 
@@ -653,6 +673,14 @@ def self_test():
                 return self.started
             if text.startswith("git status"):
                 return " M file\n"
+            if "/branches/" in text and self.tag is not False:
+                raise Stop("gh: Branch not found (HTTP 404)")
+            if "/git/ref/tags/" in text:
+                if not self.tag:
+                    raise Stop("gh: Not Found (HTTP 404)")
+                return json.dumps({"object": {"type": "tag", "sha": "e" * 40}})
+            if "/git/tags/" in text:
+                return json.dumps({"object": {"type": "commit", "sha": self.tag}})
             if "/branches/" in text:
                 return json.dumps({"commit": {"sha": "a" * 40}})
             if text.startswith("git branch"):
@@ -805,6 +833,15 @@ def self_test():
     with contextlib.redirect_stdout(terminal), contextlib.suppress(Stop):
         watch(Fake([[live]]), "main", 1, sleep=tick, clock=lambda: ticks[0])
     expect("the ordinary screen comes back after a stop", terminal.getvalue().endswith("\x1b[?1049l"))
+    tagged = dict(live, headBranch="v1", status="completed", conclusion="success")
+    fake = Fake([[live], [tagged]], tag="d" * 40)
+    result, _ = said(watch, fake, "v1", 60, sleep=lambda seconds: None, clock=lambda: 0)
+    expect("a tag is watched like a branch", [r["databaseId"] for r in result] == [3] and all("d" * 40 in c for c in fake.commands if c[:3] == ("gh", "run", "list")))
+    expect("a name that is neither a branch nor a tag is explained", "no branch or tag v1" in said(watch, Fake([[]], tag=""), "v1", 60)[0])
+    robot = made(20, "completed", "success", "Dependabot Updates", 9, "dynamic")
+    fake = Fake([[robot, green, dict(live, headBranch="v1")]])
+    expect("the last run is the newest one of the code, on any branch", fake.last() == 3 and "--branch" not in fake.commands[-1])
+    expect("no last run is explained", "no runs yet" in said(Fake([[robot]]).last)[0])
     late = made(6, "completed", "failure", "Lint", 4)
     result, _ = waiting([[green], [green, late]])
     expect("a workflow that appears later is waited for", {r["databaseId"] for r in result} == {2, 6})
@@ -839,7 +876,7 @@ def self_test():
 
 def main():
     parser = argparse.ArgumentParser(description="Show the CI runs of a branch, wait for them and explain a failure.")
-    parser.add_argument("--branch", help="the current branch by default")
+    parser.add_argument("--branch", metavar="NAME", help="a branch or a tag; the current branch by default")
     parser.add_argument("--repo", help="owner/name; from handbook.toml or the current repository by default")
     what = parser.add_mutually_exclusive_group()
     what.add_argument("--watch", action="store_true", help="wait for the runs of the pushed commit, then show the report if they failed")
@@ -847,6 +884,7 @@ def main():
     what.add_argument("--list", action="store_true", help="show the last runs of all branches, or of --branch, and choose one of them")
     what.add_argument("--start", action="store_true", help="start CI for the pushed commit after one confirmation, then wait for it")
     parser.add_argument("--run", type=int, metavar="ID", help="explain a certain run, or wait for it with --watch")
+    parser.add_argument("--last", action="store_true", help="the newest run of any branch or tag, or of --branch: explain it, or wait for it with --watch")
     parser.add_argument("--compact", action="store_true", help="while waiting: only the running and failed steps")
     parser.add_argument("--minutes", type=int, default=120, help="how long to wait for a run (default 120)")
     parser.add_argument("--limit", type=int, default=10, metavar="N", help="with --list: how many runs to show (default 10)")
@@ -860,14 +898,18 @@ def main():
     project = Project(args.repo or handbook_config.project().get("repo"))
     if args.compact and not (args.watch or args.start or args.list):
         parser.error("--compact works with --watch, --start and --list")
-    if args.run and (args.list or args.start):
-        parser.error("--run works with --watch and --report")
+    if (args.run or args.last) and (args.list or args.start):
+        parser.error("--run and --last work with --watch and --report")
+    if args.run and args.last:
+        parser.error("choose either --run or --last")
     if (args.workflow or args.input) and not args.start:
         parser.error("--workflow and --input work with --start")
     if any(not re.match(r"[^=\s]+=", item) for item in args.input):
         parser.error("--input is written as KEY=VALUE")
     if not 1 <= args.limit <= 100:
         parser.error("--limit is from 1 to 100")
+    if args.last:
+        args.run = project.last(args.branch)
     if args.run and not args.watch:
         return report(project, args.run, datetime.now(timezone.utc))
     if args.list:
@@ -875,7 +917,7 @@ def main():
     # With another repository the local branch means nothing, so the branch has to be named.
     branch = args.branch or ("" if args.repo else project.local("branch", "--show-current"))
     if not branch and not args.run:
-        parser.error("name the branch with --branch")
+        parser.error("name the branch or the tag with --branch, or take the newest run with --last")
     if args.start:
         number = start(project, branch, args.workflow, args.input)
         if number is None:

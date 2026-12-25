@@ -3,7 +3,7 @@
 The scripts look for it in the root of the Git repository they are run from, so nobody repeats the repository or the board on every command.
 A command line option always wins over the file, and without the file the scripts work as before.
 
-The file is a small part of TOML: [sections], strings in double quotes, whole numbers, and lists of strings on one line.
+The file is a small part of TOML: [sections], strings in double quotes, whole numbers, and lists of strings on one line or several.
 It is parsed here because Python's own tomllib needs 3.11, while the python3 that comes with macOS is 3.9.
 """
 
@@ -18,15 +18,30 @@ SECTION = re.compile(r"^\[([A-Za-z0-9_-]+)\]$")
 PAIR = re.compile(r"^([A-Za-z0-9_-]+)\s*=\s*(.+)$")
 STRING = r'"[^"\\]*"'
 VALUE = re.compile(rf"^({STRING}|\d+|\[\s*(?:{STRING}\s*(?:,\s*{STRING}\s*)*)?\])\s*(?:#.*)?$")
+OPEN_LIST = re.compile(rf"^[A-Za-z0-9_-]+\s*=\s*\[\s*(?:{STRING}\s*,\s*)*(?:{STRING}\s*)?(?:#.*)?$")
+COMMENT = re.compile(rf"^((?:[^\"#]|{STRING})*)#.*$")
+
+
+def whole_list(line, rows):
+    """Joins a list that goes on over several lines into one line, without its comments and the comma after the last item."""
+    line = COMMENT.sub(r"\1", line)
+    for _, raw in rows:
+        line += " " + COMMENT.sub(r"\1", raw.strip())
+        if raw.strip().startswith("]") or COMMENT.sub(r"\1", raw).rstrip().endswith("]"):
+            break
+    return re.sub(r",\s*\]\s*$", "]", line)
 
 
 def parse(text):
     """Returns {section: {key: value}}; raises ValueError with the line number for anything unexpected."""
     result, section = {}, None
-    for number, raw in enumerate(text.splitlines(), 1):
+    rows = iter(enumerate(text.splitlines(), 1))
+    for number, raw in rows:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
+        if OPEN_LIST.match(line):
+            line = whole_list(line, rows)
         header = SECTION.match(re.sub(r"\s+#.*$", "", line))
         if header:
             section = result.setdefault(header.group(1), {})

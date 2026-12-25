@@ -12,7 +12,7 @@
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web-1575F9)](#-що-охоплює)
 [![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-що-охоплює)
 [![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-що-охоплює)
-[![Documents](https://img.shields.io/badge/documents-21-informational)](#-документи)
+[![Documents](https://img.shields.io/badge/documents-22-informational)](#-документи)
 [![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](docs/testing/README.uk.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](docs/testing/README.uk.md)
 [![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](docs/testing/README.uk.md)
@@ -107,6 +107,7 @@
 | 🗂️ Процес | [Ланцюжки PR: як вести залежні зміни, поки попередні ще на рев'ю](docs/process/stacked-prs.uk.md) | Розробники, тімліди |
 | 🗂️ Процес | [Запуски CI: від червоної перевірки до її причини, з логами, звітами тестів і перезапуском](docs/process/ci-runs.uk.md) | Розробники, QA, тімліди |
 | 🗂️ Процес | [Підключення проєкту: скрипти довідника у вашому репозиторії, з одним файлом налаштувань і оновленнями](docs/process/connect-a-project.uk.md) | Хто налаштовує репозиторій, тімліди |
+| 🗂️ Процес | [Спільні файли: один контракт у кількох репозиторіях, порівняння копії, Git submodule, пакета, реєстру й монорепозиторію](docs/process/shared-files.uk.md) | Розробники, архітектори, тімліди |
 | 🗂️ Процес | [Приклад: підключення RouteReady і злиття одинадцяти pull requests, зі справжнім виведенням](docs/process/example-routeready.uk.md) і [те саме як сторінка з покроковим переглядом](https://dsprogramming.github.io/mobile-team-handbook/uk/) | Хто налаштовує репозиторій, тімліди |
 | 🗂️ Процес | [Безпека репозиторію й процес рев'ю: rulesets, pull requests, підписані коміти, закріплені actions і модель загроз](docs/process/repository-security.uk.md) | Тімліди, розробники, хто налаштовує репозиторій |
 | 🗂️ Процес | [Перехід команди з Trello на GitHub Projects](docs/process/trello-to-github.uk.md) | Команди на Trello, тімліди |
@@ -167,6 +168,7 @@ mobile-team-handbook/
 │   │   ├── onboarding.md       ← перший день: інструменти, доступ до GitHub, репозиторії, AI-асистент
 │   │   ├── qa-bug-reports.md   ← посібник QA: баг-репорт і заведення багів з файлу
 │   │   ├── repository-security.md  ← rulesets, PR з позначкою AI, підписані коміти, закріплені actions, моделі загроз
+│   │   ├── shared-files.md     ← один контракт у кількох репозиторіях: варіанти, рекомендація, скрипт
 │   │   ├── stacked-prs.md      ← ланцюжки PR: гілка з верхівки, Related замість Closes, злиття знизу
 │   │   └── images/             ← картинки для гайдів
 │   ├── analysis/
@@ -208,7 +210,7 @@ mobile-team-handbook/
 ├── tools/
 │   ├── handbook.py        ← підключає проєкт до скриптів і оновлює їх
 │   ├── handbook_config.py ← читає handbook.toml проєкту
-│   ├── hb                 ← короткі назви скриптів: hb chain, hb merge, hb ci
+│   ├── hb                 ← короткі назви скриптів: hb chain, hb merge, hb ci, hb vendor
 │   ├── VERSION
 │   ├── android/           ← швидка перевірка, тести на пристрої, Maestro, debug-код у release
 │   │   ├── README.md
@@ -231,13 +233,15 @@ mobile-team-handbook/
 │   │   └── junit_failures.py  ← тести, що впали, із завантажених JUnit-звітів
 │   ├── git/
 │   │   └── chain.py       ← ланцюжок відкритих PR, верхівка, злиття
-│   └── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
-│       ├── README.md
-│       ├── config.example.sh  common.sh  simulator.sh
-│       ├── build.sh  classify-warnings.sh  test.sh
-│       ├── check-diff.sh  check-diff.rules
-│       ├── check-layers.sh  layers.rules
-│       └── verify.sh
+│   ├── ios/               ← збирання, тести, правила на доданих рядках, межі шарів, verify
+│   │   ├── README.md
+│   │   ├── config.example.sh  common.sh  simulator.sh
+│   │   ├── build.sh  classify-warnings.sh  test.sh
+│   │   ├── check-diff.sh  check-diff.rules
+│   │   ├── check-layers.sh  layers.rules
+│   │   └── verify.sh
+│   └── vendor/
+│       └── vendor.py      ← копія файлів із тегу іншого репозиторію та її перевірка
 ├── ci/                    ← перевірки самого довідника: посилання, самотести скриптів, рецепти
 │   ├── README.md
 │   ├── run-all.sh

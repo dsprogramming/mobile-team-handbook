@@ -58,8 +58,9 @@ Take only what the project needs; another module can be added at any time.
 | `board` | [The GitHub board](../../tools/board/README.md), tasks and bugs from a file | Any project with GitHub Projects |
 | `ios` | [Build, tests, rules and layer boundaries](../../tools/ios/README.md) | Projects with Xcode |
 | `android` | [The fast gate, tests on a device, Maestro](../../tools/android/README.md) | Projects with Gradle and an Android app |
+| `vendor` | [A copy of files from a released tag of another repository](shared-files.md#5-setting-it-up), for example an API contract, and a check that nobody changed it | Projects that share files with other repositories |
 
-Modules are divided by job, not by platform: `git`, `ci` and `board` work the same for iOS, Android, web and backend.
+Modules are divided by job, not by platform: `git`, `ci`, `board` and `vendor` work the same for iOS, Android, web and backend.
 A project without a module for its platform is connected the same way and keeps its own build scripts.
 If the project already has its own build scripts, compare them with the `ios` or `android` module before adding it: two scripts for one job confuse people.
 The old names can stay and call the module, as [the Android scripts](../../tools/android/README.md#if-the-project-already-has-such-scripts) show.
@@ -164,6 +165,7 @@ board_owner = "example-org"
 | `trunk` | The branch the work starts from and is merged into | When it is not `main` |
 | `board` | The number from the board's address | For `board` |
 | `board_owner` | Who owns the board | When it is not the owner of the repository |
+| `[vendor-…]` | Where shared files are copied from and to | For `vendor`, see [shared files](shared-files.md#5-setting-it-up) |
 
 An option in the command always wins over the file.
 With `--repo` of another repository the project's settings are not used at all, so the board of one project never gets the tasks of another.
@@ -185,11 +187,14 @@ A team member runs these from the project's folder and does not need a clone of 
 | Why CI failed and which tests | `python3 scripts/handbook/ci/runs.py --report` |
 | The last CI runs, to choose one | `python3 scripts/handbook/ci/runs.py --list` |
 | Start CI by hand after one confirmation | `python3 scripts/handbook/ci/runs.py --start` |
+| Wait for the newest run of any branch or tag | `python3 scripts/handbook/ci/runs.py --watch --last` |
 | Check a file with bugs before filing them | `python3 scripts/handbook/board/create_issues.py --file bugs.md --dry-run` |
 | Move a task or a PR to another status | `python3 scripts/handbook/board/set_status.py "In Review" 64` |
 | The state of the board | `python3 scripts/handbook/board/board_report.py` |
 | Check an iOS project before a PR | `scripts/handbook/ios/verify.sh` |
 | Check an Android project before a PR | `scripts/handbook/android/verify.sh` |
+| Take the shared files of the tag named in `handbook.toml` | `python3 scripts/handbook/vendor/vendor.py --update` |
+| Compare the copy of the shared files with the source | `python3 scripts/handbook/vendor/vendor.py --check` |
 | Is there a newer version | `python3 scripts/handbook/handbook.py status` |
 
 ### The short way: hb
@@ -202,10 +207,11 @@ It needs no setup, so it works for everybody in the project:
 | `scripts/handbook/hb chain` | `git/chain.py` |
 | `scripts/handbook/hb plan` | `git/chain.py --merge-plan` |
 | `scripts/handbook/hb merge` | `git/chain.py --merge` |
-| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; `--report`, `--list` and `--start` work the same way |
+| `scripts/handbook/hb ci --watch` | `ci/runs.py --watch`; `--last`, `--report`, `--list` and `--start` work the same way |
 | `scripts/handbook/hb board` | `board/board_report.py` |
 | `scripts/handbook/hb move "In Review" 64` | `board/set_status.py "In Review" 64` |
 | `scripts/handbook/hb verify` | `ios/verify.sh` or `android/verify.sh` |
+| `scripts/handbook/hb vendor` | `vendor/vendor.py`; `--update` and `--check` work the same way |
 | `scripts/handbook/hb update` | `handbook.py update`; `status` and `doctor` work the same way |
 
 Options after the name go to the script, for example `hb merge --up-to 14`.
@@ -327,6 +333,7 @@ Moving to a package later is not a problem: `handbook.toml` stays the same, only
 
 Delete the folder from `folder` and `handbook.toml`, and remove the lines from `AGENTS.md`.
 If the `ios` module was connected, also delete `ios-tools.config`, `check-diff.rules` and `layers.rules`; after the `android` module delete `android-tools.config`.
+After the `vendor` module delete `vendor.lock.json`; the copied files stay and become ordinary files of the project.
 The scripts change nothing outside these files, so nothing else is left.
 
 ## 9. If something goes wrong
@@ -340,7 +347,7 @@ The scripts change nothing outside these files, so nothing else is left.
 | `The project has no origin remote yet` | Create the repository on GitHub and connect it, or pass `--repo <owner>/<name>` |
 | `origin is on …, and the modules git and board work only with GitHub` | The project is on GitLab or another service: take `ci`, `ios` or `android`, or give the GitHub repository with `--repo` |
 | `handbook.toml already exists` | The project is already connected: use `update` |
-| `handbook.toml: line …` | A typo in the settings: text goes in double quotes, a list on one line |
+| `handbook.toml: line …` | A typo in the settings: text goes in double quotes, items of a list are separated by commas |
 | `… is damaged: restore it from Git` | The lock file was edited or merged with a conflict: `git checkout main -- scripts/handbook/handbook.lock.json`, then `update` |
 | `there is nobody to ask, so repeat with --yes` | The command runs without a person, for example from an agent: look at `--dry-run`, then add `--yes` |
 | `No module named 'handbook_config'` | Only one script was copied by hand: connect the project with `init` |

@@ -12,6 +12,7 @@ Modules, each of them a folder:
   board    the GitHub board, tasks and bugs from a file
   ios      build, tests and guards for a project with Xcode
   android  build, tests on a device and guards for a project with Gradle
+  vendor   a copy of files from a released tag of another repository, with a check
 
 The project gets:
   handbook.toml             its settings, edited by people and never changed by `update`
@@ -67,6 +68,7 @@ MODULES = {
     "board": "the GitHub board, tasks and bugs from a file",
     "ios": "build, tests and guards for a project with Xcode",
     "android": "build, tests on a device and guards for a project with Gradle",
+    "vendor": "a copy of files from a released tag of another repository, with a check",
 }
 NEEDS_GITHUB = {"git", "board"}
 FOLDER = "scripts/handbook"
@@ -83,8 +85,9 @@ COMMANDS = {
               "python3 {folder}/board/set_status.py \"In Review\" <issue or PR>"],
     "ios": ["{folder}/ios/verify.sh"],
     "android": ["{folder}/android/verify.sh", "{folder}/android/device-tests.sh", "{folder}/android/maestro.sh"],
+    "vendor": ["python3 {folder}/vendor/vendor.py", "python3 {folder}/vendor/vendor.py --update", "python3 {folder}/vendor/vendor.py --check"],
 }
-SHORT_EXAMPLES = {"git": "chain", "ci": "ci --watch", "board": "board", "ios": "verify", "android": "verify"}
+SHORT_EXAMPLES = {"git": "chain", "ci": "ci --watch", "board": "board", "ios": "verify", "android": "verify", "vendor": "vendor"}
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 BRANCH = re.compile(r"^[A-Za-z0-9_./-]+$")
 
@@ -454,6 +457,8 @@ def init(root, args, source):
         print(f"- To list the failed tests of downloaded reports run `python3 {folder}/ci/junit_failures.py <folder>`.")
     if "ios" in modules:
         print(f"- Before a pull request run `{folder}/ios/verify.sh`.")
+    if "vendor" in modules:
+        print(f"- The files listed in `vendor.lock.json` come from another repository: do not edit them here, change `tag` in `handbook.toml` and run `python3 {folder}/vendor/vendor.py --update`.")
     return 0
 
 
@@ -536,6 +541,8 @@ def doctor(root, _args, _source):
     if "android" in modules:
         check("the Gradle wrapper is in the root", (root / "gradlew").is_file(), "run `gradle wrapper` in the root of the project")
         check("android-tools.config is in place", (root / "android-tools.config").is_file(), f"copy {folder}/android/config.example.sh to it")
+    if "vendor" in modules:
+        check("a source of copied files is set", any(name.startswith("vendor-") for name in handbook_config.load(root)), "add a [vendor-<name>] section to handbook.toml")
     print("\nThe project is ready." if not failed else "\nFix the lines marked FAIL and run `doctor` again.")
     return 1 if failed else 0
 
@@ -735,6 +742,8 @@ def self_test():
         test_releases(Path(temp), expect)
 
     good = handbook_config.parse('[a] # note\nx = "1 # 2" # note\ny = 3\nz = ["p", "q"]\n')
+    long = handbook_config.parse('[a]\nx = [ # note\n  "p # 1", # "no"\n  # note\n  "q -> r]",\n]\ny = ["s",\n  "t"]\nz = 1\n')
+    expect("a list may take several lines", long == {"a": {"x": ["p # 1", "q -> r]"], "y": ["s", "t"], "z": 1}})
     expect("the config parser reads its subset", good == {"a": {"x": "1 # 2", "y": 3, "z": ["p", "q"]}})
     for bad in ("x = 1", "[a]\nx = yes", '[a]\nx = "1', "[a]\nx = 1\nx = 2", "[a]\nx = 01"):
         try:

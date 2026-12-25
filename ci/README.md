@@ -30,6 +30,7 @@ Nothing talks to GitHub or needs a token.
 | `tools/handbook.py` self-test | Connecting a project from one downloaded file, or updating it from a release, that loses its changes, takes a damaged or older file, writes outside its folder or leaves a script that does not start |
 | `tools/ci/runs.py` self-test | A failed, cancelled or missing run that looks like a success, an old run that hides a newer one, a wait that never ends, CI started without a yes |
 | `tools/ci/junit_failures.py` self-test | A failed test or an unreadable report that looks like a success |
+| `tools/vendor/vendor.py` self-test | A copy changed by hand that looks right, a moved tag taken quietly, an update that loses a file of the project or writes outside it |
 | Board scripts start | A script that fails before doing any work, for example on an import |
 | Recipes from `docs/ai/recipes.md` | A file from the recipes that reads well but does not work |
 

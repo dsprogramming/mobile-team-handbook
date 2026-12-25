@@ -12,7 +12,7 @@
 [![Platforms](https://img.shields.io/badge/platforms-iOS%20%C2%B7%20Android%20%C2%B7%20web-1575F9)](#-what-it-covers)
 [![Any platform](https://img.shields.io/badge/also%20fits-web%20%C2%B7%20backend%20%C2%B7%20desktop-5C6BC0)](#-what-it-covers)
 [![Areas](https://img.shields.io/badge/areas-7-7B5EA7)](#-what-it-covers)
-[![Documents](https://img.shields.io/badge/documents-21-informational)](#-documents)
+[![Documents](https://img.shields.io/badge/documents-22-informational)](#-documents)
 [![Swift](https://img.shields.io/badge/Swift-XCUITest%20%C2%B7%20Swift%20Testing-orange?logo=swift&logoColor=white)](docs/testing/README.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose%20UI%20Test%20%C2%B7%20Espresso-7F52FF?logo=kotlin&logoColor=white)](docs/testing/README.md)
 [![Maestro](https://img.shields.io/badge/E2E-Maestro%20%C2%B7%20Appium-2E7D32)](docs/testing/README.md)
@@ -107,6 +107,7 @@ You can trace it from the epic on the board through the requirements, the API co
 | 🗂️ Process | [Stacked pull requests: building on changes that are still in review](docs/process/stacked-prs.md) | Developers, team leads |
 | 🗂️ Process | [CI runs: from a red check to its cause, with logs, test reports and reruns](docs/process/ci-runs.md) | Developers, QA, team leads |
 | 🗂️ Process | [Connecting a project: the handbook scripts in your repository, with one settings file and updates](docs/process/connect-a-project.md) | Whoever sets up a repository, team leads |
+| 🗂️ Process | [Shared files: one contract in several repositories, with a comparison of a copy, a Git submodule, a package, a registry and a monorepo](docs/process/shared-files.md) | Developers, architects, team leads |
 | 🗂️ Process | [Example: connecting RouteReady and merging eleven pull requests, with real output](docs/process/example-routeready.md) and [the same as a page with a replay](https://dsprogramming.github.io/mobile-team-handbook/) | Whoever sets up a repository, team leads |
 | 🗂️ Process | [Repository security and the review process: rulesets, pull requests, signed commits, pinned actions and a threat model](docs/process/repository-security.md) | Team leads, developers, whoever sets up a repository |
 | 🗂️ Process | [Moving a team from Trello to GitHub Projects](docs/process/trello-to-github.md) | Teams on Trello, team leads |
@@ -167,6 +168,7 @@ mobile-team-handbook/
 │   │   ├── onboarding.md       ← the first day: tools, GitHub access, repositories, an AI assistant
 │   │   ├── qa-bug-reports.md   ← the QA guide: writing a bug report and filing bugs from a file
 │   │   ├── repository-security.md  ← rulesets, PRs, signed commits, pinned actions, threat models
+│   │   ├── shared-files.md     ← one contract in several repositories: the options, the recommendation, the script
 │   │   ├── stacked-prs.md      ← stacked PRs: branch from the tip, Related instead of Closes, merge bottom up
 │   │   └── images/             ← pictures for the guides
 │   ├── analysis/
@@ -208,7 +210,7 @@ mobile-team-handbook/
 ├── tools/
 │   ├── handbook.py        ← connects a project to the scripts and updates them
 │   ├── handbook_config.py ← reads the project's handbook.toml
-│   ├── hb                 ← short names for the scripts: hb chain, hb merge, hb ci
+│   ├── hb                 ← short names for the scripts: hb chain, hb merge, hb ci, hb vendor
 │   ├── VERSION
 │   ├── android/           ← the fast gate, tests on a device, Maestro, debug code in the release
 │   │   ├── README.md
@@ -231,13 +233,15 @@ mobile-team-handbook/
 │   │   └── junit_failures.py  ← the failed tests from downloaded JUnit reports
 │   ├── git/
 │   │   └── chain.py       ← the chain of open PRs, its tip, the merge
-│   └── ios/               ← build, tests, rules on added lines, layer boundaries, verify
-│       ├── README.md
-│       ├── config.example.sh  common.sh  simulator.sh
-│       ├── build.sh  classify-warnings.sh  test.sh
-│       ├── check-diff.sh  check-diff.rules
-│       ├── check-layers.sh  layers.rules
-│       └── verify.sh
+│   ├── ios/               ← build, tests, rules on added lines, layer boundaries, verify
+│   │   ├── README.md
+│   │   ├── config.example.sh  common.sh  simulator.sh
+│   │   ├── build.sh  classify-warnings.sh  test.sh
+│   │   ├── check-diff.sh  check-diff.rules
+│   │   ├── check-layers.sh  layers.rules
+│   │   └── verify.sh
+│   └── vendor/
+│       └── vendor.py      ← a copy of files from a tag of another repository, and its check
 ├── ci/                    ← checks of the handbook itself: links, script self-tests, recipes
 │   ├── README.md
 │   ├── run-all.sh

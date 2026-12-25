@@ -76,9 +76,10 @@ tools/hb ci --watch    # after a push: wait for the result, and explain a failur
 tools/hb ci --report   # the last finished run: failed steps, failed tests, the end of the log
 tools/hb ci --list     # the last runs of all branches: choose one by its number
 tools/hb ci --start    # start CI by hand after one "y", and wait for it
+tools/hb ci --watch --last   # the newest run of any branch or tag, for example after pushing a tag
 ```
 
-`--branch main` shows another branch, and `--run 1234567890` explains a certain run.
+`--branch main` shows another branch, `--branch v1.2.0` shows a tag, and `--run 1234567890` explains a certain run.
 In a project that has the `ci` module the path is `scripts/handbook/hb ci`: see [connecting a project](connect-a-project.md).
 `hb ci` is a short name for [runs.py](../../tools/ci/runs.py), which takes the same options.
 
@@ -511,6 +512,7 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 | Wait for the run after a push | `tools/hb ci --watch` |
 | Watch only the running and failed steps | `tools/hb ci --watch --compact` |
 | Wait for a certain run | `tools/hb ci --watch --run "$run_id"` |
+| Wait for the newest run, also of a tag | `tools/hb ci --watch --last` |
 | Why the last run failed | `tools/hb ci --report` |
 | The last runs of all branches, to choose one | `tools/hb ci --list` |
 | Start CI by hand | `tools/hb ci --start` |

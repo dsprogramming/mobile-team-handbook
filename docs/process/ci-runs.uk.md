@@ -76,9 +76,10 @@ tools/hb ci --watch    # after a push: wait for the result, and explain a failur
 tools/hb ci --report   # the last finished run: failed steps, failed tests, the end of the log
 tools/hb ci --list     # the last runs of all branches: choose one by its number
 tools/hb ci --start    # start CI by hand after one "y", and wait for it
+tools/hb ci --watch --last   # the newest run of any branch or tag, for example after pushing a tag
 ```
 
-`--branch main` показує іншу гілку, а `--run 1234567890` пояснює певний запуск.
+`--branch main` показує іншу гілку, `--branch v1.2.0` — тег, а `--run 1234567890` пояснює певний запуск.
 У проєкті з модулем `ci` шлях такий: `scripts/handbook/hb ci`, див. [підключення проєкту](connect-a-project.uk.md).
 `hb ci` — це коротка назва для [runs.py](../../tools/ci/runs.py), який приймає ті самі опції.
 
@@ -511,6 +512,7 @@ XDG_CACHE_HOME="$(mktemp -d)" gh run view "$run_id" --log-failed
 | Дочекатися запуску після пушу | `tools/hb ci --watch` |
 | Стежити лише за поточними кроками й тими, що впали | `tools/hb ci --watch --compact` |
 | Дочекатися певного запуску | `tools/hb ci --watch --run "$run_id"` |
+| Дочекатися найновішого запуску, зокрема для тегу | `tools/hb ci --watch --last` |
 | Чому впав останній запуск | `tools/hb ci --report` |
 | Останні запуски всіх гілок, щоб вибрати один | `tools/hb ci --list` |
 | Запустити CI вручну | `tools/hb ci --start` |
