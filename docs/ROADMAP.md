@@ -22,4 +22,5 @@ The next changes make it a general engineering handbook without losing the mobil
 - **Platform-neutral framing:** the titles and introductions of the chapters on tests, AI and analytics speak about clients and platforms rather than only iOS and Android, while the mobile-specific parts stay and are marked as such.
 - **Trackers as one option:** the move from Trello to GitHub Projects becomes a case study inside the process chapter rather than a starting point, and the board guidance stays tool-neutral where it can.
 - **Scripts beyond iOS:** a web counterpart of `tools/ios` with build, tests, layer boundaries and one verify script for a TypeScript project.
+- **Choosing what CI runs from a list:** `hb ci --start` offers the `choice` inputs of a workflow, such as the language and the platform of a test suite, so nobody has to remember `--input`; it is tried in one project first.
 - **A title that matches the scope:** once the chapters above are reframed, a broader name, with the old repository address kept working.
