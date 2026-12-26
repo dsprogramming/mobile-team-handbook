@@ -195,6 +195,29 @@ tools/git/chain.py --merge --up-to 14
 - The PRs above stay open and keep standing on each other, and nobody has to rebase them.
 - Merge with merge commits here as well: [squash](#squash-merging) would break every PR that stays open.
 
+### Merging without an approval on GitHub
+
+A reviewer can approve a change in a call while the PR still shows `[changes requested]`, and the script then refuses to merge.
+Name exactly those PRs:
+
+```bash
+tools/git/chain.py --merge --up-to 14 --approved 12
+```
+
+- `--approved` replaces only the missing approval of the named PRs; an unnamed one still stops the merge, and so do a red check, new commits or a conflict.
+- The script prints which PRs go by your word and what GitHub shows for them.
+- Leave a comment in the PR about who approved it and where the remarks were fixed, because GitHub keeps showing the old decision.
+- Neither option bypasses branch protection: when GitHub itself requires a review, the merge is refused.
+
+When nobody is left to review, for example you work on the project alone, there is no point in naming every PR:
+
+```bash
+tools/git/chain.py --merge --ignore-reviews
+```
+
+`--ignore-reviews` does not look at reviews at all and prints how many PRs have no approval and where changes are requested.
+It works with `--up-to` too, and every other check stays: drafts, red checks, conflicts and new commits still stop the merge.
+
 ### Squash merging
 
 Squash turns all the commits of #12 into one new commit in `main`.
@@ -259,6 +282,8 @@ tools/git/chain.py --tip                  # only the tip's name, for hooks and s
 tools/git/chain.py --merge-plan           # the commands that merge the chain, in order
 tools/git/chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14
 tools/git/chain.py --merge                # run the same plan after one "y", or "s" to confirm every command
+tools/git/chain.py --merge --up-to 14 --approved 12  # #12 is approved outside GitHub
+tools/git/chain.py --merge --ignore-reviews  # do not look at reviews
 tools/git/chain.py --merge --up-to 14     # the same for the bottom of the chain up to #14
 tools/git/chain.py --self-test            # checks the logic on built-in examples
 ```

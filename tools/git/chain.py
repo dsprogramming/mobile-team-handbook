@@ -17,6 +17,8 @@ Usage:
   ./chain.py --merge-plan --up-to 14  # only the bottom of the chain up to #14; the PRs above stay open
   ./chain.py --merge                  # run the same plan and check every step; one "y" for all of it, or "s" to confirm every command
   ./chain.py --merge --up-to 14       # the same for the bottom of the chain up to #14
+  ./chain.py --merge --up-to 14 --approved 12  # #12 is approved outside GitHub, for example in a call
+  ./chain.py --merge --ignore-reviews # merge without looking at reviews; every other check stays
   ./chain.py --from-json prs.json     # read the PRs from a file instead of GitHub
   ./chain.py --self-test              # prove the chain logic on built-in examples
 """
@@ -71,6 +73,8 @@ def fetch_merge_settings(repo):
 
 def review(pr):
     """What the reviewers decided: approved, changes requested, or an empty string while there is no decision."""
+    if pr.get("approvedOutside"):
+        return APPROVED
     decision = pr.get("reviewDecision")
     if decision:  # GitHub decides only where the branch rules require a review
         return {"APPROVED": APPROVED, "CHANGES_REQUESTED": CHANGES}.get(decision, "")
@@ -82,6 +86,29 @@ def review(pr):
     if "CHANGES_REQUESTED" in last.values():
         return CHANGES
     return APPROVED if "APPROVED" in last.values() else ""
+
+
+def approve_outside(prs, approved):
+    """Marks the PRs a person names as approved outside GitHub, and returns the lines that say so."""
+    marked = []
+    for pr in prs:
+        if pr["number"] in approved and review(pr) != APPROVED:
+            marked.append(f'#{pr["number"]} (GitHub: {review(pr) or "no approval"})')
+            pr["approvedOutside"] = True
+    lines = [f"Approved outside GitHub, by your word: {', '.join(marked)}."] if marked else []
+    # After a stop the same command runs again, and by then some of the named PRs may be merged.
+    gone = sorted(set(approved) - {pr["number"] for pr in prs})
+    return lines + ([f"Not open, so --approved skips them: {', '.join(f'#{n}' for n in gone)}."] if gone else [])
+
+
+def ignore_reviews(order):
+    """Marks every PR that is going to be merged as approved, and returns the lines that say what is ignored."""
+    waiting = [pr for pr in order if review(pr) != APPROVED]
+    changes = [f'#{pr["number"]}' for pr in waiting if review(pr) == CHANGES]
+    for pr in waiting:
+        pr["approvedOutside"] = True
+    return [f"Reviews are ignored: {len(waiting)} of {len(order)} PR(s) are not approved on GitHub"
+            + (f", changes are requested in {', '.join(changes)}" if changes else "") + "."] if waiting else []
 
 
 def approved_bottom(order):
@@ -393,6 +420,8 @@ def merge(result, trunk, settings, up_to=None):
         reasons = ["Not approved: " + ", ".join(numbers(waiting)) + "."]
         reasons.append(f'The approved bottom can be merged: --merge --up-to {ready[-1]["number"]}' if ready else
                        "The lowest PR is not approved, so nothing can be merged yet.")
+        reasons.append(f'If the reviewer approved them outside GitHub, name them: --approved {" ".join(str(pr["number"]) for pr in waiting)}')
+        reasons.append("To merge without looking at reviews at all: --ignore-reviews")
     if not reasons and not sys.stdin.isatty():
         reasons = ["--merge asks a person before it changes anything, so it needs a terminal. To only see the commands use --merge-plan."]
     if reasons:
@@ -572,6 +601,18 @@ def self_test():
         text = "\n".join(lines)
         return ok, [line.split()[3] for line in lines if line.startswith("  gh pr merge")], [line.split()[3] for line in lines if line.startswith("  gh pr edit")], text
 
+    def spoken(approved):
+        """The PRs that still wait and the printed lines, after a person named some as approved."""
+        prs = [dict(p) for p in five]
+        lines = approve_outside(prs, approved)
+        return [p["number"] for p in unapproved(prs, prs)], lines
+
+    def ignored(some):
+        """The PRs that still wait and the printed lines, after the reviews are ignored."""
+        prs = [dict(p) for p in some]
+        lines = ignore_reviews(prs)
+        return [p["number"] for p in unapproved(prs, prs)], lines
+
     ok, merges, edits, text = partial(five, 2)
     checks = [
         ("only the bottom is merged", ok and merges == ["1", "2"] and "Stay open: #3, #4, #5." in text),
@@ -586,6 +627,15 @@ def self_test():
         ("a draft above does not block the bottom", partial(five[:4] + [dict(five[4], isDraft=True)], 2)[0]),
         ("one line of a branched chain can be merged", partial(five + [fork], 2)[:3] == (True, ["1", "2"], ["2", "3", "6"])),
         ("GitHub retargets when it deletes branches", partial(five, 2, dict(manual, deleteBranchOnMerge=True))[2] == []),
+        ("a named PR counts as approved, the others do not", spoken([3])[0] == [5]),
+        ("the word of a person is shown next to GitHub", spoken([3])[1] == ["Approved outside GitHub, by your word: #3 (GitHub: changes requested)."]),
+        ("an approved PR needs no word", spoken([1])[1] == []),
+        ("a named PR that is already merged is skipped", spoken([3, 77])[0] == [5] and "skips them: #77" in spoken([3, 77])[1][1]),
+        ("ignored reviews leave nobody waiting and are counted", ignored(five[:4]) == (
+            [], ["Reviews are ignored: 1 of 4 PR(s) are not approved on GitHub, changes are requested in #3."])),
+        ("a missing review is ignored too", ignored(five[4:]) == ([], ["Reviews are ignored: 1 of 1 PR(s) are not approved on GitHub."])),
+        ("an approved chain has nothing to ignore", ignored(five[:2]) == ([], [])),
+        ("ignored reviews do not let a draft through", not partial([dict(five[0], isDraft=True, approvedOutside=True)], None)[0]),
         ("the approved bottom ends at the first gap", [p["number"] for p in approved_bottom(five)] == [1, 2]),
     ]
     for name, good in checks:
@@ -704,6 +754,9 @@ def main():
     parser.add_argument("--merge-plan", action="store_true", help="print the commands that merge the chain, bottom first; runs none of them")
     parser.add_argument("--merge", action="store_true", help="run the merge plan after one confirmation, or ask before every command")
     parser.add_argument("--up-to", type=int, metavar="PR", help="with --merge-plan or --merge: merge only the bottom of the chain up to this PR")
+    parser.add_argument("--ignore-reviews", action="store_true", help="with --merge-plan or --merge: do not look at reviews; every other check stays")
+    parser.add_argument("--approved", type=int, nargs="+", default=[], metavar="PR",
+                        help="with --merge-plan or --merge: these PRs are approved outside GitHub; every other check stays")
     parser.add_argument("--from-json", metavar="FILE", help=f"read PRs from a file with the fields {FIELDS}")
     parser.add_argument("--self-test", action="store_true", help="run the built-in checks and exit")
     args = parser.parse_args()
@@ -713,6 +766,12 @@ def main():
 
     if args.up_to is not None and not (args.merge_plan or args.merge):
         parser.error("--up-to needs --merge-plan or --merge")
+    if args.approved and not (args.merge_plan or args.merge):
+        parser.error("--approved needs --merge-plan or --merge")
+    if args.ignore_reviews and not (args.merge_plan or args.merge):
+        parser.error("--ignore-reviews needs --merge-plan or --merge")
+    if args.ignore_reviews and args.approved:
+        parser.error("--ignore-reviews already covers every PR, so it does not go together with --approved")
     if args.merge and (args.merge_plan or args.tip or args.from_json):
         parser.error("--merge does not go together with --merge-plan, --tip or --from-json")
 
@@ -726,7 +785,12 @@ def main():
     else:
         prs = fetch_prs(repo)
 
+    for line in approve_outside(prs, args.approved):
+        print(line)
     result = analyse(prs, trunk)
+    if args.ignore_reviews:
+        for line in ignore_reviews(result["order"] if args.up_to is None else path_to(result, args.up_to)):
+            print(line)
 
     if args.tip:
         tips = result["tips"]
