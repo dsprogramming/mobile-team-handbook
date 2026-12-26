@@ -23,4 +23,5 @@ The next changes make it a general engineering handbook without losing the mobil
 - **Trackers as one option:** the move from Trello to GitHub Projects becomes a case study inside the process chapter rather than a starting point, and the board guidance stays tool-neutral where it can.
 - **Scripts beyond iOS:** a web counterpart of `tools/ios` with build, tests, layer boundaries and one verify script for a TypeScript project.
 - **Choosing what CI runs from a list:** `hb ci --start` offers the `choice` inputs of a workflow, such as the language and the platform of a test suite, so nobody has to remember `--input`; it is tried in one project first.
+- **A start page for the site:** today [the address of the site](https://dsprogramming.github.io/mobile-team-handbook/) opens the pull request chain presentation itself; it will open a list of useful documents instead, and the presentation becomes one of its links, with a page of its own.
 - **A title that matches the scope:** once the chapters above are reframed, a broader name, with the old repository address kept working.
