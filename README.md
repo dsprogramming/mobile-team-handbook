@@ -47,6 +47,7 @@ A handbook for a product engineering team: how to write one specification that e
 - [⚠️ What this is and what it is not](#-what-this-is-and-what-it-is-not)
 - [📚 Documents](#-documents)
 - [🚦 Where to start](#-where-to-start)
+- [🧱 Built with the handbook](#-built-with-the-handbook)
 - [🔗 Related projects](#-related-projects)
 - [🗂️ Structure](#-structure)
 - [✅ Checks](#-checks)
@@ -130,6 +131,24 @@ You can trace it from the epic on the board through the requirements, the API co
 
 ---
 
+## 🧱 Built with the handbook
+
+These are only the public projects that use the scripts or follow the method of the handbook.
+The handbook is also used in a few private repositories, including volunteer projects, which are not listed here.
+
+[Connecting a project](docs/process/connect-a-project.md) says how to take the scripts into your own repository, and [a real example](docs/process/example-routeready.md) shows it on two of these projects.
+
+| Project | What it shows | What it takes from the handbook |
+|---|---|---|
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | The iOS client of the same specification: Claude Code with hooks, reviewers and an architecture guard with `--self-test` | Scripts for chains of pull requests and CI reports |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | One documented specification on a second client: a TypeScript port of the iOS app, every documented behavior traced to its Playwright test in Chromium, Firefox and WebKit, a governed Claude Code workspace and a [live demo](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) | The method, without the scripts: one specification for every client, shared test identifiers, and the setup of the AI agent |
+| [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | The same specification on a third client: Kotlin and Jetpack Compose in eight Gradle modules, with JVM tests, Compose tests and Maestro flows in CI | The same scripts, and the Android ones: the fast gate, tests on a device, Maestro, and the check of the release APK |
+| [RouteReady for macOS](https://github.com/dsprogramming/macos-cpp-appkit-server-driven-onboarding) 🚧 | A native Mac app in progress: a portable C++23 core with its tests, and screens in AppKit | Scripts for chains of pull requests, CI reports, and checked copies of shared files |
+| [Appium Multiplatform E2E](https://github.com/dsprogramming/appium-multiplatform-e2e) | One set of 16 user journeys for the iOS, Android and web apps, written in Java, Kotlin, Python, TypeScript, Ruby and C#, with a script that proves no language misses one, and one command for a run on a computer or on GitHub | Scripts for CI reports |
+| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Bugs from one Markdown file are filed on GitHub with one command, with board fields | Scripts for the board, the bug form, and the QA guide |
+
+---
+
 ## 🔗 Related projects
 
 <!-- product-map:start, written by product/map.mjs of server-driven-app-contracts -->
@@ -138,18 +157,14 @@ You can trace it from the epic on the board through the requirements, the API co
 > **[See the whole product →](https://github.com/dsprogramming/server-driven-app-contracts#-the-whole-product)**
 <!-- product-map:end -->
 
-The author's public projects, where the approaches from the handbook work in real code:
+Other public projects of the author, where the same approaches work in real code:
 
 | Project | What it shows |
 |---|---|
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | The iOS client of the same specification: Claude Code with hooks, reviewers and an architecture guard with `--self-test` |
-| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | One documented specification on a second client: a TypeScript port of the iOS app, every documented behavior traced to its Playwright test in Chromium, Firefox and WebKit, a governed Claude Code workspace and a [live demo](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) |
-| [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | The same specification on a third client: Kotlin and Jetpack Compose in eight Gradle modules, with JVM tests, Compose tests and Maestro flows in CI |
-| [Appium Multiplatform E2E](https://github.com/dsprogramming/appium-multiplatform-e2e) | One set of 16 user journeys for the iOS, Android and web apps, written in Java, Kotlin, Python, TypeScript, Ruby and C#, with a script that proves no language misses one, and one command for a run on a computer or on GitHub |
+| [Server-Driven App Contracts](https://github.com/dsprogramming/server-driven-app-contracts) | One contract between a server and every app: JSON Schemas, examples with the expected result, and a small reference program |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | A Markdown specification becomes a built Xcode or Android project with one command |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | A specification, a domain model, a decision log and a Definition of Done check by a subagent |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | The same setup for Codex CLI, with tests for its hooks and rules |
-| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Bugs from one Markdown file are filed on GitHub with one command, with board fields |
 
 ---
 

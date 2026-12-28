@@ -47,6 +47,7 @@
 - [⚠️ Що це і чим це не є](#-що-це-і-чим-це-не-є)
 - [📚 Документи](#-документи)
 - [🚦 З чого почати](#-з-чого-почати)
+- [🧱 Побудовано на довіднику](#-побудовано-на-довіднику)
 - [🔗 Пов'язані проєкти](#-повязані-проєкти)
 - [🗂️ Структура](#-структура)
 - [✅ Перевірки](#-перевірки)
@@ -130,6 +131,24 @@
 
 ---
 
+## 🧱 Побудовано на довіднику
+
+Тут лише публічні проєкти, які використовують скрипти або метод довідника.
+Довідник також використовують у кількох приватних репозиторіях, зокрема у волонтерських проєктах, яких немає в цьому списку.
+
+[Підключення проєкту](docs/process/connect-a-project.uk.md) пояснює, як узяти скрипти у свій репозиторій, а [реальний приклад](docs/process/example-routeready.uk.md) показує це на двох із цих проєктів.
+
+| Проєкт | Що показує | Що бере з довідника |
+|---|---|---|
+| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | iOS-клієнт тієї самої специфікації: Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` | Скрипти для ланцюжків PR і звітів CI |
+| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Одна задокументована специфікація на другому клієнті: порт iOS-застосунку на TypeScript, кожна задокументована поведінка простежена до свого Playwright-тесту в Chromium, Firefox і WebKit, керований робочий простір Claude Code і [живе демо](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) | Метод, без скриптів: одна специфікація для всіх клієнтів, спільні ідентифікатори для тестів і налаштування AI-агента |
+| [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Та сама специфікація на третьому клієнті: Kotlin і Jetpack Compose у восьми модулях Gradle, з JVM-тестами, Compose-тестами та сценаріями Maestro у CI | Ті самі скрипти й скрипти для Android: швидка перевірка, тести на пристрої, Maestro і перевірка релізного APK |
+| [RouteReady for macOS](https://github.com/dsprogramming/macos-cpp-appkit-server-driven-onboarding) 🚧 | Нативний застосунок для Mac у розробці: переносне ядро на C++23 з тестами й екрани на AppKit | Скрипти для ланцюжків PR, звітів CI і перевірених копій спільних файлів |
+| [Appium Multiplatform E2E](https://github.com/dsprogramming/appium-multiplatform-e2e) | Один набір із 16 шляхів користувача для застосунків iOS, Android і web, написаний на Java, Kotlin, Python, TypeScript, Ruby і C#, зі скриптом, який доводить, що жодна мова нічого не пропустила, і однією командою для запуску на комп'ютері чи на GitHub | Скрипти для звітів CI |
+| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди | Скрипти для борди, форма бага й посібник для QA |
+
+---
+
 ## 🔗 Пов'язані проєкти
 
 <!-- product-map:start, written by product/map.mjs of server-driven-app-contracts -->
@@ -138,18 +157,14 @@
 > **[See the whole product →](https://github.com/dsprogramming/server-driven-app-contracts#-the-whole-product)**
 <!-- product-map:end -->
 
-Публічні проєкти автора, де підходи з довідника працюють у реальному коді:
+Інші публічні проєкти автора, де ті самі підходи працюють у реальному коді:
 
 | Проєкт | Що показує |
 |---|---|
-| [RouteReady](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code) | iOS-клієнт тієї самої специфікації: Claude Code з хуками, рев'юерами й вартовим архітектури з `--self-test` |
-| [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) | Одна задокументована специфікація на другому клієнті: порт iOS-застосунку на TypeScript, кожна задокументована поведінка простежена до свого Playwright-тесту в Chromium, Firefox і WebKit, керований робочий простір Claude Code і [живе демо](https://dsprogramming.github.io/typescript-server-driven-onboarding-playwright/) |
-| [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) | Та сама специфікація на третьому клієнті: Kotlin і Jetpack Compose у восьми модулях Gradle, з JVM-тестами, Compose-тестами та сценаріями Maestro у CI |
-| [Appium Multiplatform E2E](https://github.com/dsprogramming/appium-multiplatform-e2e) | Один набір із 16 шляхів користувача для застосунків iOS, Android і web, написаний на Java, Kotlin, Python, TypeScript, Ruby і C#, зі скриптом, який доводить, що жодна мова нічого не пропустила, і однією командою для запуску на комп'ютері чи на GitHub |
+| [Server-Driven App Contracts](https://github.com/dsprogramming/server-driven-app-contracts) | Один контракт між сервером і кожним застосунком: JSON Schema, приклади з очікуваним результатом і невелика еталонна програма |
 | [spec-to-project](https://github.com/dsprogramming/spec-to-project) | Специфікація в Markdown стає зібраним Xcode- або Android-проєктом однією командою |
 | [RestaurantReservation](https://github.com/dsprogramming/claude-code-swiftui-ddd-restaurant-reservation) | Специфікація, доменна модель, журнал рішень і перевірка Definition of Done субагентом |
 | [Pagination & Async Images](https://github.com/dsprogramming/swiftui-pagination-async-images) | Те саме налаштування для Codex CLI, з тестами хуків і правил |
-| [QA bug reports demo](https://github.com/dsprogramming/qa-bug-reports-demo) | Баги з одного Markdown-файлу заводяться на GitHub однією командою, з полями борди |
 
 ---
 
